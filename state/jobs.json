@@ -3112,5 +3112,19 @@
     },
     "last_success_stage": "24_final_health_audit",
     "checkpoint_run_id": "46207807979"
+  },
+  "weekly_2026-11-29": {
+    "run_attempts": 0,
+    "job_id": "weekly_2026-11-29",
+    "job_type": "weekly",
+    "job_date": "2026-11-29",
+    "dry_run": false,
+    "window": {
+      "start": "2026-11-23T00:00:00+05:30",
+      "end": "2026-11-29T23:59:59.999999+05:30"
+    },
+    "github_run_id": "46253958587",
+    "status": "running",
+    "updated_at": "2026-11-29T10:47:00.080678+00:00"
   }
 }
