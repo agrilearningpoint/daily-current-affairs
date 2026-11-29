@@ -3055,7 +3055,7 @@
     "checkpoint_run_id": "46113998033"
   },
   "daily_2026-11-29": {
-    "run_attempts": 0,
+    "run_attempts": 1,
     "job_id": "daily_2026-11-29",
     "job_type": "daily",
     "job_date": "2026-11-29",
@@ -3065,7 +3065,52 @@
       "end": "2026-11-29T06:00:00+05:30"
     },
     "github_run_id": "46207807979",
-    "status": "running",
-    "updated_at": "2026-11-29T00:44:36.237033+00:00"
+    "status": "success",
+    "updated_at": "2026-11-29T00:58:52.196097+00:00",
+    "started_at": "2026-11-29T00:44:41.229307+00:00",
+    "artifacts": {
+      "data/raw/daily_2026-11-29.json": {
+        "stage": "01_source_fetch",
+        "sha256": "0e19aa653e5ecc4c4b2029eae629cbce33ad974a5df962ddfefbc53d5ef3fd39"
+      },
+      "data/verified/daily_2026-11-29.json": {
+        "stage": "04_fact_verification",
+        "sha256": "6f94bbb08f207f2c4180bd2d41debb4247d43ef8fcce44f3b0c2f3b2baf5a330"
+      },
+      "data/dedup/daily_2026-11-29.json": {
+        "stage": "05_deduplication",
+        "sha256": "9dc2c6d722790133899e3d3a44c2d90aab0151fc018a2223d2dd10c54c9efca9"
+      },
+      "data/scored/daily_2026-11-29.json": {
+        "stage": "06_news_importance",
+        "sha256": "3deaa141e3f803c07ff7243d1f45326bc9d6da49256a18ee978a181f2fcc6cba"
+      },
+      "data/selected/daily_2026-11-29.json": {
+        "stage": "10_final_news_selection",
+        "sha256": "52a78939afdd77d8e181545f70946c27ef74ae0f5e68094b748bef5945851073"
+      },
+      "data/content/daily_2026-11-29.json": {
+        "stage": "12_content_editor",
+        "sha256": "af7d13cd8db6f965c4447c649831b16a8b6dd5b92c724d08b17bba174332a3dd"
+      },
+      "data/mcq/daily_2026-11-29.json": {
+        "stage": "16_mcq_generator",
+        "sha256": "594f61e57573b6cdc930f2be772d6642bc743e17289e2c841c38cd6a6814e4a6"
+      },
+      "output/daily_2026-11-29.pdf": {
+        "stage": "18_pdf_design",
+        "sha256": "488cf16b7a86287283b8073d3ca7c6949bd426ad2af2db56fb334bd543bac71c"
+      },
+      "logs/qa/daily_2026-11-29_qa.json": {
+        "stage": "19_pdf_qa",
+        "sha256": "450096f860cfaf828b78740e99af26ff6f8a70c99b915e275cccb9c22cc59561"
+      },
+      "logs/qa/daily_2026-11-29_health.json": {
+        "stage": "24_final_health_audit",
+        "sha256": "292eb81fba19557fdb01f205a982ae614141c2026d6898d26f725d38eb615b5a"
+      }
+    },
+    "last_success_stage": "24_final_health_audit",
+    "checkpoint_run_id": "46207807979"
   }
 }

@@ -642,6 +642,16 @@
       "file": "daily_2026-11-28.pdf",
       "published_at": "2026-11-28T06:12:42.453987+00:00",
       "status": "success"
+    },
+    "0355f174cda95be8da0a875d": {
+      "job_id": "daily_2026-11-29",
+      "chat_id": "-1004485392227",
+      "message_id": 264,
+      "file_hash": "488cf16b7a862872",
+      "file_sha256": "488cf16b7a86287283b8073d3ca7c6949bd426ad2af2db56fb334bd543bac71c",
+      "file": "daily_2026-11-29.pdf",
+      "published_at": "2026-11-29T00:58:46.030532+00:00",
+      "status": "success"
     }
   }
 }

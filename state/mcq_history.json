@@ -1,223 +1,13 @@
 {
   "version": 1,
-  "updated": "2026-11-28T11:42:42.467696+05:30",
+  "updated": "2026-11-29T06:28:46.044409+05:30",
   "questions": {
-    "whichinstitutionorentityiscentrallyfeaturedinmoduleiiitraini": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Module-III Training Programme for Assistants (Batch-1) c"
-    },
-    "whatisthekeyfiguremetricassociatedwithindianewzealandftacome": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "static-number",
-      "q": "What is the key figure / metric associated with: \"India-New Zealand FTA comes into force, new visa categories "
-    },
     "whichministryorganisationisresponsibleforimplementingvisitof": {
       "count": 2,
       "last_seen": "2026-11-28",
       "type": "scheme-ministry",
       "q": "Which ministry / organisation is responsible for implementing \"Visit of H.E. Mr. Lars Lokke Rasmussen, Ministe",
       "published": true
-    },
-    "whichministryorganisationisresponsibleforimplementingdstscie": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "scheme-ministry",
-      "q": "Which ministry / organisation is responsible for implementing \"DST - Scientific Programmes - Department of Sci"
-    },
-    "whichministryorganisationisresponsibleforimplementingsportsa": {
-      "count": 2,
-      "last_seen": "2026-10-22",
-      "type": "scheme-ministry",
-      "q": "Which ministry / organisation is responsible for implementing \"- Sports Authority of India\"?"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinjaishankarholds": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Jaishankar holds talks with UAE’s Foreign Minister in Mu"
-    },
-    "whichministryorganisationisresponsibleforimplementingdepartm": {
-      "count": 2,
-      "last_seen": "2026-10-22",
-      "type": "scheme-ministry",
-      "q": "Which ministry / organisation is responsible for implementing \"- Department of Science and Technology (DST)\"?"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedin2026economicsno": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"2026 Economics Nobel Prize: Putting the humanity in macr"
-    },
-    "whichministryorganisationisresponsibleforimplementingstateme": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "scheme-ministry",
-      "q": "Which ministry / organisation is responsible for implementing \"Statement on anti-India references at the Organ"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinharyanasbpsgove": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Haryana’s BPS Government Medical College becomes first I"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedincalcuttahcsaysi": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Calcutta HC says inquiry commission headed by retired ju"
-    },
-    "whichministryorganisationisresponsibleforimplementingraksham": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "scheme-ministry",
-      "q": "Which ministry / organisation is responsible for implementing \"Raksha Mantri Shri Rajnath Singh to represent I"
-    },
-    "whichministryorganisationisresponsibleforimplementinguppanch": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "scheme-ministry",
-      "q": "Which ministry / organisation is responsible for implementing \"U.P. Panchayat poll: Is BJP looking to bypass t"
-    },
-    "whichministryorganisationisresponsibleforimplementingbengalu": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "scheme-ministry",
-      "q": "Which ministry / organisation is responsible for implementing \"Bengaluru–Mumbai Vande Bharat sleeper train lik"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinnehaboratheperm": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Neha Bora | The permanence of agitation\"?"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinrumpsaysmigrant": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"rump says migrants, jihadists and communists are ‘destro"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinamitshahmeetsfa": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Amit Shah meets family of Bikramjit Singh, killed after "
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinnsuiworkerassau": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"NSUI worker assault: Congress’ overnight protest at Jaip"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedindivisionofenvir": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"DIVISION OF ENVIRONMENTAL SCIENCES ICAR-INDIAN AGRICULTU"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinnorthkoreaskimy": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"North Korea's Kim Yo Jong warns South Korea, says border"
-    },
-    "whichministryorganisationisresponsibleforimplementingofficia": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "scheme-ministry",
-      "q": "Which ministry / organisation is responsible for implementing \"Official visit of H.E. Mr. Donald Tusk, Prime M"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedincorrigendumeoie": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Corrigendum - EOI - Empanelment of Support Provider and "
-    },
-    "whichministryorganisationisresponsibleforimplementingministr": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "scheme-ministry",
-      "q": "Which ministry / organisation is responsible for implementing \"- Ministry of Environment, Forest and Climate C"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinuntitledicarind": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Untitled - ICAR-indian agricultural research institute\"?"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinjamiaformscommi": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Jamia forms committee to draft students' union constitut"
-    },
-    "whichministryorganisationisresponsibleforimplementingshrichi": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "scheme-ministry",
-      "q": "Which ministry / organisation is responsible for implementing \"Shri Chinmoy Naik concurrently accredited as th"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedincorrigendumagri": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"CORRIGENDUM AGRIM Unit, ICAR PUSA, NEW DELHI – 110012 Wi"
-    },
-    "withreferencetokukizogroupsdemandreimpositionofpresidentsrul": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "statement",
-      "q": "With reference to \"Kuki-Zo groups demand reimposition of President’s Rule in Manipur\", which of the following "
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinacgscopyawardpr": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"‘ACG-SCOPY Award’ presented to MedIndia Hospitals\"?"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinonsongindialook": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"On-song India look to beat travel fatigue in T20 series-"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinaapallegescorru": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"AAP alleges corruption in DJB on spraying of anti-frothi"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedindphcontinuesden": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"DPH continues dengue surveillance, school environments i"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinribalheldforpos": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"ribal held for possession of country-made gun, explosive"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinbjdslamsbjpforp": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"BJD slams BJP for personal attack on Naveen over his dem"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinharyanacongress": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Haryana Congress flays BJP government over its failure t"
-    },
-    "withreferencetosaudiauthoritiessaytwokilledbyfallingdebrisat": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "statement",
-      "q": "With reference to \"Saudi authorities say two killed by falling debris at oil facility\", which of the following"
     },
     "whichministryorganisationisresponsibleforimplementingdivisio": {
       "count": 1,
@@ -3445,6 +3235,111 @@
       "last_seen": "2026-11-28",
       "type": "llm-schema",
       "q": "Where is the newly inaugurated Advanced Spectral CT Facility located?",
+      "published": true
+    },
+    "accordingtotheunionministersstatementwhichanimalrearingshouldvillagesprioritizetobecomelessdependentonagriculturealone": {
+      "count": 1,
+      "last_seen": "2026-11-29",
+      "type": "llm-schema",
+      "q": "According to the Union Minister's statement, which animal rearing should villages prioritize to become less de",
+      "published": true
+    },
+    "whichregulatoryauthoritygaveapprovalforthenewrealestatealternativeinvestmentfundaifmentionedinthearticle": {
+      "count": 1,
+      "last_seen": "2026-11-29",
+      "type": "llm-schema",
+      "q": "Which regulatory authority gave approval for the new real‑estate Alternative Investment Fund (AIF) mentioned i",
+      "published": true
+    },
+    "whichministryreleasedthemonthlyeconomicreviewmerfornovemberthatdiscussesdomesticeconomicactivity": {
+      "count": 1,
+      "last_seen": "2026-11-29",
+      "type": "llm-schema",
+      "q": "Which ministry released the Monthly Economic Review (MER) for November that discusses domestic economic activi",
+      "published": true
+    },
+    "inwhichcitywasthenationalcancerconclavewherethemalabarcancercaresocietyreceivedtheawardheld": {
+      "count": 1,
+      "last_seen": "2026-11-29",
+      "type": "llm-schema",
+      "q": "In which city was the National Cancer Conclave, where the Malabar Cancer Care Society received the award, held",
+      "published": true
+    },
+    "whichindiangovernmentbodyisresponsibleforpublishingofficialpressreleasessuchastheoneannouncingindiastransformationintoaglobalhealthcarepowerhouse": {
+      "count": 1,
+      "last_seen": "2026-11-29",
+      "type": "llm-schema",
+      "q": "Which Indian government body is responsible for publishing official press releases such as the one announcing ",
+      "published": true
+    },
+    "whichcityhousestheheadquartersofthemulticommodityexchangeofindiamcx": {
+      "count": 1,
+      "last_seen": "2026-11-29",
+      "type": "llm-schema",
+      "q": "Which city houses the headquarters of the Multi Commodity Exchange of India (MCX)?",
+      "published": true
+    },
+    "accordingtohsbcglobalinvestmentresearchwhichfactorhelpedindianmarketsreboundinnovember2026": {
+      "count": 1,
+      "last_seen": "2026-11-29",
+      "type": "llm-schema",
+      "q": "According to HSBC Global Investment Research, which factor helped Indian markets rebound in November 2026?",
+      "published": true
+    },
+    "whichagencyuncoveredagstrefundfraudexceeding88croreinthetobaccosector": {
+      "count": 1,
+      "last_seen": "2026-11-29",
+      "type": "llm-schema",
+      "q": "Which agency uncovered a GST refund fraud exceeding ₹88 crore in the tobacco sector?",
+      "published": true
+    },
+    "phaseiofthefirstinternationalcapacitybuildingprogrammeforofficersoffijisministryofdefenceveteranaffairsconcludedatwhichlocation": {
+      "count": 1,
+      "last_seen": "2026-11-29",
+      "type": "llm-schema",
+      "q": "Phase-I of the first international capacity-building programme for officers of Fiji's Ministry of Defence & Ve",
+      "published": true
+    },
+    "whichhightechnologyproductishighlightedasafocusinindiasnewexportstrategy": {
+      "count": 1,
+      "last_seen": "2026-11-29",
+      "type": "llm-schema",
+      "q": "Which high‑technology product is highlighted as a focus in India's new export strategy?",
+      "published": true
+    },
+    "whichactprovidesforthe33reservationforwomeninloksabhaandstatelegislativeassemblies": {
+      "count": 1,
+      "last_seen": "2026-11-29",
+      "type": "llm-schema",
+      "q": "Which act provides for the 33% reservation for women in Lok Sabha and state legislative assemblies?",
+      "published": true
+    },
+    "whichregulatorofauditqualitypartneredwiththesocietyofauditorschennaiforanoutreachprogrammeonimprovingthefinancialreportingecosystem": {
+      "count": 1,
+      "last_seen": "2026-11-29",
+      "type": "llm-schema",
+      "q": "Which regulator of audit quality partnered with the Society of Auditors, Chennai for an outreach programme on ",
+      "published": true
+    },
+    "inwhichcitywastheglobalspiritualpalaceretreatcentreinauguratedduringthelaunchofthespiritualawakeningforworldrenewalcampaign": {
+      "count": 1,
+      "last_seen": "2026-11-29",
+      "type": "llm-schema",
+      "q": "In which city was the 'Global Spiritual Palace' retreat centre inaugurated during the launch of the 'Spiritual",
+      "published": true
+    },
+    "whichspecificparameterofgoldloansistherbireviewingduetotherecentsharpdeclineingoldprices": {
+      "count": 1,
+      "last_seen": "2026-11-29",
+      "type": "llm-schema",
+      "q": "Which specific parameter of gold loans is the RBI reviewing due to the recent sharp decline in gold prices?",
+      "published": true
+    },
+    "accordingtoarecentreportimplementingthe8thpaycommissioncouldmakeithardertoreducethefiscaldeficittowhatpercentageofgdpinfy28": {
+      "count": 1,
+      "last_seen": "2026-11-29",
+      "type": "llm-schema",
+      "q": "According to a recent report, implementing the 8th Pay Commission could make it harder to reduce the fiscal de",
       "published": true
     }
   },
