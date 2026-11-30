@@ -3159,7 +3159,7 @@
     "failed_stage": "19_pdf_qa"
   },
   "daily_2026-11-30": {
-    "run_attempts": 0,
+    "run_attempts": 1,
     "job_id": "daily_2026-11-30",
     "job_type": "daily",
     "job_date": "2026-11-30",
@@ -3169,7 +3169,50 @@
       "end": "2026-11-30T06:00:00+05:30"
     },
     "github_run_id": "46335180531",
-    "status": "running",
-    "updated_at": "2026-11-30T01:29:52.748438+00:00"
+    "status": "failed",
+    "updated_at": "2026-11-30T01:46:08.540567+00:00",
+    "started_at": "2026-11-30T01:29:57.922071+00:00",
+    "artifacts": {
+      "data/raw/daily_2026-11-30.json": {
+        "stage": "01_source_fetch",
+        "sha256": "f01a365f72b20e9f49d0e61f60f064d984f90ffa4e3421709525b2a8e4fad016"
+      },
+      "data/verified/daily_2026-11-30.json": {
+        "stage": "04_fact_verification",
+        "sha256": "d7a2b55ae72f70fcb57f7e32948be0dc3112ba43972873c7e2937dee989b1d5c"
+      },
+      "data/dedup/daily_2026-11-30.json": {
+        "stage": "05_deduplication",
+        "sha256": "fc94ae777869a5fa1553eb5a1ce8b338a9c0ff5ccad192d6acd356c056e391c7"
+      },
+      "data/scored/daily_2026-11-30.json": {
+        "stage": "06_news_importance",
+        "sha256": "00723882e3ffa9bd4ae5211b3d803962c44b8d1f286a8ac5213ae4b554b53035"
+      },
+      "data/selected/daily_2026-11-30.json": {
+        "stage": "10_final_news_selection",
+        "sha256": "ecfbdab9705c62e1ca29bf0303ce17434776dc48cc5054e5a127d6ffc21b0f28"
+      },
+      "data/content/daily_2026-11-30.json": {
+        "stage": "12_content_editor",
+        "sha256": "2e4fd66f50c1ffe37ca6feaace0e58e2c5a2c24167a4d845451936e2f7b4e03f"
+      },
+      "data/mcq/daily_2026-11-30.json": {
+        "stage": "16_mcq_generator",
+        "sha256": "1da7deb0cfda3afa2fd094af32c1eab86dea8b5c8befebfdf8f6bbc6b12d1bd7"
+      },
+      "output/daily_2026-11-30.pdf": {
+        "stage": "18_pdf_design",
+        "sha256": "0f61917577de47952a4879db45389bbc258e34415c112d9a725302772a87949e"
+      },
+      "logs/qa/daily_2026-11-30_qa.json": {
+        "stage": "19_pdf_qa",
+        "sha256": "f8f5b7e8dd189f6140cc8cbe76dfeaab63c8dab50d4d2d04431a038f51f236d8"
+      }
+    },
+    "last_success_stage": "19_pdf_qa",
+    "last_error": "release_gate: P1 QA warning in strict mode: edition_story_shortfall",
+    "failed_stage": "19_pdf_qa",
+    "checkpoint_run_id": "46335180531"
   }
 }
