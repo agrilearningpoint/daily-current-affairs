@@ -6,11 +6,14 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 import hashlib
 import json
+import logging
 import os
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 
 from pipeline.persistence import file_lock, write_json_atomic
+
+logger = logging.getLogger(__name__)
 
 STAGE_STATUS_PASS = "PASS"
 STAGE_STATUS_PASS_WITH_LIMITATION = "PASS_WITH_APPROVED_LIMITATION"
@@ -574,6 +577,7 @@ class MasterSupervisor:
         vis_path = self.root / "logs" / "qa" / f"{self.job_id}_visual_qa.json"
 
         reasons: List[str] = []
+        advisory: List[str] = []
         pdf_sha = ""
         qa_sha = ""
 
@@ -594,14 +598,30 @@ class MasterSupervisor:
                 elif pdf_sha and qa.get("file_sha256") != pdf_sha:
                     reasons.append("PDF QA hash does not match current PDF")
                 else:
-                    # Check P0/P1 severity release policy
-                    strict_qa = os.getenv("PDF_QA_STRICT", "1" if not dry_run else "0") == "1"
+                    # P0/P1 release policy.  Stage 19 already decides pass/fail
+                    # with its own tolerances and reads PDF_QA_STRICT with a
+                    # default of "0"; this gate used to default the SAME variable
+                    # to "1" in production, so every advisory warning became a
+                    # hard block *after* the PDF was built and QA had passed.
+                    # 2026-11-30: six daily runs died on `edition_story_shortfall`
+                    # at 13/15 slots — exactly what stage 19's floor
+                    # (selected - max(2, 20%)) allows — and the 11-29 weekly died
+                    # on `mcq_repeat_from_earlier_edition`.  Warnings are now
+                    # recorded as advisory; set PDF_QA_STRICT=1 to opt back into
+                    # blocking on them.
+                    strict_qa = os.getenv("PDF_QA_STRICT", "0") == "1"
                     for iss in qa.get("issues") or []:
                         sev = str(iss.get("severity") or "").lower()
                         if sev == "error":
                             reasons.append(f"P0 QA error: {iss.get('code')}")
-                        elif sev == "warning" and strict_qa:
-                            reasons.append(f"P1 QA warning in strict mode: {iss.get('code')}")
+                        elif sev == "warning":
+                            if strict_qa:
+                                reasons.append(f"P1 QA warning in strict mode: {iss.get('code')}")
+                            else:
+                                advisory.append(str(iss.get("code")))
+                    if advisory and not strict_qa:
+                        logger.warning("[Supervisor] release approved with %d advisory QA warning(s): %s",
+                                       len(advisory), ", ".join(sorted(set(advisory))))
 
             if vis_path.is_file():
                 vis = _safe_json(vis_path)
@@ -629,6 +649,7 @@ class MasterSupervisor:
             "approved": approved,
             "decision": "APPROVED" if approved else "REJECTED",
             "reasons": reasons,
+            "advisory_warnings": sorted(set(advisory)),
             "pdf_sha256": pdf_sha,
             "qa_report_sha256": qa_sha,
             "visual_qa_status": self.state.get("visual_QA_status") or {},

@@ -192,3 +192,63 @@ def test_agent25_preserves_valid_jobs_and_quarantines_corrupt(tmp_path):
     assert res_bad["status"] == "recovered"
     assert json.loads(jobs_file.read_text(encoding="utf-8")) == {}
     assert list(sdir.glob("jobs.corrupt.*.json"))
+
+
+# --------------------------------------------------------------------------- #
+# Release gate severity policy (2026-11-30: six daily runs + the 11-29 weekly
+# were killed by *warnings* that stage 19 had already tolerated)
+# --------------------------------------------------------------------------- #
+def _write_qa_edition(tmp_path, job, issues, passed=True):
+    (tmp_path / "config").mkdir(parents=True, exist_ok=True)
+    policy = ROOT / "config" / "supervisor_policy.json"
+    if policy.is_file():
+        (tmp_path / "config" / "supervisor_policy.json").write_text(
+            policy.read_text(encoding="utf-8"), encoding="utf-8")
+    pdf = tmp_path / "output" / f"{job}.pdf"
+    pdf.parent.mkdir(parents=True, exist_ok=True)
+    pdf.write_bytes(b"%PDF-1.4\nhello world\n%%EOF")
+    pdf_sha = hashlib.sha256(pdf.read_bytes()).hexdigest()
+    qa = tmp_path / "logs" / "qa" / f"{job}_qa.json"
+    qa.parent.mkdir(parents=True, exist_ok=True)
+    write_json_atomic(qa, {"job_id": job, "passed": passed,
+                           "file_sha256": pdf_sha, "issues": issues})
+    return pdf_sha
+
+
+def test_advisory_qa_warning_does_not_block_release(tmp_path, monkeypatch):
+    """13/15 slots is inside stage 19's own floor — it must not kill the run."""
+    monkeypatch.delenv("PDF_QA_STRICT", raising=False)
+    job = "daily_2026-11-30"
+    _write_qa_edition(tmp_path, job, [
+        {"severity": "warning", "code": "edition_story_shortfall",
+         "message": "Edition has 13/15 selected-story slots filled"},
+        {"severity": "info", "code": "few_photos", "message": "6 real news photos (target 10)"},
+    ])
+    decision = MasterSupervisor(tmp_path, job, "daily", "2026-11-30").issue_release_decision(
+        strict_files=True)
+    assert decision["approved"] is True, decision["reasons"]
+    assert decision["advisory_warnings"] == ["edition_story_shortfall"]
+
+
+def test_p0_qa_error_still_blocks_release(tmp_path, monkeypatch):
+    monkeypatch.delenv("PDF_QA_STRICT", raising=False)
+    job = "daily_2026-11-30"
+    _write_qa_edition(tmp_path, job, [
+        {"severity": "error", "code": "explanation_dateline_leakage",
+         "message": "PDF contains unstripped news dateline"}])
+    decision = MasterSupervisor(tmp_path, job, "daily", "2026-11-30").issue_release_decision(
+        strict_files=True)
+    assert decision["approved"] is False
+    assert any("P0 QA error" in r for r in decision["reasons"])
+
+
+def test_pdf_qa_strict_opt_in_still_blocks_warnings(tmp_path, monkeypatch):
+    """The knob still exists for a deliberately perfect-only release."""
+    monkeypatch.setenv("PDF_QA_STRICT", "1")
+    job = "daily_2026-11-30"
+    _write_qa_edition(tmp_path, job, [
+        {"severity": "warning", "code": "near_empty_pages", "message": "1 near-empty page"}])
+    decision = MasterSupervisor(tmp_path, job, "daily", "2026-11-30").issue_release_decision(
+        strict_files=True)
+    assert decision["approved"] is False
+    assert any("P1 QA warning in strict mode" in r for r in decision["reasons"])

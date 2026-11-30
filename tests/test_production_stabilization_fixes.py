@@ -524,23 +524,38 @@ class TestPhase3FaultInjectionAndRecovery:
         assert res == '{"translations":["सफल हिंदी अनुवाद"]}'
         assert all(p.get("response_format") == {"type": "json_object"} for _, p in seen_payloads)
 
-    def test_watchdog_ack_preserves_daily_2026_11_25_failure_record(self):
+    def test_watchdog_ack_preserves_daily_2026_11_25_failure_record(self, tmp_path, monkeypatch):
+        """An operator-acknowledged failure stays acknowledged and intact.
+
+        Replayed against a temp ROOT on purpose: the committed state/jobs.json
+        is rewritten by every run, so pinning watchdog's exit code to 0 broke
+        the moment any *other* job needed recovery (2026-11-30: daily_2026-11-30
+        sat in manual_attention and weekly_2026-11-29 had a retry action, so the
+        live state legitimately produced rc=1).
+        """
         import json as _json
+        from datetime import datetime, timezone
         import main as app_main
 
-        jobs = _json.loads((ROOT / "state" / "jobs.json").read_text(encoding="utf-8"))
-        jobs = jobs.get("jobs", jobs)
-        j25 = jobs.get("daily_2026-11-25") or {}
+        committed = _json.loads((ROOT / "state" / "jobs.json").read_text(encoding="utf-8"))
+        j25 = committed.get("daily_2026-11-25") or {}
         assert j25.get("status") == "failed"
         assert j25.get("failed_stage") == "19_pdf_qa"
         assert j25.get("last_error")
         assert j25.get("manual_ack") is True
-        rp = ROOT / "recovery_plan.json"
-        orig_rp = rp.read_text(encoding="utf-8") if rp.is_file() else None
-        try:
-            rc = app_main.watchdog()
-            assert rc == 0
-        finally:
-            if orig_rp is not None:
-                rp.write_text(orig_rp, encoding="utf-8")
 
+        # Same record, fresh timestamp so it falls inside the lookback window.
+        entry = dict(j25, updated_at=datetime.now(timezone.utc).isoformat())
+        (tmp_path / "state").mkdir(parents=True)
+        (tmp_path / "state" / "jobs.json").write_text(
+            _json.dumps({"daily_2026-11-25": entry}), encoding="utf-8")
+        monkeypatch.setattr(app_main, "ROOT", tmp_path)
+        monkeypatch.setattr(app_main, "JOBS_STATE_PATH", tmp_path / "state" / "jobs.json")
+
+        assert app_main.watchdog() == 0
+        plan = _json.loads((tmp_path / "recovery_plan.json").read_text(encoding="utf-8"))
+        assert {"job_id": "daily_2026-11-25", "reason": "acknowledged by operator"} in plan["resolved"]
+        assert plan["actions"] == [] and plan["manual_attention"] == []
+        after = _json.loads((tmp_path / "state" / "jobs.json").read_text(encoding="utf-8"))
+        assert after["daily_2026-11-25"]["manual_ack"] is True
+        assert after["daily_2026-11-25"]["last_error"] == j25["last_error"]
