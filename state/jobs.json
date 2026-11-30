@@ -3159,7 +3159,7 @@
     "failed_stage": "19_pdf_qa"
   },
   "daily_2026-11-30": {
-    "run_attempts": 1,
+    "run_attempts": 2,
     "job_id": "daily_2026-11-30",
     "job_type": "daily",
     "job_date": "2026-11-30",
@@ -3169,8 +3169,8 @@
       "end": "2026-11-30T06:00:00+05:30"
     },
     "github_run_id": "46337726116",
-    "status": "running",
-    "updated_at": "2026-11-30T01:55:56.535553+00:00",
+    "status": "failed",
+    "updated_at": "2026-11-30T01:56:05.154150+00:00",
     "started_at": "2026-11-30T01:29:57.922071+00:00",
     "artifacts": {
       "data/raw/daily_2026-11-30.json": {
@@ -3213,6 +3213,6 @@
     "last_success_stage": "19_pdf_qa",
     "last_error": "release_gate: P1 QA warning in strict mode: edition_story_shortfall",
     "failed_stage": "19_pdf_qa",
-    "checkpoint_run_id": "46335180531"
+    "checkpoint_run_id": "46337726116"
   }
 }
