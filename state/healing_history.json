@@ -325,6 +325,18 @@
       "status": "escalated_budget_exhausted",
       "attempt": 3,
       "action_taken": "Repair budget exhausted; halted automated retries and flagged admin alert."
+    },
+    {
+      "job_id": "daily_2026-11-30",
+      "timestamp": "2026-11-30T07:28:02.223338+00:00",
+      "category": "github_actions_failure",
+      "status": "requires_test_gated_pr",
+      "attempt": 1,
+      "backoff_seconds": 0.0,
+      "resume_stage": null,
+      "verification_required_stage": null,
+      "diagnostic_snapshot": "daily_2026-11-30_attempt_1.json",
+      "action_taken": "Logged exception for test-gated PR review; automatic production code overwrite blocked without passing pytest."
     }
   ],
   "budgets": {
@@ -332,6 +344,7 @@
     "daily_2026-11-19": 3,
     "weekly_2026-11-22": 3,
     "daily_2026-11-25": 3,
-    "daily_2026-11-28": 3
+    "daily_2026-11-28": 3,
+    "daily_2026-11-30": 1
   }
 }
