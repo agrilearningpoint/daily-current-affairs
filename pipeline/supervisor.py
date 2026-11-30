@@ -15,6 +15,34 @@ from pipeline.persistence import file_lock, write_json_atomic
 
 logger = logging.getLogger(__name__)
 
+# Repair budget accounting key.  Both the `_can_repair` probe and the
+# `record_repair_attempt` write MUST use this: they were built from two
+# different expressions (`'|'.join(all_reasons[:1])` vs `all_reasons[0][:80]`),
+# so any reason longer than 80 chars produced a probe key that never matched the
+# stored key.  `used` then stayed 0 forever and the "bounded" repair cycle became
+# an infinite loop — 2026-11-30 rebuilt the same PDF 36 times until GitHub's
+# 45-minute job timeout cancelled the run (repair_attempts held a single 90-char
+# key with count=35).
+_DEFECT_KEY_LIMIT = 80
+
+
+def _defect_key(stage: str, reasons: Optional[Iterable[str]], stable_codes: Optional[Iterable[str]] = None) -> Optional[str]:
+    """Stable accounting key for one (stage, defect) pair.
+
+    Prefers the machine-readable defect codes when a stage publishes them (QA
+    reports do) because the human-readable reason embeds volatile numbers — a
+    PDF byte size, a page count, a truncated absolute path — and even a single
+    changed digit silently restarts the whole repair budget.
+    """
+    codes = sorted({str(c).strip() for c in (stable_codes or ()) if str(c).strip()})
+    if codes:
+        return f"{stage}:{'+'.join(codes)}"[:_DEFECT_KEY_LIMIT * 2]
+    first = next(iter(reasons or ()), None)
+    if first is None:
+        return None
+    collapsed = " ".join(str(first).split())
+    return f"{stage}:{collapsed[:_DEFECT_KEY_LIMIT]}"
+
 STAGE_STATUS_PASS = "PASS"
 STAGE_STATUS_PASS_WITH_LIMITATION = "PASS_WITH_APPROVED_LIMITATION"
 STAGE_STATUS_RETRY = "RETRY_REQUIRED"
@@ -45,6 +73,7 @@ def load_supervisor_policy(root: Path) -> Dict[str, Any]:
     return {
         "version": 1,
         "max_repair_cycles_per_defect": 3,
+        "max_total_repair_cycles": 12,
         "overall_run_deadline_seconds": 3600,
         "stage_contracts": {},
         "critical_sections_by_type": {},
@@ -469,6 +498,12 @@ class MasterSupervisor:
         if stage == "19_pdf_qa":
             qa = _safe_json(self.root / "logs" / "qa" / f"{self.job_id}_qa.json") or {}
             repair_target = self._infer_qa_repair_target(qa) or repair_target
+        else:
+            qa = {}
+        # Machine-readable defect codes keep the repair budget stable across
+        # cycles; the reason text alone embeds changing byte/page counts.
+        qa_codes = [str(i.get("code") or "") for i in (qa.get("issues") or []) if isinstance(i, dict)]
+        stable_codes = [c for c in qa_codes if c]
 
         if not all_reasons:
             status = STAGE_STATUS_PASS
@@ -477,7 +512,7 @@ class MasterSupervisor:
         ):
             status = STAGE_STATUS_PASS_WITH_LIMITATION
             severity = "P2"
-        elif repair_target and self._can_repair(f"{stage}:{'|'.join(all_reasons[:1])}"):
+        elif repair_target and self._can_repair(_defect_key(stage, all_reasons, stable_codes)):
             status = STAGE_STATUS_REPAIR
         else:
             status = STAGE_STATUS_FAILED_FINAL
@@ -487,7 +522,7 @@ class MasterSupervisor:
             status=status,
             reasons=all_reasons,
             repair_target=repair_target if status == STAGE_STATUS_REPAIR else None,
-            defect_key=f"{stage}:{all_reasons[0][:80]}" if all_reasons else None,
+            defect_key=_defect_key(stage, all_reasons, stable_codes),
             severity=severity,
             metrics={"duration_s": round(duration_s, 3), **metrics},
         )
@@ -510,11 +545,20 @@ class MasterSupervisor:
         if codes & {
             "broken_mcq_template", "duplicate_questions", "insufficient_mcqs", "missing_answers",
             "mcq_stem_monotony", "agency_recognition_mcq", "dangling_preposition_in_mcq",
+            "phrase_recognition_mcq", "ccpa_acronym_collision", "generic_country_static_gk",
             "explanation_dateline_leakage", "answer_key_mismatch", "wrong_mcq_answer",
             "mcq_repeat_from_earlier_edition",
+            # 2026-11-30: `edition_story_shortfall` fell through to the default
+            # 18_pdf_design route, so every repair cycle re-rendered the *same*
+            # 12 items and re-failed identically — a loop that could never fix
+            # the defect it was aiming at.  The stories were dropped by stage 16
+            # (no groundable MCQ), and stage 16 owns the reserve pool.
+            "edition_story_shortfall",
         }:
             return "16_mcq_generator"
         if codes & {
+            "untitled_content", "insufficient_hindi", "missing_hindi_dry_run",
+            "html_leakage", "paywall_ui_leakage", "boilerplate_filler",
             "story_missing_from_pdf", "title_only_stories", "truncated_dangling_sentence",
             "untranslated_or_english_filler", "clipped_headline", "critical_hindi_defect",
             "missing_content_hi", "corrupt_hindi_unicode", "incomplete_hindi_sentence",
@@ -523,6 +567,10 @@ class MasterSupervisor:
         if codes & {"static_gk_filler_defect", "broken_hindi_grammar"}:
             return "17c_static_gk_validator"
         if codes & {
+            "stories_missing_from_pdf", "insufficient_substantive_pages",
+            "too_few_pages", "too_many_pages", "too_little_text", "file_missing",
+            "file_too_small", "cannot_open", "no_devanagari_font", "unshaped_devanagari",
+            "broken_devanagari_matras", "unsupported_symbols", "no_fonts",
             "near_empty_pages", "blank_pages", "text_overflow", "excessive_pages",
             "visual_edge_clipping", "visual_blank_pages", "isolated_hindi_matra",
             "corrupt_pdf", "empty_pdf",
@@ -552,8 +600,25 @@ class MasterSupervisor:
     def _can_repair(self, defect_key: str) -> bool:
         if self.deadline_remaining_seconds() <= 30.0:
             return False
+        # Global backstop, independent of how defect keys are shaped: even if a
+        # future reason string changes shape every cycle, one run can never
+        # rebuild the edition forever.  2026-11-30 hit 35 cycles before GitHub's
+        # 45-minute job timeout cancelled the run.
+        total = sum(int(v) for v in (self.state.get("repair_attempts") or {}).values())
+        if total >= self.max_total_repairs():
+            logger.warning("[Supervisor] repair budget exhausted for this run (%d total cycles)", total)
+            return False
         used = int((self.state.get("repair_attempts") or {}).get(defect_key, 0))
         return used < self.max_repairs_for(defect_key)
+
+    def max_total_repairs(self) -> int:
+        raw = os.getenv("ALP_MAX_TOTAL_REPAIR_CYCLES", "").strip()
+        try:
+            if raw:
+                return max(0, int(raw))
+        except ValueError:
+            pass
+        return max(0, int(self.policy.get("max_total_repair_cycles", 12)))
 
     def record_repair_attempt(self, defect_key: str, target_stage: str, reasons: Iterable[str]) -> int:
         attempts = self.state.setdefault("repair_attempts", {})

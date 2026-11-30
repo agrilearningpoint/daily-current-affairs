@@ -252,3 +252,115 @@ def test_pdf_qa_strict_opt_in_still_blocks_warnings(tmp_path, monkeypatch):
         strict_files=True)
     assert decision["approved"] is False
     assert any("P1 QA warning in strict mode" in r for r in decision["reasons"])
+
+
+# --------------------------------------------------------------------------- #
+# Repair-loop budget (2026-11-30: run #523 rebuilt the same PDF 36 times until
+# GitHub's 45-minute job timeout cancelled it)
+# --------------------------------------------------------------------------- #
+_VOLATILE_REASON = (
+    "failed after 3 attempt(s): /home/runner/work/daily-current-affairs/daily-current-affairs/"
+    "output/daily_2026-11-30.pdf\nSize:           1467 KB\nPages:           25\n"
+    "Chars:           42952\nDevanagari:      13353 (31.1%)"
+)
+
+
+def _make_sup(tmp_path, job="daily_2026-11-30"):
+    (tmp_path / "config").mkdir(parents=True, exist_ok=True)
+    policy = ROOT / "config" / "supervisor_policy.json"
+    if policy.is_file():
+        (tmp_path / "config" / "supervisor_policy.json").write_text(
+            policy.read_text(encoding="utf-8"), encoding="utf-8")
+    (tmp_path / "logs" / "qa").mkdir(parents=True, exist_ok=True)
+    write_json_atomic(tmp_path / "logs" / "qa" / f"{job}_qa.json", {
+        "job_id": job, "passed": False, "issues": [
+            {"severity": "error", "code": "edition_story_shortfall",
+             "message": "Edition has 12 stories for 15 selected (floor 13)"}]})
+    return MasterSupervisor(tmp_path, job, "daily", "2026-11-30")
+
+
+def test_long_defect_reason_still_consumes_the_repair_budget(tmp_path, monkeypatch):
+    """The probe key and the accounting key must be the same string.
+
+    They used to differ once a reason exceeded 80 chars (`'|'.join(reasons[:1])`
+    vs `reasons[0][:80]`), so `used` stayed 0 and the loop never terminated.
+    """
+    monkeypatch.delenv("ALP_MAX_REPAIR_CYCLES", raising=False)
+    monkeypatch.delenv("ALP_MAX_TOTAL_REPAIR_CYCLES", raising=False)
+    sup = _make_sup(tmp_path)
+    statuses = []
+    for _ in range(6):
+        critique = sup.observe_and_critique(
+            "19_pdf_qa", exit_ok=False, msg=_VOLATILE_REASON, duration_s=12.0, strict_files=False)
+        statuses.append(critique.status)
+        if critique.status == STAGE_STATUS_REPAIR:
+            sup.record_repair_attempt(critique.defect_key, critique.repair_target, critique.reasons)
+    assert statuses[:3] == [STAGE_STATUS_REPAIR] * 3, statuses
+    assert statuses[3:] == [STAGE_STATUS_FAILED_FINAL] * 3, statuses
+    assert sum((sup.state.get("repair_attempts") or {}).values()) == 3
+
+
+def test_volatile_numbers_in_the_reason_do_not_restart_the_budget(tmp_path, monkeypatch):
+    """Same defect, different byte size / page count => same accounting key."""
+    monkeypatch.delenv("ALP_MAX_REPAIR_CYCLES", raising=False)
+    monkeypatch.delenv("ALP_MAX_TOTAL_REPAIR_CYCLES", raising=False)
+    sup = _make_sup(tmp_path)
+    cycles = 0
+    for size in (1467, 1471, 1468, 1475, 1470, 1469):
+        reason = _VOLATILE_REASON.replace("1467 KB", f"{size} KB")
+        critique = sup.observe_and_critique(
+            "19_pdf_qa", exit_ok=False, msg=reason, duration_s=12.0, strict_files=False)
+        if critique.status == STAGE_STATUS_REPAIR:
+            cycles += 1
+            sup.record_repair_attempt(critique.defect_key, critique.repair_target, critique.reasons)
+    assert cycles == 3, f"budget restarted on volatile text: {cycles} cycles"
+    assert len(sup.state.get("repair_attempts") or {}) == 1
+
+
+def test_global_repair_cap_stops_a_run_even_with_shifting_defect_keys(tmp_path, monkeypatch):
+    """Backstop: a run can never rebuild the edition forever."""
+    monkeypatch.setenv("ALP_MAX_REPAIR_CYCLES", "3")
+    monkeypatch.setenv("ALP_MAX_TOTAL_REPAIR_CYCLES", "7")
+    sup = _make_sup(tmp_path)
+    cycles = 0
+    for i in range(30):
+        # Distinct defect key every time (what a shifting reason would produce).
+        key = f"19_pdf_qa:distinct-defect-{i}"
+        if sup._can_repair(key):
+            cycles += 1
+            sup.record_repair_attempt(key, "18_pdf_design", [f"defect {i}"])
+    assert cycles == 7, cycles
+    assert sup._can_repair("19_pdf_qa:another-new-defect") is False
+
+
+def test_story_shortfall_routes_to_the_mcq_stage_not_pdf_design(tmp_path, monkeypatch):
+    """Stage 16 drops stories it cannot ground an MCQ in, and owns the reserves.
+
+    Routing this to 18_pdf_design (the old default) re-rendered the identical
+    item list every cycle, so the repair could never clear the defect.
+    """
+    monkeypatch.delenv("ALP_MAX_REPAIR_CYCLES", raising=False)
+    monkeypatch.delenv("ALP_MAX_TOTAL_REPAIR_CYCLES", raising=False)
+    sup = _make_sup(tmp_path)
+    critique = sup.observe_and_critique(
+        "19_pdf_qa", exit_ok=False, msg=_VOLATILE_REASON, duration_s=12.0, strict_files=False)
+    assert critique.status == STAGE_STATUS_REPAIR
+    assert critique.repair_target == "16_mcq_generator"
+    assert critique.defect_key == "19_pdf_qa:edition_story_shortfall"
+
+
+@pytest.mark.parametrize("code,expected", [
+    ("mcq_repeat_from_earlier_edition", "16_mcq_generator"),
+    ("insufficient_mcqs", "16_mcq_generator"),
+    ("phrase_recognition_mcq", "16_mcq_generator"),
+    ("title_only_stories", "12_content_editor"),
+    ("insufficient_hindi", "12_content_editor"),
+    ("broken_hindi_grammar", "17c_static_gk_validator"),
+    ("near_empty_pages", "18_pdf_design"),
+    ("cannot_open", "18_pdf_design"),
+    ("stale_qa_report", "19_pdf_qa"),
+])
+def test_qa_repair_routing_is_stable_per_code(code, expected):
+    from pipeline.supervisor import MasterSupervisor as _MS
+    sup = _MS.__new__(_MS)
+    assert sup._infer_qa_repair_target({"issues": [{"code": code}]}) == expected
