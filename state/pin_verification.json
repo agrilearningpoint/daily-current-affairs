@@ -603,6 +603,15 @@
       "file_sha256": "488cf16b7a86287283b8073d3ca7c6949bd426ad2af2db56fb334bd543bac71c",
       "status": "verified",
       "verified_at": "2026-11-29T00:58:48.234402+00:00"
+    },
+    "655d3d4252bbe46d4657e09c": {
+      "job_id": "daily_2026-11-30",
+      "chat_id": "-1004485392227",
+      "message_id": 266,
+      "pinned_message_id": 266,
+      "file_sha256": "d51298c3ab4d18a9393170f52310cc9b54fc6fd13649844645427b8064f53ff8",
+      "status": "verified",
+      "verified_at": "2026-11-30T07:26:06.775948+00:00"
     }
   }
 }

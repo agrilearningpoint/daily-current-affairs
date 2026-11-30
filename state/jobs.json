@@ -3159,39 +3159,47 @@
     "failed_stage": "19_pdf_qa"
   },
   "daily_2026-11-30": {
-    "started_at": "2026-11-30T06:08:01.832688+00:00",
+    "started_at": "2026-11-30T07:04:48.993007+00:00",
     "artifacts": {
       "data/raw/daily_2026-11-30.json": {
         "stage": "01_source_fetch",
-        "sha256": "54793e83d708f4836d75086a1180aa4d956cfb9583d23a06a4800c3002a280e7"
+        "sha256": "c7737704bbfef6a6c7de6a6dcddfd67af8b3be0a8cb57f5d1f1d4ad874868280"
       },
       "data/verified/daily_2026-11-30.json": {
         "stage": "04_fact_verification",
-        "sha256": "e067ccf4799c912e6a1c88ebe573c13d56b9665f75506c33e5e78a47ad34c1cc"
+        "sha256": "645e588cb782df92a042f0fd25bd4276927f713d8a883dc3c86d036675de3e22"
       },
       "data/dedup/daily_2026-11-30.json": {
         "stage": "05_deduplication",
-        "sha256": "233e2cd7a9b0d47dbcd0dda84c8ac37fbfc56c15ed56f76664ed5b36b5727fcc"
+        "sha256": "1e45073bf0d7edaf1f117c61e1b67189c7b414097f3cc0c69b465f0a350123ca"
       },
       "data/scored/daily_2026-11-30.json": {
         "stage": "06_news_importance",
-        "sha256": "44b85a394b893d9d55209fd0b2c7035acc2eb91cd09996e93112cf4614712b28"
+        "sha256": "1da0eee1546c02190ea4d1de3f1284d1618e0289f95228c2c126dfee3ecebbbf"
       },
       "data/selected/daily_2026-11-30.json": {
         "stage": "10_final_news_selection",
-        "sha256": "b71a4efbb77eaae9ba24dcfa6c6dfb563c83f0557293f42778c05d88bb860b9a"
+        "sha256": "2cc073228fb5a0faa4b79a5f50dabf0d9da77f3447ca882b9b4f8ebe7af54b7e"
       },
       "data/content/daily_2026-11-30.json": {
         "stage": "12_content_editor",
-        "sha256": "4b988ef19d829d2b98b8a86dd333059aa55941dcc88ff9b04a598764dcd4a165"
+        "sha256": "f270be5311f7d4fc2e4a3c75c89d2572dcbf23c5b58dfb214b89fe1917b0bd43"
       },
       "data/mcq/daily_2026-11-30.json": {
         "stage": "16_mcq_generator",
-        "sha256": "1570814b377795b638064201f91e590457582f00236123ce1f9d41e33d6ec7d9"
+        "sha256": "bbcb86a45a18bb612709bb68b4aae370c38815269ffe150c79c4493c4e85a52d"
       },
       "output/daily_2026-11-30.pdf": {
         "stage": "18_pdf_design",
-        "sha256": "a09e7aa765f374be352240168f7f106e06d6dfef5dce1ad9ebda0306a77aba5d"
+        "sha256": "d51298c3ab4d18a9393170f52310cc9b54fc6fd13649844645427b8064f53ff8"
+      },
+      "logs/qa/daily_2026-11-30_qa.json": {
+        "stage": "19_pdf_qa",
+        "sha256": "d559e659fb71f005f3a42ae1896b9849b3fbafed78562d56be70478be403b419"
+      },
+      "logs/qa/daily_2026-11-30_health.json": {
+        "stage": "24_final_health_audit",
+        "sha256": "5699c7a7240659a9a7f811ee55800c1ef260ce38458733e6ec0ebae2cd2f202d"
       }
     },
     "run_attempts": 1,
@@ -3204,9 +3212,9 @@
       "end": "2026-11-30T06:00:00+05:30"
     },
     "github_run_id": "46370936474",
-    "status": "running",
-    "updated_at": "2026-11-30T07:04:44.398743+00:00",
-    "last_success_stage": "18_pdf_design",
-    "checkpoint_run_id": "46364131498"
+    "status": "success",
+    "updated_at": "2026-11-30T07:26:09.646837+00:00",
+    "last_success_stage": "24_final_health_audit",
+    "checkpoint_run_id": "46370936474"
   }
 }
