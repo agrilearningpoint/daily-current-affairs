@@ -381,6 +381,34 @@
       "verification_required_stage": "19_pdf_qa",
       "diagnostic_snapshot": "daily_2026-12-01_attempt_1.json",
       "action_taken": "Routed truncated/incomplete Hindi editorial defect back to 12_content_editor for sanitizer repair, reserve backfill, and fresh Stage 19 re-QA."
+    },
+    {
+      "job_id": "weekly_2026-11-22",
+      "timestamp": "2026-12-01T11:04:43.638097+00:00",
+      "category": "mcq_validation_failure",
+      "status": "escalated_budget_exhausted",
+      "attempt": 3,
+      "action_taken": "Repair budget exhausted; halted automated retries and flagged admin alert."
+    },
+    {
+      "job_id": "daily_2026-11-25",
+      "timestamp": "2026-12-01T11:04:43.639897+00:00",
+      "category": "mcq_validation_failure",
+      "status": "escalated_budget_exhausted",
+      "attempt": 3,
+      "action_taken": "Repair budget exhausted; halted automated retries and flagged admin alert."
+    },
+    {
+      "job_id": "daily_2026-12-01",
+      "timestamp": "2026-12-01T11:04:43.643878+00:00",
+      "category": "editorial_quality_failure",
+      "status": "recovered",
+      "attempt": 2,
+      "backoff_seconds": 10.0,
+      "resume_stage": "12_content_editor",
+      "verification_required_stage": "19_pdf_qa",
+      "diagnostic_snapshot": "daily_2026-12-01_attempt_2.json",
+      "action_taken": "Routed truncated/incomplete Hindi editorial defect back to 12_content_editor for sanitizer repair, reserve backfill, and fresh Stage 19 re-QA."
     }
   ],
   "budgets": {
@@ -390,6 +418,6 @@
     "daily_2026-11-25": 3,
     "daily_2026-11-28": 3,
     "daily_2026-11-30": 1,
-    "daily_2026-12-01": 1
+    "daily_2026-12-01": 2
   }
 }
