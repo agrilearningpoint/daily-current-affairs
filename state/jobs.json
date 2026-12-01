@@ -3220,7 +3220,7 @@
     "checkpoint_run_id": "46370936474"
   },
   "daily_2026-12-01": {
-    "run_attempts": 0,
+    "run_attempts": 1,
     "job_id": "daily_2026-12-01",
     "job_type": "daily",
     "job_date": "2026-12-01",
@@ -3231,6 +3231,39 @@
     },
     "github_run_id": "46612202715",
     "status": "running",
-    "updated_at": "2026-12-01T09:00:59.081981+00:00"
+    "updated_at": "2026-12-01T09:45:37.828280+00:00",
+    "started_at": "2026-12-01T09:01:03.017626+00:00",
+    "artifacts": {
+      "data/raw/daily_2026-12-01.json": {
+        "stage": "01_source_fetch",
+        "sha256": "88dced042e9a293e1806922e5d56be5fc348b18d53c9028694dbe82b2a73a7c1"
+      },
+      "data/verified/daily_2026-12-01.json": {
+        "stage": "04_fact_verification",
+        "sha256": "8c19b92c278b8f3f0d12bb884c8a4a1c86f452825c5c275948fd1c6a36a38edb"
+      },
+      "data/dedup/daily_2026-12-01.json": {
+        "stage": "05_deduplication",
+        "sha256": "261ec71afe861227c9c151483581804ad79b1b8b552da6f00854cdfb5fa273fd"
+      },
+      "data/scored/daily_2026-12-01.json": {
+        "stage": "06_news_importance",
+        "sha256": "48c5584194ca8310d0da93d9bfa1904ade70119fd286df8112e081d7ba7947b2"
+      },
+      "data/selected/daily_2026-12-01.json": {
+        "stage": "10_final_news_selection",
+        "sha256": "6eaede8ea941c08a8ef778b7f6a50cb32ee6e202a360337b8a01e7deebcd59e8"
+      },
+      "data/content/daily_2026-12-01.json": {
+        "stage": "12_content_editor",
+        "sha256": "57a9602fc66ced3315bbf240d324d8b2d8c1c058ed8ad6003f80764ead67c40f"
+      },
+      "data/mcq/daily_2026-12-01.json": {
+        "stage": "16_mcq_generator",
+        "sha256": "9bc4bdc6a6360fc7a1d84a2f6e7b9661da1c61d8094b71b0974bc3560258bbbc"
+      }
+    },
+    "last_success_stage": "17c_static_gk_validator",
+    "checkpoint_run_id": "46612202715"
   }
 }
