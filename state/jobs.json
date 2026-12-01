@@ -3271,5 +3271,19 @@
     "checkpoint_run_id": "46702019185",
     "last_error": "19_pdf_qa: failed after 3 attempt(s):         0\nImages:          229\nBlank pages:     none\nSubstantive pgs: 22 (min page chars 780)\nNear-empty pgs:  none\n\n--- Issues ---\n  [ERROR] [truncated_dangling_sentence] PDF contains truncated sentence ending mid-thought: 'के लिए।'\n  [ERROR] [edition_story_shortfall] Edition has 6 stories for 15 selected (floor 13) — reserves could not replace dropped stories\n  [INFO] [few_photos] 2 real news photos (target 10)\n  [WARN] [mcq_stem_monotony] 3 of 10 questions (30%) share the stem 'which state union territory is associated'; 7 distinct 6-word stems; next: 'which organisation is associated with the' x2, 'on which date was the indian' x1\n========================================================================\n\n2026-12-01 17:21:30 | ERROR    | agent.19_pdf_qa | ✘ PDF QA failed — DO NOT publish; 19_pdf_qa reported passed=False",
     "failed_stage": "19_pdf_qa"
+  },
+  "monthly_2026-12-02": {
+    "run_attempts": 0,
+    "job_id": "monthly_2026-12-02",
+    "job_type": "monthly",
+    "job_date": "2026-12-02",
+    "dry_run": false,
+    "window": {
+      "start": "2026-12-01T00:00:00+05:30",
+      "end": "2026-12-02T23:59:59.999999+05:30"
+    },
+    "github_run_id": "46751315714",
+    "status": "running",
+    "updated_at": "2026-12-01T21:40:19.971963+00:00"
   }
 }
