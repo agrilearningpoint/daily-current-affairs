@@ -461,6 +461,30 @@
       "status": "escalated_budget_exhausted",
       "attempt": 3,
       "action_taken": "Repair budget exhausted; halted automated retries and flagged admin alert."
+    },
+    {
+      "job_id": "weekly_2026-11-22",
+      "timestamp": "2026-12-01T16:22:18.732419+00:00",
+      "category": "mcq_validation_failure",
+      "status": "escalated_budget_exhausted",
+      "attempt": 3,
+      "action_taken": "Repair budget exhausted; halted automated retries and flagged admin alert."
+    },
+    {
+      "job_id": "daily_2026-11-25",
+      "timestamp": "2026-12-01T16:22:18.781743+00:00",
+      "category": "mcq_validation_failure",
+      "status": "escalated_budget_exhausted",
+      "attempt": 3,
+      "action_taken": "Repair budget exhausted; halted automated retries and flagged admin alert."
+    },
+    {
+      "job_id": "daily_2026-12-01",
+      "timestamp": "2026-12-01T16:22:18.793363+00:00",
+      "category": "editorial_quality_failure",
+      "status": "escalated_budget_exhausted",
+      "attempt": 3,
+      "action_taken": "Repair budget exhausted; halted automated retries and flagged admin alert."
     }
   ],
   "budgets": {
