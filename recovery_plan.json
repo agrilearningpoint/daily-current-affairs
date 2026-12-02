@@ -1,15 +1,21 @@
 {
-  "generated_at": "2026-12-01T11:40:55.208132+00:00",
+  "generated_at": "2026-12-02T09:26:55.610253+00:00",
   "stuck_running": [],
   "recent_failed_final": [
-    "daily_2026-12-01"
+    "daily_2026-12-01",
+    "monthly_2026-12-02"
   ],
   "actions": [
     {
-      "job_id": "daily_2026-12-01",
+      "job_id": "monthly_2026-12-02",
       "action": "retry"
     }
   ],
-  "manual_attention": [],
+  "manual_attention": [
+    {
+      "job_id": "daily_2026-12-01",
+      "reason": "recovery budget exhausted"
+    }
+  ],
   "resolved": []
 }
