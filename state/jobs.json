@@ -3346,28 +3346,49 @@
     "checkpoint_run_id": "46938886625"
   },
   "daily_2026-12-03": {
-    "run_attempts": 1,
+    "run_attempts": 2,
     "job_id": "daily_2026-12-03",
     "job_type": "daily",
     "job_date": "2026-12-03",
     "dry_run": false,
     "window": {
       "start": "2026-12-02T06:00:00+05:30",
-      "end": "2026-12-03T01:11:06.607223+05:30"
+      "end": "2026-12-03T03:18:10.943133+05:30"
     },
     "github_run_id": "46978152293",
-    "status": "running",
-    "updated_at": "2026-12-02T21:48:06.905240+00:00",
+    "status": "awaiting_stage",
+    "updated_at": "2026-12-02T21:58:56.276545+00:00",
     "started_at": "2026-12-02T19:41:11.538258+00:00",
     "artifacts": {
       "data/raw/daily_2026-12-03.json": {
         "stage": "01_source_fetch",
-        "sha256": "9baab4dd49d5f0e05ac8287561a8983397cb92eeb67de73997ad3672f0b656d5"
+        "sha256": "7af0279011660a38add8420233fc9069e9790977a8c6d11630807f9b51b9a68d"
+      },
+      "data/verified/daily_2026-12-03.json": {
+        "stage": "04_fact_verification",
+        "sha256": "b0b9d1bf2a815e4b8834f2630fe32291290a74bf1be0b1b07d0c461f4bbcad4e"
+      },
+      "data/dedup/daily_2026-12-03.json": {
+        "stage": "05_deduplication",
+        "sha256": "286d64d7ad660c5961dc58b11fcd662738f552a02d9165042622a21dce25d26c"
+      },
+      "data/scored/daily_2026-12-03.json": {
+        "stage": "06_news_importance",
+        "sha256": "66850a616b88fbf2bd548199d2cbb379905685cd9a6bd6a2dc6041d548496f02"
+      },
+      "data/selected/daily_2026-12-03.json": {
+        "stage": "10_final_news_selection",
+        "sha256": "cb0503131c5444598ba36e06cdb3f65e8d5cef422b32ea2ba3d917fae3d52913"
+      },
+      "data/content/daily_2026-12-03.json": {
+        "stage": "12_content_editor",
+        "sha256": "5cd2b112c051e9cce3451009fda20f733a0d8dca7723bc79c96bb9e87a866eaf"
       }
     },
-    "last_success_stage": "01_source_fetch",
-    "next_stage_gate": "2026-12-03T02:00:00+05:30",
-    "next_stage_name": "04_fact_verification",
-    "checkpoint_run_id": "46954551727"
+    "last_success_stage": "12_content_editor",
+    "checkpoint_run_id": "46978152293",
+    "gnews_waves_done": 2,
+    "next_stage_gate": "2026-12-03T04:00:00+05:30",
+    "next_stage_name": "16_mcq_generator"
   }
 }
