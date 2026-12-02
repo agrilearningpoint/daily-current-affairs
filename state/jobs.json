@@ -3282,9 +3282,9 @@
       "start": "2026-12-01T00:00:00+05:30",
       "end": "2026-12-02T23:59:59.999999+05:30"
     },
-    "github_run_id": "46751315714",
-    "status": "failed",
-    "updated_at": "2026-12-01T21:41:04.229085+00:00",
+    "github_run_id": "46851100145",
+    "status": "running",
+    "updated_at": "2026-12-02T09:27:32.623629+00:00",
     "started_at": "2026-12-01T21:40:24.993560+00:00",
     "artifacts": {},
     "last_success_stage": "00_model_orchestrator",
