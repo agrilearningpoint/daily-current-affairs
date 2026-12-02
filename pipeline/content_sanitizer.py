@@ -55,7 +55,21 @@ DANGLING_SENTENCE_ENDINGS = re.compile(
 )
 
 _TRAILING_ORPHAN_HI = re.compile(
-    r"(?:^|\s)(?:लागत|लगभग|रुपये?|के\s+लिए|की|के|का|में|को|से|पर|और|एवं|जिसकी|जिनकी|जिसके|जिनके|जिसका|जिनका)\s*$"
+    r"(?:^|\s)(?:लागत|लगभग|रुपये?|के\s+लिए|की|के|का|में|को|से|पर|और|एवं|जिसकी|जिनकी|जिसके|जिनके|जिसका|जिनका|"
+    r"(?:किए\s+जाने\s+|दिए\s+जाने\s+|जाने\s+|देने\s+|लेने\s+|होने\s+)?(?:वाले|वाला|वाली))\s*$"
+)
+_HI_KI_VERB_PREFIX_RE = re.compile(
+    r"(?:समर्पित|शुरू|जारी|प्रदान|पेश|प्राप्त|घोषणा|स्थापना|समीक्षा|शुरुआत|मंजूरी|स्वीकृति|घोषित|स्थापित|तैयार|जारी)\s+की$"
+)
+
+_SCALE_WORDS = r"(?:सौ|हजार|हज़ार|लाख|करोड़|अरब|खरब|मिलियन|बिलियन|ट्रिलियन|thousand|million|billion|trillion|crore|lakh)"
+_NUMERIC_SCALE_TAIL_RE = re.compile(rf"\d\s*{_SCALE_WORDS}?$", re.IGNORECASE)
+_NUMERIC_RUPEE_TAIL_RE = re.compile(rf"(?:^|\s)[\d,]+(?:\.\d+)?\s*{_SCALE_WORDS}?\s*रुपये?$", re.IGNORECASE)
+_RUPEE_WORD_TAIL_RE = re.compile(r"(?:^|\s)रुपये?\s*$")
+_HI_FINITE_VERB_TAIL_RE = re.compile(
+    r"(?:^|\s)(?:किया|की|हुई|हुआ|हुए|हैं|है|था|थी|थे|गया|गई|गए|दी|दिया|दिए|ली|लिया|"
+    r"रहा|रही|रहे|होगा|होगी|होंगे|करेंगे|करेगा|करेगी|मिली|मिला|मिले|बना|बनी|बने|रखी|रखा|रखे|"
+    r"बताया|कहा|जताया|पाया|गईं|कीं)$"
 )
 
 
@@ -70,7 +84,7 @@ def is_dangling_sentence(text: str) -> bool:
     return bool(clean_tail and DANGLING_SENTENCE_ENDINGS.search(clean_tail))
 
 
-def _last_complete_sentence(text: str, min_chars: int = 25) -> str:
+def _last_complete_sentence(text: str, min_chars: int = 18) -> str:
     """Return prefix ending at the last complete sentence boundary before a dangling tail."""
     # Temporarily shield decimals and abbreviations such as Rs., Dr., U.S.
     masked = re.sub(r"\b(Rs|Dr|Mr|Mrs|Ms|Prof|Sr|Jr|St|No|vs)\.", lambda m: m.group(1) + "\x00", text)
@@ -78,11 +92,49 @@ def _last_complete_sentence(text: str, min_chars: int = 25) -> str:
     last_boundary = -1
     for m in re.finditer(r"[।!?](?:\s|$)|\.(?:\s|$)", masked):
         cand = masked[: m.start() + 1].replace("\x00", ".").strip()
-        if len(cand) >= min_chars and not is_dangling_sentence(cand):
+        cand_body = re.sub(r"[.!?।]+$", "", cand).strip()
+        is_valid_numeric_end = bool(
+            cand.endswith(("।", "!", "?", "."))
+            and _NUMERIC_RUPEE_TAIL_RE.search(cand_body)
+            and not re.search(r"(?:लागत|लगभग)\s+(?:[\d,]+\s*)?रुपये?$", cand_body)
+        )
+        if len(cand) >= min_chars and (not is_dangling_sentence(cand) or is_valid_numeric_end):
             last_boundary = m.start() + 1
     if last_boundary > 0:
         return masked[:last_boundary].replace("\x00", ".").strip()
     return ""
+
+
+def _strip_dangling_tail_safely(clean_tail: str) -> tuple[str, bool]:
+    """Strip dangling tail tokens while preserving numeric quantity + 'रुपये' pairs.
+
+    Returns (repaired_text, hit_numeric_guard).
+    """
+    repaired = clean_tail
+    hit_numeric = False
+    while repaired:
+        if _NUMERIC_RUPEE_TAIL_RE.search(repaired):
+            # Never strip "रुपये" off "500 रुपये" or "500 करोड़ रुपये".
+            hit_numeric = True
+            break
+        if DANGLING_SENTENCE_ENDINGS.search(repaired):
+            candidate = DANGLING_SENTENCE_ENDINGS.sub("", repaired).strip()
+            if _RUPEE_WORD_TAIL_RE.search(repaired) and _NUMERIC_SCALE_TAIL_RE.search(candidate):
+                hit_numeric = True
+                break
+        elif _TRAILING_ORPHAN_HI.search(repaired):
+            if _HI_KI_VERB_PREFIX_RE.search(repaired):
+                break
+            candidate = _TRAILING_ORPHAN_HI.sub("", repaired).strip()
+            if _RUPEE_WORD_TAIL_RE.search(repaired) and _NUMERIC_SCALE_TAIL_RE.search(candidate):
+                hit_numeric = True
+                break
+        else:
+            break
+        if candidate == repaired:
+            break
+        repaired = candidate
+    return repaired, hit_numeric
 
 
 def repair_dangling_sentence(
@@ -96,43 +148,63 @@ def repair_dangling_sentence(
         return ""
     t = str(text).strip()
     clean_tail = re.sub(r"[.!?।…|\s]+$", "", t).strip()
+    if not clean_tail:
+        return ""
     if DANGLING_SENTENCE_ENDINGS.search(clean_tail):
         # 1. Prefer clipping back to an earlier complete sentence so we never chop "500 करोड़ रुपये" into "500 करोड़".
         complete_prefix = _last_complete_sentence(t)
         if complete_prefix:
             return complete_prefix
-        if fallback_title and len(fallback_title) > 25:
-            # Reconstruct from complete title
+        if fallback_title and len(fallback_title.strip()) > 25:
             clean_fb = re.sub(r"^\s*(?:>>|>)\s*", "", fallback_title).strip()
-            return clean_fb.rstrip(".") + "."
-        # 2. If dangling tail ends with an incomplete phrase without a complete earlier sentence, strip carefully
-        # ONLY if doing so doesn't sever a numeric quantity from its currency unit (e.g. "500 करोड़").
-        repaired = DANGLING_SENTENCE_ENDINGS.sub("", clean_tail).strip()
-        while repaired and _TRAILING_ORPHAN_HI.search(repaired):
-            next_rep = _TRAILING_ORPHAN_HI.sub("", repaired).strip()
-            if next_rep == repaired:
-                break
-            repaired = next_rep
-        if len(repaired) > 25 and not re.search(r"\d\s*(?:लाख|करोड़|हजार|अरब|million|billion|crore|lakh)?$", repaired, re.I):
+            fb_end = "।" if re.search(r"[\u0900-\u097F]", clean_fb) else "."
+            return clean_fb.rstrip(".।") + fb_end
+        # 2. Strip dangling tails carefully without severing numeric quantities like "500 रुपये" / "500 करोड़ रुपये".
+        repaired, hit_numeric = _strip_dangling_tail_safely(clean_tail)
+        is_complete_short_hi = bool(
+            not hit_numeric
+            and len(repaired.split()) >= 3
+            and len(repaired) >= 12
+            and _HI_FINITE_VERB_TAIL_RE.search(repaired)
+        )
+        if (
+            not hit_numeric
+            and (len(repaired) > 25 or is_complete_short_hi)
+            and not _NUMERIC_SCALE_TAIL_RE.search(repaired)
+            and not DANGLING_SENTENCE_ENDINGS.search(repaired)
+        ):
             end_mark = "।" if re.search(r"[\u0900-\u097F]", repaired) else "."
             return repaired.rstrip(".,।") + end_mark
-        if fallback_title:
+        if fallback_title and fallback_title.strip():
             return fallback_title.strip()
-        if drop_if_unrepairable:
-            return ""
+        # Preserve intact numeric quantity tails (e.g. "500 रुपये", "500 करोड़ रुपये") when not dropping,
+        # unless drop_if_unrepairable=True or it is an unrecovered cost-approximation stub.
+        if hit_numeric and not re.search(r"(?:जिनकी|जिसकी)\s+लागत\b", repaired):
+            if drop_if_unrepairable:
+                return ""
+            return repaired if not DANGLING_SENTENCE_ENDINGS.search(repaired) else (repaired + ("।" if t.endswith("।") else ""))
+        # Never return an unrecoverable non-numeric dangling fragment even when drop_if_unrepairable=False.
+        return ""
     return t
 
 
-def clip_dangling(text: str, fallback_title: str = "") -> str:
+def clip_dangling(
+    text: str,
+    fallback_title: str = "",
+    *,
+    drop_if_unrepairable: bool = False,
+) -> str:
     """Never print a sentence that stops mid-thought: cut at the last complete
     sentence when that keeps most of the line, otherwise repair or mark the truncation."""
     t = (text or "").strip()
     if not t:
         return ""
-    t = repair_dangling_sentence(t, fallback_title)
+    t = repair_dangling_sentence(t, fallback_title, drop_if_unrepairable=drop_if_unrepairable)
+    if not t:
+        return ""
     if len(t) < 40 or t.endswith(_TERMINALS):
         return t
-    idx = t.rfind(". ")
+    idx = max(t.rfind(". "), t.rfind("। "))
     if idx >= 0.6 * len(t):
         return t[:idx + 1].strip()
     return t + "…"
@@ -249,4 +321,3 @@ def clean_explanation_text(text: str) -> str:
     t = TRAILING_CONCLUSION_RE.sub("", t).strip()
     t = re.sub(r"https?://\S+|www\.\S+", "", t).strip()
     return t
-
