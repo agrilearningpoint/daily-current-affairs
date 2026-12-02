@@ -121,12 +121,14 @@ def open_pdf_document(pdf_path: Path | str):
     if fitz is not None:
         try:
             return fitz.open(str(pdf_path))
-        except Exception:
+        except Exception as exc:
             if pypdf is not None:
+                logger.warning("PyMuPDF failed to open %s (%s); falling back to pypdf reader.", pdf_path, exc)
                 reader = pypdf.PdfReader(str(pdf_path))
                 return _PyPdfDocAdapter(reader)
             raise
     if pypdf is not None:
+        logger.warning("PyMuPDF (fitz) unavailable; opening %s with pypdf fallback reader (visual/shaping QA limited).", pdf_path)
         reader = pypdf.PdfReader(str(pdf_path))
         return _PyPdfDocAdapter(reader)
     raise RuntimeError("Neither PyMuPDF (fitz) nor pypdf is available. Run: pip install pymupdf pypdf")
@@ -661,9 +663,9 @@ def _check_truncated_dangling_sentences(text: str, report: QAReport) -> None:
 
     # 1. Explicit English/Hindi incomplete cost stubs (always broken regardless of wrapping)
     explicit_re = re.compile(
-        r"(?:\b(?:worth\s+around|worth|costing|around)\s+Rs\.?(?!\s*\d)|"
-        r"लागत\s+लगभग\s+रुपये?(?!\s*\d)|लगभग\s+रुपये?(?!\s*\d)|"
-        r"(?:के\s+लिए|में|को|और)\s*[।.])",
+        r"(?:\b(?:worth[ \t]+around|worth|costing|around)[ \t]+Rs\.?(?!\s*\d)|"
+        r"लागत[ \t]+लगभग[ \t]+रुपये?(?!\s*\d)|लगभग[ \t]+रुपये?(?!\s*\d)|"
+        r"(?<![\u0900-\u097F])(?:के\s+लिए|में|को|और)[ \t]*(?:[।.]|…))",
         re.IGNORECASE,
     )
     m = explicit_re.search(text)
@@ -679,11 +681,19 @@ def _check_truncated_dangling_sentences(text: str, report: QAReport) -> None:
     #    from dangling block/sentence endings.
     lines = [ln.strip() for ln in text.splitlines()]
     n = len(lines)
-    dangling_rupee_re = re.compile(r"(?:^|\s)रुपये\s*[।.]?\s*$")
-    dangling_hi_tail_re = re.compile(r"(?:^|\s)(?:के\s+लिए|में|को|और)\s*[।.]?\s*$")
+    dangling_rupee_re = re.compile(r"(?:^|[ \t])रुपये[ \t]*(?:[।.]|…)?[ \t]*$")
+    valid_numeric_rupee_re = re.compile(
+        r"[\d,]+(?:\.\d+)?[ \t]*"
+        r"(?:सौ|हजार|हज़ार|लाख|करोड़|अरब|खरब|मिलियन|बिलियन|ट्रिलियन|"
+        r"thousand|million|billion|trillion|crore|lakh)?[ \t]*रुपये[ \t]*(?:[।.])?[ \t]*$",
+        re.IGNORECASE,
+    )
+    dangling_hi_tail_re = re.compile(r"(?:^|[ \t])(?:के[ \t]+लिए|में|को|और)[ \t]*(?:[।.]|…)?[ \t]*$")
 
+    prev_non_empty = ""
     for i, ln in enumerate(lines):
         if not ln:
+            prev_non_empty = ""
             continue
         # Look ahead for the next non-empty line, stopping across blank lines
         next_ln = ""
@@ -704,19 +714,31 @@ def _check_truncated_dangling_sentences(text: str, report: QAReport) -> None:
             and bool(_DANGLING_WRAP_CONT_RE.match(next_ln))
         )
         if is_line_wrap:
+            prev_non_empty = ln
             continue
 
+        # Detect wrapped "के\nलिए" without punctuation terminating at block/blank boundary
+        if re.search(r"(?:^|[ \t])के$", prev_non_empty) and re.match(r"^लिए[ \t]*(?:[।.]|…)?$", ln):
+            report.add(
+                "error",
+                "truncated_dangling_sentence",
+                f"PDF contains truncated sentence ending mid-thought: 'के लिए' ({ln[-60:]})",
+            )
+            return
+
         if dangling_rupee_re.search(ln):
-            # Allow compact numeric option/label lines like "(B) 5 लाख रुपये" or "सीमा: 5 लाख रुपये"
+            has_num = bool(valid_numeric_rupee_re.search(ln)) and not re.search(r"(?:जिनकी|जिसकी)[ \t]+लागत\b", ln)
+            # Allow compact numeric option/label lines OR punctuated valid numeric sentences ("500 करोड़ रुपये।")
             is_compact_numeric_value = (
-                bool(re.search(r"\d", ln))
+                has_num
                 and not has_end_punct
                 and (
                     bool(re.match(r"^(?:\([A-D]\)|[A-D]\)|[•\-]|.*[:–—-])", ln))
                     or len(ln) <= 40
                 )
             )
-            if not is_compact_numeric_value:
+            is_valid_numeric_sentence = has_num and ln.endswith(("।", ".")) and not ln.endswith("…")
+            if not (is_compact_numeric_value or is_valid_numeric_sentence):
                 report.add(
                     "error",
                     "truncated_dangling_sentence",
@@ -732,6 +754,7 @@ def _check_truncated_dangling_sentences(text: str, report: QAReport) -> None:
                 f"PDF contains truncated sentence ending mid-thought: '{tail}' ({ln[-60:]})",
             )
             return
+        prev_non_empty = ln
 
 
 def check_editorial_quality(report: QAReport, text: str) -> None:
@@ -1044,6 +1067,7 @@ def check_devanagari_shaping(report: QAReport, doc: "fitz.Document", text: str) 
     for idx, page in enumerate(doc, 1):
         trace = getattr(page, "get_texttrace", None)
         if trace is None:
+            logger.warning("PDF reader lacks get_texttrace; unshaped Devanagari render-mode check skipped.")
             return  # pypdf fallback adapter: render modes unavailable
         try:
             spans = trace()
@@ -1256,6 +1280,8 @@ def run_qa(pdf_path: Path | str, min_mcq_count: int = MIN_MCQ_COUNT,
                     report.add(sev, code, str(vi.get("message", "")), pages=vi.get("pages", []))
             except Exception as exc:
                 logger.warning("Visual PDF QA skipped: %s", exc)
+        elif RENDER_CHECK and fitz is None:
+            logger.warning("Visual PDF QA skipped: PyMuPDF (fitz) is unavailable.")
     finally:
         doc.close()
 
