@@ -915,6 +915,11 @@ def _build_entry(it, stats):
     _prefill_body_translation_cache(list(kps_en) + ([ef] if ef else []) + det_sents, task="body")
     from pipeline.content_sanitizer import is_dangling_sentence as _is_dangling, repair_dangling_sentence as _repair_dangling
 
+    raw_headline_hi = headline_hi
+    headline_hi = _repair_dangling(headline_hi, drop_if_unrepairable=True)
+    if (not headline_hi and raw_headline_hi) or _is_dangling(headline_hi):
+        flags.append("incomplete_hindi")
+
     raw_kps_hi = [_translate_tracked(p, "body", stats, flags) for p in kps_en]
     paired_kps_en: List[str] = []
     key_points_hi: List[str] = []
@@ -929,16 +934,10 @@ def _build_entry(it, stats):
         # Drop story/flag for reserve backfill if all translated bullets stayed broken
         if any(_is_dangling(h) for h in raw_kps_hi if h):
             flags.append("incomplete_hindi")
-        key_points_hi = [
-            _repair_dangling(headline_hi, drop_if_unrepairable=False)
-        ] if headline_hi else []
+        key_points_hi = [headline_hi] if (headline_hi and not _is_dangling(headline_hi)) else []
 
     exam_fact_hi = _repair_dangling(_translate_tracked(ef, "body", stats, flags), drop_if_unrepairable=True) if ef else ""
     det_hi = it.get("detailed_explanation_hi") or _translate_explanation(det_en, stats, flags)
-    headline_hi = _repair_dangling(headline_hi, drop_if_unrepairable=True) or headline_hi
-    if _is_dangling(headline_hi):
-        flags.append("incomplete_hindi")
-
     # Entities and numbers
     orgs = [e for e in _extract_entities(raw_facts + " " + title_en) if len(e) > 3][:4]
     nums = _clean_nums(raw_facts + " " + title_en)[:5]
@@ -947,7 +946,7 @@ def _build_entry(it, stats):
         "event_id": event_id,
         "category": it.get("category") or "National",
         "headline_en": HEADLINE_PREFIX + title_en,
-        "headline_hi": HEADLINE_PREFIX + headline_hi,
+        "headline_hi": (HEADLINE_PREFIX + headline_hi) if headline_hi else "",
         "summary_en": kps_en[0] if kps_en else title_en,
         "summary_hi": key_points_hi[0] if key_points_hi else headline_hi,
         "detailed_explanation_en": det_en,
