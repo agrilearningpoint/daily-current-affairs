@@ -1,223 +1,13 @@
 {
   "version": 1,
-  "updated": "2026-12-01T15:34:39.940758+05:30",
+  "updated": "2026-12-02T21:47:30.550954+05:30",
   "questions": {
-    "whichinstitutionorentityiscentrallyfeaturedinmoduleiiitraini": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Module-III Training Programme for Assistants (Batch-1) c"
-    },
-    "whatisthekeyfiguremetricassociatedwithindianewzealandftacome": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "static-number",
-      "q": "What is the key figure / metric associated with: \"India-New Zealand FTA comes into force, new visa categories "
-    },
     "whichministryorganisationisresponsibleforimplementingvisitof": {
       "count": 2,
       "last_seen": "2026-11-28",
       "type": "scheme-ministry",
       "q": "Which ministry / organisation is responsible for implementing \"Visit of H.E. Mr. Lars Lokke Rasmussen, Ministe",
       "published": true
-    },
-    "whichministryorganisationisresponsibleforimplementingdstscie": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "scheme-ministry",
-      "q": "Which ministry / organisation is responsible for implementing \"DST - Scientific Programmes - Department of Sci"
-    },
-    "whichministryorganisationisresponsibleforimplementingsportsa": {
-      "count": 2,
-      "last_seen": "2026-10-22",
-      "type": "scheme-ministry",
-      "q": "Which ministry / organisation is responsible for implementing \"- Sports Authority of India\"?"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinjaishankarholds": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Jaishankar holds talks with UAE’s Foreign Minister in Mu"
-    },
-    "whichministryorganisationisresponsibleforimplementingdepartm": {
-      "count": 2,
-      "last_seen": "2026-10-22",
-      "type": "scheme-ministry",
-      "q": "Which ministry / organisation is responsible for implementing \"- Department of Science and Technology (DST)\"?"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedin2026economicsno": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"2026 Economics Nobel Prize: Putting the humanity in macr"
-    },
-    "whichministryorganisationisresponsibleforimplementingstateme": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "scheme-ministry",
-      "q": "Which ministry / organisation is responsible for implementing \"Statement on anti-India references at the Organ"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinharyanasbpsgove": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Haryana’s BPS Government Medical College becomes first I"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedincalcuttahcsaysi": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Calcutta HC says inquiry commission headed by retired ju"
-    },
-    "whichministryorganisationisresponsibleforimplementingraksham": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "scheme-ministry",
-      "q": "Which ministry / organisation is responsible for implementing \"Raksha Mantri Shri Rajnath Singh to represent I"
-    },
-    "whichministryorganisationisresponsibleforimplementinguppanch": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "scheme-ministry",
-      "q": "Which ministry / organisation is responsible for implementing \"U.P. Panchayat poll: Is BJP looking to bypass t"
-    },
-    "whichministryorganisationisresponsibleforimplementingbengalu": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "scheme-ministry",
-      "q": "Which ministry / organisation is responsible for implementing \"Bengaluru–Mumbai Vande Bharat sleeper train lik"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinnehaboratheperm": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Neha Bora | The permanence of agitation\"?"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinrumpsaysmigrant": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"rump says migrants, jihadists and communists are ‘destro"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinamitshahmeetsfa": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Amit Shah meets family of Bikramjit Singh, killed after "
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinnsuiworkerassau": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"NSUI worker assault: Congress’ overnight protest at Jaip"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedindivisionofenvir": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"DIVISION OF ENVIRONMENTAL SCIENCES ICAR-INDIAN AGRICULTU"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinnorthkoreaskimy": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"North Korea's Kim Yo Jong warns South Korea, says border"
-    },
-    "whichministryorganisationisresponsibleforimplementingofficia": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "scheme-ministry",
-      "q": "Which ministry / organisation is responsible for implementing \"Official visit of H.E. Mr. Donald Tusk, Prime M"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedincorrigendumeoie": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Corrigendum - EOI - Empanelment of Support Provider and "
-    },
-    "whichministryorganisationisresponsibleforimplementingministr": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "scheme-ministry",
-      "q": "Which ministry / organisation is responsible for implementing \"- Ministry of Environment, Forest and Climate C"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinuntitledicarind": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Untitled - ICAR-indian agricultural research institute\"?"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinjamiaformscommi": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Jamia forms committee to draft students' union constitut"
-    },
-    "whichministryorganisationisresponsibleforimplementingshrichi": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "scheme-ministry",
-      "q": "Which ministry / organisation is responsible for implementing \"Shri Chinmoy Naik concurrently accredited as th"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedincorrigendumagri": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"CORRIGENDUM AGRIM Unit, ICAR PUSA, NEW DELHI – 110012 Wi"
-    },
-    "withreferencetokukizogroupsdemandreimpositionofpresidentsrul": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "statement",
-      "q": "With reference to \"Kuki-Zo groups demand reimposition of President’s Rule in Manipur\", which of the following "
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinacgscopyawardpr": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"‘ACG-SCOPY Award’ presented to MedIndia Hospitals\"?"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinonsongindialook": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"On-song India look to beat travel fatigue in T20 series-"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinaapallegescorru": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"AAP alleges corruption in DJB on spraying of anti-frothi"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedindphcontinuesden": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"DPH continues dengue surveillance, school environments i"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinribalheldforpos": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"ribal held for possession of country-made gun, explosive"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinbjdslamsbjpforp": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"BJD slams BJP for personal attack on Naveen over his dem"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinharyanacongress": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Haryana Congress flays BJP government over its failure t"
-    },
-    "withreferencetosaudiauthoritiessaytwokilledbyfallingdebrisat": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "statement",
-      "q": "With reference to \"Saudi authorities say two killed by falling debris at oil facility\", which of the following"
     },
     "whichministryorganisationisresponsibleforimplementingdivisio": {
       "count": 1,
@@ -4163,6 +3953,258 @@
       "last_seen": "2026-12-01",
       "type": "llm-schema",
       "q": "Which organization is responsible for the implementation of the UPI system?",
+      "published": false
+    },
+    "whichorganisationisassociatedwiththenewsindiaemergedasworldslargestipomarketinoctober": {
+      "count": 5,
+      "last_seen": "2026-12-02",
+      "type": "org-pool",
+      "q": "Which organisation is associated with the news \"India emerged as world’s largest IPO market in October\"?",
+      "published": false
+    },
+    "whichbodyisresponsibleforrecommendingtheminimumsupportpricemspforsugarinindia": {
+      "count": 1,
+      "last_seen": "2026-12-02",
+      "type": "llm-schema",
+      "q": "Which body is responsible for recommending the Minimum Support Price (MSP) for sugar in India?",
+      "published": false
+    },
+    "whichorganisationisassociatedwiththenewsshrisantoshkumarshuklatakeschargeasexecutivedirector": {
+      "count": 5,
+      "last_seen": "2026-12-02",
+      "type": "org-pool",
+      "q": "Which organisation is associated with the news \"Shri Santosh Kumar Shukla takes charge as Executive Director\"?",
+      "published": false
+    },
+    "accordingtotheprimeministersremarksforhowmanyyearshadtheaspirationsfulfilledbythepassageoftheselandmarkbillsbeenpending": {
+      "count": 1,
+      "last_seen": "2026-12-02",
+      "type": "llm-schema",
+      "q": "According to the Prime Minister's remarks, for how many years had the aspirations fulfilled by the passage of ",
+      "published": false
+    },
+    "whichvietnameseleaderhighlightedtheopportunityforindiaandvietnamtoplayapivotalroleintheglobalsupplychain": {
+      "count": 1,
+      "last_seen": "2026-12-02",
+      "type": "llm-schema",
+      "q": "Which Vietnamese leader highlighted the opportunity for India and Vietnam to play a pivotal role in the global",
+      "published": false
+    },
+    "whichorganisationisassociatedwiththenewsindianrupeeslipsafterasksoilfirmstopartlytapmarketfordollars": {
+      "count": 4,
+      "last_seen": "2026-12-02",
+      "type": "org-pool",
+      "q": "Which organisation is associated with the news \"Indian rupee slips after asks oil firms to partly tap market f",
+      "published": false
+    },
+    "whichregulatorybodyoverseesmutualfundssuchastheedelweissniftyindiadefenceequalweightindexfund": {
+      "count": 1,
+      "last_seen": "2026-12-02",
+      "type": "llm-schema",
+      "q": "Which regulatory body oversees mutual funds such as the Edelweiss Nifty India Defence Equal Weight Index Fund?",
+      "published": false
+    },
+    "whatwasthemaindriverbehindsouthkoreasrecordnovemberexportgrowth": {
+      "count": 1,
+      "last_seen": "2026-12-02",
+      "type": "llm-schema",
+      "q": "What was the main driver behind South Korea's record November export growth?",
+      "published": false
+    },
+    "whicheuropeanterritorysleaderrecentlyannouncedthedissolutionofitslegislaturetofacilitatesnappollsafterthefailuretochooseasuccessor": {
+      "count": 1,
+      "last_seen": "2026-12-02",
+      "type": "llm-schema",
+      "q": "Which European territory's leader recently announced the dissolution of its legislature to facilitate snap pol",
+      "published": false
+    },
+    "accordingtothenewsreportwhichuniversitysphilosophydegreewasreportedinbankfilingsbutnotreceivedbybrazilsnextfinanceminister": {
+      "count": 2,
+      "last_seen": "2026-12-02",
+      "type": "llm-schema",
+      "q": "According to the news report, which university's philosophy degree was reported in bank filings but not receiv",
+      "published": false
+    },
+    "whichstateschiefministermettheprimeministerofindiaasreported": {
+      "count": 1,
+      "last_seen": "2026-12-02",
+      "type": "llm-schema",
+      "q": "Which state's Chief Minister met the Prime Minister of India as reported?",
+      "published": false
+    },
+    "whattypeoffirmislilascienceswhichamazonhaspartneredwith": {
+      "count": 1,
+      "last_seen": "2026-12-02",
+      "type": "llm-schema",
+      "q": "What type of firm is Lila Sciences, which Amazon has partnered with?",
+      "published": false
+    },
+    "whichindianministeremphasizedthatclimatejusticewascentraltoindiasparticipationatcop31": {
+      "count": 1,
+      "last_seen": "2026-12-02",
+      "type": "llm-schema",
+      "q": "Which Indian minister emphasized that climate justice was central to India's participation at COP31?",
+      "published": false
+    },
+    "whichagreementisindianegotiatingtoexpandbilateraltradeasreportedinthenews": {
+      "count": 1,
+      "last_seen": "2026-12-02",
+      "type": "llm-schema",
+      "q": "Which agreement is India negotiating to expand bilateral trade, as reported in the news?",
+      "published": false
+    },
+    "inwhichhouseofparliamentdidtheprimeministerrecentlyhailthepassageoflandmarkbillsfulfillingaspirationspendingfor3040years": {
+      "count": 1,
+      "last_seen": "2026-12-02",
+      "type": "llm-schema",
+      "q": "In which house of Parliament did the Prime Minister recently hail the passage of landmark Bills fulfilling asp",
+      "published": false
+    },
+    "whichcountryisassociatedwiththefollowingbilateralinternationaldevelopmentindiaandtogetherhavesignificantopportunitytoplaypivotalroleinglobalsupplychainpresidentlam": {
+      "count": 2,
+      "last_seen": "2026-12-02",
+      "type": "place-country",
+      "q": "Which country is associated with the following bilateral/international development: \"India and together have s",
+      "published": false
+    },
+    "whichorganisationisassociatedwiththenewsedelweissniftyindiadefenceequalweightindexfund": {
+      "count": 4,
+      "last_seen": "2026-12-02",
+      "type": "org-pool",
+      "q": "Which organisation is associated with the news \"Edelweiss Nifty India Defence Equal Weight Index Fund\"?",
+      "published": false
+    },
+    "whichfactorwascitedasthemaindriverbehindsouthkoreasrecordexportperformanceinnovember": {
+      "count": 1,
+      "last_seen": "2026-12-02",
+      "type": "llm-schema",
+      "q": "Which factor was cited as the main driver behind South Korea's record export performance in November?",
+      "published": false
+    },
+    "whicheuropeanterritorysleaderannouncedthedissolutionofthelegislaturetopavethewayforanearlyelectionafterlawmakersfailedtoelectasuccessor": {
+      "count": 1,
+      "last_seen": "2026-12-02",
+      "type": "llm-schema",
+      "q": "Which European territory's leader announced the dissolution of the legislature to pave the way for an early el",
+      "published": false
+    },
+    "accordingtothereportinwhichtypeofdocumentswasthedisputedacademiccredentialofbrazilsnextfinanceministerfound": {
+      "count": 1,
+      "last_seen": "2026-12-02",
+      "type": "llm-schema",
+      "q": "According to the report, in which type of documents was the disputed academic credential of Brazil's next fina",
+      "published": false
+    },
+    "whichindianstatesleaderhadameetingwiththeprimeministerofindiaasreported": {
+      "count": 1,
+      "last_seen": "2026-12-02",
+      "type": "llm-schema",
+      "q": "Which Indian state's leader had a meeting with the Prime Minister of India as reported?",
+      "published": false
+    },
+    "inwhichlegislativechamberdidtheprimeministerrecentlyhailthepassageoflandmarklegislativemeasuresdescribedasfulfillingaspirationspendingfordecades": {
+      "count": 1,
+      "last_seen": "2026-12-02",
+      "type": "llm-schema",
+      "q": "In which legislative chamber did the Prime Minister recently hail the passage of landmark legislative measures",
+      "published": false
+    },
+    "whichindianpublicbroadcasterairedthestatementaboutindiavietnamsroleintheglobalsupplychain": {
+      "count": 1,
+      "last_seen": "2026-12-02",
+      "type": "llm-schema",
+      "q": "Which Indian public broadcaster aired the statement about India‑Vietnam’s role in the global supply chain?",
+      "published": false
+    },
+    "accordingtothenewsreportwhatwastheprimarydriverbehindsouthkoreasrecordexportsinnovember": {
+      "count": 2,
+      "last_seen": "2026-12-02",
+      "type": "llm-schema",
+      "q": "According to the news report, what was the primary driver behind South Korea's record exports in November?",
+      "published": false
+    },
+    "whichconstitutionalstepdidthepresidentofkosovotaketoenableearlyelections": {
+      "count": 1,
+      "last_seen": "2026-12-02",
+      "type": "llm-schema",
+      "q": "Which constitutional step did the President of Kosovo take to enable early elections?",
+      "published": false
+    },
+    "inwhichtypeofdocumentdidthereportsaytheeducationclaimofbrazilsupcomingfinanceministerwasfound": {
+      "count": 1,
+      "last_seen": "2026-12-02",
+      "type": "llm-schema",
+      "q": "In which type of document did the report say the education claim of Brazil's upcoming finance minister was fou",
+      "published": false
+    },
+    "inthereportwhichabbreviationisusedtodenotetheheadofastategovernmentwhomettheprimeminister": {
+      "count": 1,
+      "last_seen": "2026-12-02",
+      "type": "llm-schema",
+      "q": "In the report, which abbreviation is used to denote the head of a state government who met the Prime Minister?",
+      "published": false
+    },
+    "whichinstitutionorentityiscentrallyfeaturedinshrisantoshkumarshuklatakeschargeasexecutivedirector": {
+      "count": 2,
+      "last_seen": "2026-12-02",
+      "type": "who-org",
+      "q": "Which institution or entity is centrally featured in \"Shri Santosh Kumar Shukla takes charge as Executive Dire",
+      "published": false
+    },
+    "inwhichhouseofparliamentdidtheprimeministerrecentlyhailthepassageoflandmarklegislationthatfulfillsaspirationspendingfor3040years": {
+      "count": 1,
+      "last_seen": "2026-12-02",
+      "type": "llm-schema",
+      "q": "In which house of Parliament did the Prime Minister recently hail the passage of landmark legislation that ful",
+      "published": false
+    },
+    "accordingtothenewsreportwhichvietnameseleaderstatedthatindiaandvietnamhaveasignificantopportunitytoplayapivotalroleintheglobalsupplychain": {
+      "count": 1,
+      "last_seen": "2026-12-02",
+      "type": "llm-schema",
+      "q": "According to the news report, which Vietnamese leader stated that India and Vietnam have a significant opportu",
+      "published": false
+    },
+    "whatspecificboomhelpedsouthkoreadoubleitsexportsinnovembertoarecordlevel": {
+      "count": 1,
+      "last_seen": "2026-12-02",
+      "type": "llm-schema",
+      "q": "What specific boom helped South Korea double its exports in November to a record level?",
+      "published": false
+    },
+    "whichstateschiefministermettheprimeministerofindiaasperthenewsheadline": {
+      "count": 1,
+      "last_seen": "2026-12-02",
+      "type": "llm-schema",
+      "q": "Which state's Chief Minister met the Prime Minister of India as per the news headline?",
+      "published": false
+    },
+    "inwhichlegislativechamberoftheparliamentofindiawerethelandmarkmeasuresrecentlypassedashailedbytheprimeminister": {
+      "count": 1,
+      "last_seen": "2026-12-02",
+      "type": "llm-schema",
+      "q": "In which legislative chamber of the Parliament of India were the landmark measures recently passed, as hailed ",
+      "published": false
+    },
+    "underwhichlegislativeenactmentwasthecentralmonetaryauthorityofindiaoriginallyestablishedin1935": {
+      "count": 1,
+      "last_seen": "2026-12-02",
+      "type": "llm-schema",
+      "q": "Under which legislative enactment was the central monetary authority of India originally established in 1935?",
+      "published": false
+    },
+    "whichuniversitywasincorrectlyreportedtohaveawardedaphilosophydegreetobrazilsupcomingfinanceminister": {
+      "count": 1,
+      "last_seen": "2026-12-02",
+      "type": "llm-schema",
+      "q": "Which university was incorrectly reported to have awarded a philosophy degree to Brazil's upcoming finance min",
+      "published": false
+    },
+    "whichindianstateschiefministerhadameetingwiththeprimeministerasreported": {
+      "count": 1,
+      "last_seen": "2026-12-02",
+      "type": "llm-schema",
+      "q": "Which Indian state's Chief Minister had a meeting with the Prime Minister as reported?",
       "published": false
     }
   },

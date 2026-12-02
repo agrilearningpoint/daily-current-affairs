@@ -3293,7 +3293,7 @@
     "failed_stage": "21_monthly_editor"
   },
   "daily_2026-12-02": {
-    "run_attempts": 0,
+    "run_attempts": 1,
     "job_id": "daily_2026-12-02",
     "job_type": "daily",
     "job_date": "2026-12-02",
@@ -3303,7 +3303,46 @@
       "end": "2026-12-02T06:00:00+05:30"
     },
     "github_run_id": "46917887526",
-    "status": "running",
-    "updated_at": "2026-12-02T15:44:40.344199+00:00"
+    "status": "failed",
+    "updated_at": "2026-12-02T16:20:14.809169+00:00",
+    "started_at": "2026-12-02T15:44:45.362559+00:00",
+    "artifacts": {
+      "data/raw/daily_2026-12-02.json": {
+        "stage": "01_source_fetch",
+        "sha256": "0c64b3836fbc0a26670319b44df1d3146858abc09c9168a69f4d4e801fd0af2b"
+      },
+      "data/verified/daily_2026-12-02.json": {
+        "stage": "04_fact_verification",
+        "sha256": "cf5c276e44421e9769995b99b6c58df660dd9d22311819c4d7e0e4a11d9a4e65"
+      },
+      "data/dedup/daily_2026-12-02.json": {
+        "stage": "05_deduplication",
+        "sha256": "9ad8542d2dc5a84049b7d5f739eee494817a0124d7dc5e64a442788270133b82"
+      },
+      "data/scored/daily_2026-12-02.json": {
+        "stage": "06_news_importance",
+        "sha256": "66679754153b9d3477b15711f4eddcb79045ec407fc569479b80436c0768400d"
+      },
+      "data/selected/daily_2026-12-02.json": {
+        "stage": "10_final_news_selection",
+        "sha256": "6377bdade9c0fcefe8e32e0c4d4accc2a6bd18cffa5ad6d5bedc71e0479530e6"
+      },
+      "data/content/daily_2026-12-02.json": {
+        "stage": "12_content_editor",
+        "sha256": "a0b19b30bebead64c3544f9a15d79598790559f64ea7b2dd50f5290cdd4b6023"
+      },
+      "data/mcq/daily_2026-12-02.json": {
+        "stage": "16_mcq_generator",
+        "sha256": "12cd559e5ce0c153c8de36b283c20bb765008cbed4073eff9c3a5b5b312c707c"
+      },
+      "output/daily_2026-12-02.pdf": {
+        "stage": "18_pdf_design",
+        "sha256": "ed2711445a8e2317b3bd478ceb6ddee741c74bffe562716f0a0183b48240949d"
+      }
+    },
+    "last_success_stage": "18_pdf_design",
+    "last_error": "19_pdf_qa: failed after 3 attempt(s): s:            10\nAnswer markers:  10\nDuplicate Qs:    0\nDistinct stems:  8 (6-word prefixes)\nURLs:            0\nImages:          242\nBlank pages:     none\nSubstantive pgs: 21 (min page chars 1057)\nNear-empty pgs:  none\n\n--- Issues ---\n  [ERROR] [edition_story_shortfall] Edition has 9 stories for 15 selected (floor 13) — reserves could not replace dropped stories\n  [INFO] [few_photos] 0 real news photos (target 10)\n  [WARN] [mcq_stem_monotony] 3 of 10 questions (30%) share the stem 'which organisation is associated with the'; 8 distinct 6-word stems; next: 'according to the news report what' x1, 'in which legislative chamber of the' x1\n========================================================================\n\n2026-12-02 16:20:08 | ERROR    | agent.19_pdf_qa | ✘ PDF QA failed — DO NOT publish; 19_pdf_qa reported passed=False",
+    "failed_stage": "19_pdf_qa",
+    "checkpoint_run_id": "46917887526"
   }
 }
