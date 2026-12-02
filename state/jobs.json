@@ -3293,7 +3293,7 @@
     "failed_stage": "21_monthly_editor"
   },
   "daily_2026-12-02": {
-    "run_attempts": 2,
+    "run_attempts": 3,
     "job_id": "daily_2026-12-02",
     "job_type": "daily",
     "job_date": "2026-12-02",
@@ -3303,8 +3303,8 @@
       "end": "2026-12-02T06:00:00+05:30"
     },
     "github_run_id": "46929685121",
-    "status": "running",
-    "updated_at": "2026-12-02T16:54:35.462315+00:00",
+    "status": "failed",
+    "updated_at": "2026-12-02T16:55:02.964179+00:00",
     "started_at": "2026-12-02T15:44:45.362559+00:00",
     "artifacts": {
       "data/raw/daily_2026-12-02.json": {
@@ -3341,8 +3341,8 @@
       }
     },
     "last_success_stage": "18_pdf_design",
-    "last_error": "19_pdf_qa: failed after 3 attempt(s): s:            10\nAnswer markers:  10\nDuplicate Qs:    0\nDistinct stems:  8 (6-word prefixes)\nURLs:            0\nImages:          242\nBlank pages:     none\nSubstantive pgs: 21 (min page chars 1057)\nNear-empty pgs:  none\n\n--- Issues ---\n  [ERROR] [edition_story_shortfall] Edition has 9 stories for 15 selected (floor 13) — reserves could not replace dropped stories\n  [INFO] [few_photos] 0 real news photos (target 10)\n  [WARN] [mcq_stem_monotony] 3 of 10 questions (30%) share the stem 'which organisation is associated with the'; 8 distinct 6-word stems; next: 'according to the news report what' x1, 'in which legislative chamber of the' x1\n========================================================================\n\n2026-12-02 16:33:16 | ERROR    | agent.19_pdf_qa | ✘ PDF QA failed — DO NOT publish; 19_pdf_qa reported passed=False",
+    "last_error": "19_pdf_qa: failed after 3 attempt(s): s:            10\nAnswer markers:  10\nDuplicate Qs:    0\nDistinct stems:  8 (6-word prefixes)\nURLs:            0\nImages:          242\nBlank pages:     none\nSubstantive pgs: 21 (min page chars 1057)\nNear-empty pgs:  none\n\n--- Issues ---\n  [ERROR] [edition_story_shortfall] Edition has 9 stories for 15 selected (floor 13) — reserves could not replace dropped stories\n  [INFO] [few_photos] 0 real news photos (target 10)\n  [WARN] [mcq_stem_monotony] 3 of 10 questions (30%) share the stem 'which organisation is associated with the'; 8 distinct 6-word stems; next: 'according to the news report what' x1, 'in which legislative chamber of the' x1\n========================================================================\n\n2026-12-02 16:54:57 | ERROR    | agent.19_pdf_qa | ✘ PDF QA failed — DO NOT publish; 19_pdf_qa reported passed=False",
     "failed_stage": "19_pdf_qa",
-    "checkpoint_run_id": "46926398090"
+    "checkpoint_run_id": "46929685121"
   }
 }
