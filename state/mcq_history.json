@@ -1,223 +1,13 @@
 {
   "version": 1,
-  "updated": "2026-12-03T04:15:11.135583+05:30",
+  "updated": "2026-12-03T17:52:19.014021+05:30",
   "questions": {
-    "whichinstitutionorentityiscentrallyfeaturedinmoduleiiitraini": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Module-III Training Programme for Assistants (Batch-1) c"
-    },
-    "whatisthekeyfiguremetricassociatedwithindianewzealandftacome": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "static-number",
-      "q": "What is the key figure / metric associated with: \"India-New Zealand FTA comes into force, new visa categories "
-    },
     "whichministryorganisationisresponsibleforimplementingvisitof": {
       "count": 2,
       "last_seen": "2026-11-28",
       "type": "scheme-ministry",
       "q": "Which ministry / organisation is responsible for implementing \"Visit of H.E. Mr. Lars Lokke Rasmussen, Ministe",
       "published": true
-    },
-    "whichministryorganisationisresponsibleforimplementingdstscie": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "scheme-ministry",
-      "q": "Which ministry / organisation is responsible for implementing \"DST - Scientific Programmes - Department of Sci"
-    },
-    "whichministryorganisationisresponsibleforimplementingsportsa": {
-      "count": 2,
-      "last_seen": "2026-10-22",
-      "type": "scheme-ministry",
-      "q": "Which ministry / organisation is responsible for implementing \"- Sports Authority of India\"?"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinjaishankarholds": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Jaishankar holds talks with UAE’s Foreign Minister in Mu"
-    },
-    "whichministryorganisationisresponsibleforimplementingdepartm": {
-      "count": 2,
-      "last_seen": "2026-10-22",
-      "type": "scheme-ministry",
-      "q": "Which ministry / organisation is responsible for implementing \"- Department of Science and Technology (DST)\"?"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedin2026economicsno": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"2026 Economics Nobel Prize: Putting the humanity in macr"
-    },
-    "whichministryorganisationisresponsibleforimplementingstateme": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "scheme-ministry",
-      "q": "Which ministry / organisation is responsible for implementing \"Statement on anti-India references at the Organ"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinharyanasbpsgove": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Haryana’s BPS Government Medical College becomes first I"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedincalcuttahcsaysi": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Calcutta HC says inquiry commission headed by retired ju"
-    },
-    "whichministryorganisationisresponsibleforimplementingraksham": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "scheme-ministry",
-      "q": "Which ministry / organisation is responsible for implementing \"Raksha Mantri Shri Rajnath Singh to represent I"
-    },
-    "whichministryorganisationisresponsibleforimplementinguppanch": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "scheme-ministry",
-      "q": "Which ministry / organisation is responsible for implementing \"U.P. Panchayat poll: Is BJP looking to bypass t"
-    },
-    "whichministryorganisationisresponsibleforimplementingbengalu": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "scheme-ministry",
-      "q": "Which ministry / organisation is responsible for implementing \"Bengaluru–Mumbai Vande Bharat sleeper train lik"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinnehaboratheperm": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Neha Bora | The permanence of agitation\"?"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinrumpsaysmigrant": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"rump says migrants, jihadists and communists are ‘destro"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinamitshahmeetsfa": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Amit Shah meets family of Bikramjit Singh, killed after "
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinnsuiworkerassau": {
-      "count": 1,
-      "last_seen": "2026-10-20",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"NSUI worker assault: Congress’ overnight protest at Jaip"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedindivisionofenvir": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"DIVISION OF ENVIRONMENTAL SCIENCES ICAR-INDIAN AGRICULTU"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinnorthkoreaskimy": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"North Korea's Kim Yo Jong warns South Korea, says border"
-    },
-    "whichministryorganisationisresponsibleforimplementingofficia": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "scheme-ministry",
-      "q": "Which ministry / organisation is responsible for implementing \"Official visit of H.E. Mr. Donald Tusk, Prime M"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedincorrigendumeoie": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Corrigendum - EOI - Empanelment of Support Provider and "
-    },
-    "whichministryorganisationisresponsibleforimplementingministr": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "scheme-ministry",
-      "q": "Which ministry / organisation is responsible for implementing \"- Ministry of Environment, Forest and Climate C"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinuntitledicarind": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Untitled - ICAR-indian agricultural research institute\"?"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinjamiaformscommi": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Jamia forms committee to draft students' union constitut"
-    },
-    "whichministryorganisationisresponsibleforimplementingshrichi": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "scheme-ministry",
-      "q": "Which ministry / organisation is responsible for implementing \"Shri Chinmoy Naik concurrently accredited as th"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedincorrigendumagri": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"CORRIGENDUM AGRIM Unit, ICAR PUSA, NEW DELHI – 110012 Wi"
-    },
-    "withreferencetokukizogroupsdemandreimpositionofpresidentsrul": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "statement",
-      "q": "With reference to \"Kuki-Zo groups demand reimposition of President’s Rule in Manipur\", which of the following "
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinacgscopyawardpr": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"‘ACG-SCOPY Award’ presented to MedIndia Hospitals\"?"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinonsongindialook": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"On-song India look to beat travel fatigue in T20 series-"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinaapallegescorru": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"AAP alleges corruption in DJB on spraying of anti-frothi"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedindphcontinuesden": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"DPH continues dengue surveillance, school environments i"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinribalheldforpos": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"ribal held for possession of country-made gun, explosive"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinbjdslamsbjpforp": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"BJD slams BJP for personal attack on Naveen over his dem"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinharyanacongress": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Haryana Congress flays BJP government over its failure t"
-    },
-    "withreferencetosaudiauthoritiessaytwokilledbyfallingdebrisat": {
-      "count": 1,
-      "last_seen": "2026-10-22",
-      "type": "statement",
-      "q": "With reference to \"Saudi authorities say two killed by falling debris at oil facility\", which of the following"
     },
     "whichministryorganisationisresponsibleforimplementingdivisio": {
       "count": 1,
@@ -4418,7 +4208,7 @@
       "published": false
     },
     "whichcountryisassociatedwiththefollowingbilateralinternationaldevelopmentgoyalhighlightsnewavenuesforindianagrifoodexportsasean": {
-      "count": 1,
+      "count": 7,
       "last_seen": "2026-12-03",
       "type": "place-country",
       "q": "Which country is associated with the following bilateral/international development: \"Goyal highlights new aven",
@@ -4460,14 +4250,14 @@
       "published": false
     },
     "whichstateunionterritoryisassociatedwiththefollowingdevelopmentomarmehboobaraiseconcernsoverdelimitationbillsaybecamefirstvictim": {
-      "count": 1,
+      "count": 3,
       "last_seen": "2026-12-03",
       "type": "place-state",
       "q": "Which State / Union Territory is associated with the following development: \"Omar, Mehbooba raise concerns ove",
       "published": false
     },
     "whichorganisationisassociatedwiththenewsrequestforinformalguidancebywayofaninterpretiveletterundertheinformalguidancescheme2025": {
-      "count": 1,
+      "count": 6,
       "last_seen": "2026-12-03",
       "type": "org-pool",
       "q": "Which organisation is associated with the news \"Request for Informal Guidance by way of an Interpretive Letter",
@@ -4488,7 +4278,7 @@
       "published": false
     },
     "whichstateunionterritoryisassociatedwiththefollowingdevelopmentministryofpanchayatirajtolaunchpanchayatadvancementindexpai30on4thdecember": {
-      "count": 1,
+      "count": 6,
       "last_seen": "2026-12-03",
       "type": "place-state",
       "q": "Which State / Union Territory is associated with the following development: \"Ministry of Panchayati Raj to lau",
@@ -4502,10 +4292,262 @@
       "published": false
     },
     "whichorganisationisassociatedwiththenewsdrjagannathnayaktakesoveraschairman": {
-      "count": 1,
+      "count": 8,
       "last_seen": "2026-12-03",
       "type": "org-pool",
       "q": "Which organisation is associated with the news \"Dr Jagannath Nayak takes over as Chairman\"?",
+      "published": false
+    },
+    "whichregionalorganizationismentionedasafocusforexpandingindianagrifoodexports": {
+      "count": 1,
+      "last_seen": "2026-12-03",
+      "type": "llm-schema",
+      "q": "Which regional organization is mentioned as a focus for expanding Indian agri‑food exports?",
+      "published": false
+    },
+    "onwhichdatewastheindianspaceresearchorganisationisrofounded": {
+      "count": 4,
+      "last_seen": "2026-12-03",
+      "type": "llm-schema",
+      "q": "On which date was the Indian Space Research Organisation (ISRO) founded?",
+      "published": false
+    },
+    "whichinstitutionspolicyanticipationwascitedasoneofthetriggersfortherecentfallinthesensexandnifty50": {
+      "count": 1,
+      "last_seen": "2026-12-03",
+      "type": "llm-schema",
+      "q": "Which institution’s policy anticipation was cited as one of the triggers for the recent fall in the Sensex and",
+      "published": false
+    },
+    "whichorganizationreleasedthedataonbengalurusunsoldresidentialinventoryvaluedat2croreandaboveasofseptember302026": {
+      "count": 1,
+      "last_seen": "2026-12-03",
+      "type": "llm-schema",
+      "q": "Which organization released the data on Bengaluru’s unsold residential inventory valued at ₹2 crore and above ",
+      "published": false
+    },
+    "whatcoretechnologyunderpinsthesamajiksahayakinitiativelaunchedforcitizens": {
+      "count": 1,
+      "last_seen": "2026-12-03",
+      "type": "llm-schema",
+      "q": "What core technology underpins the ‘Samajik Sahayak’ initiative launched for citizens?",
+      "published": false
+    },
+    "accordingtothenewsreportwhatwasthetotalvalueofinvestmentcommitmentssecuredbytamilnaduchiefministercjosephvijayduringhisofficialvisittotheunitedkingdominseptember": {
+      "count": 1,
+      "last_seen": "2026-12-03",
+      "type": "llm-schema",
+      "q": "According to the news report, what was the total value of investment commitments secured by Tamil Nadu Chief M",
+      "published": false
+    },
+    "whichcountrywasspecificallymentionedbygoyalasatargetfornewindianagrifoodexportavenues": {
+      "count": 2,
+      "last_seen": "2026-12-03",
+      "type": "llm-schema",
+      "q": "Which country was specifically mentioned by Goyal as a target for new Indian agri‑food export avenues?",
+      "published": false
+    },
+    "whichregulatorybodysupcomingpolicydecisionwascitedasatriggerforthemarketselloff": {
+      "count": 1,
+      "last_seen": "2026-12-03",
+      "type": "llm-schema",
+      "q": "Which regulatory body's upcoming policy decision was cited as a trigger for the market sell‑off?",
+      "published": false
+    },
+    "accordingtothebangalorerealtorsassociationofindiareportbywhatpercentagedidconstructioncostsriseduetosupplychaindisruptions": {
+      "count": 1,
+      "last_seen": "2026-12-03",
+      "type": "llm-schema",
+      "q": "According to the Bangalore Realtors Association of India report, by what percentage did construction costs ris",
+      "published": false
+    },
+    "accordingtoomarabdullahsstatementswhichpartysecuredsixofthesevenseatscreatedinthe2021jammukashmirdelimitation": {
+      "count": 1,
+      "last_seen": "2026-12-03",
+      "type": "llm-schema",
+      "q": "According to Omar Abdullah's statements, which party secured six of the seven seats created in the 2021 Jammu ",
+      "published": false
+    },
+    "whichcityhousestheheadquartersoftheministrythatwilllaunchthepanchayatadvancementindex30": {
+      "count": 1,
+      "last_seen": "2026-12-03",
+      "type": "llm-schema",
+      "q": "Which city houses the headquarters of the ministry that will launch the Panchayat Advancement Index 3.0?",
+      "published": false
+    },
+    "inwhichcityinnorwaywillthenobelpeaceprizeceremonybeheld": {
+      "count": 1,
+      "last_seen": "2026-12-03",
+      "type": "llm-schema",
+      "q": "In which city in Norway will the Nobel Peace Prize ceremony be held?",
+      "published": false
+    },
+    "whichcountryishighlightedasatargetforindianagrifoodexportsingoyalsrecentremarks": {
+      "count": 1,
+      "last_seen": "2026-12-03",
+      "type": "llm-schema",
+      "q": "Which country is highlighted as a target for Indian agri‑food exports in Goyal's recent remarks?",
+      "published": false
+    },
+    "whichinstitutionisresponsibleforformulatingmonetarypolicythatinfluencestheindianstockmarketmovementsmentionedinthenews": {
+      "count": 1,
+      "last_seen": "2026-12-03",
+      "type": "llm-schema",
+      "q": "Which institution is responsible for formulating monetary policy that influences the Indian stock market movem",
+      "published": false
+    },
+    "whichstateunionterritoryisassociatedwiththefollowingdevelopmentbengaluruhas80200swankyghosthomespricedat1croreandabove": {
+      "count": 2,
+      "last_seen": "2026-12-03",
+      "type": "place-state",
+      "q": "Which State / Union Territory is associated with the following development: \"Bengaluru has 80,200 swanky ‘ghos",
+      "published": false
+    },
+    "whichauthoritywasresponsiblefordrawingthenewrajourianantnagloksabhaconstituencyinjammukashmir": {
+      "count": 1,
+      "last_seen": "2026-12-03",
+      "type": "llm-schema",
+      "q": "Which authority was responsible for drawing the new Rajouri‑Anantnag Lok Sabha constituency in Jammu & Kashmir",
+      "published": false
+    },
+    "whichbodywasestablishedin1988asanonstatutoryentitytoregulatesecuritiesmarketsinindia": {
+      "count": 1,
+      "last_seen": "2026-12-03",
+      "type": "llm-schema",
+      "q": "Which body was established in 1988 as a non‑statutory entity to regulate securities markets in India?",
+      "published": false
+    },
+    "inwhichcapitalcityofnorwaywillthenobelpeaceprizeeventsbeheldasmentionedinthenews": {
+      "count": 1,
+      "last_seen": "2026-12-03",
+      "type": "llm-schema",
+      "q": "In which capital city of Norway will the Nobel Peace Prize events be held as mentioned in the news?",
+      "published": false
+    },
+    "whichregionalintergovernmentalorganizationmentionedinthenewshasitsheadquartersinjakarta": {
+      "count": 1,
+      "last_seen": "2026-12-03",
+      "type": "llm-schema",
+      "q": "Which regional intergovernmental organization, mentioned in the news, has its headquarters in Jakarta?",
+      "published": false
+    },
+    "onwhichdatewastheindianspaceagencyestablished": {
+      "count": 1,
+      "last_seen": "2026-12-03",
+      "type": "llm-schema",
+      "q": "On which date was the Indian space agency established?",
+      "published": false
+    },
+    "whichorganisationisassociatedwiththenewswhyaresensexnifty50fallingtoday3keytriggersbehinddstreetselloff": {
+      "count": 4,
+      "last_seen": "2026-12-03",
+      "type": "org-pool",
+      "q": "Which organisation is associated with the news \"Why are Sensex, Nifty 50 falling today? 3 key triggers behind ",
+      "published": false
+    },
+    "accordingtothereportbywhichassociationwerebengalurusunsoldresidentialunitsvaluedat2croreandaboveestimatedat80200asofseptember302026": {
+      "count": 1,
+      "last_seen": "2026-12-03",
+      "type": "llm-schema",
+      "q": "According to the report by which association were Bengaluru’s unsold residential units valued at ₹2 crore and ",
+      "published": false
+    },
+    "accordingtotherecentreportsregardingtheparliamentaryproceedingsinwhichhouseoftheindianparliamentwasthecontentiouslegislationpassedonatuesdaybeforefacingoppositionfromregionalleaders": {
+      "count": 1,
+      "last_seen": "2026-12-03",
+      "type": "llm-schema",
+      "q": "According to the recent reports regarding the parliamentary proceedings, in which house of the Indian Parliame",
+      "published": false
+    },
+    "inwhichcitythecapitalofnorwaywillthenobelpeaceprizeeventsfeaturingjusticenavanethemnavipillaybeheld": {
+      "count": 1,
+      "last_seen": "2026-12-03",
+      "type": "llm-schema",
+      "q": "In which city, the capital of Norway, will the Nobel Peace Prize events featuring Justice Navanethem “Navi” Pi",
+      "published": false
+    },
+    "whichsectorsexportsdidgoyalhighlightashavingnewavenuestosingaporeandasean": {
+      "count": 1,
+      "last_seen": "2026-12-03",
+      "type": "llm-schema",
+      "q": "Which sector's exports did Goyal highlight as having new avenues to Singapore and ASEAN?",
+      "published": false
+    },
+    "whichorganisationisassociatedwiththenewsmygovbringsyoungspaceenthusiastsclosertoindiasspacejourneythroughvisit": {
+      "count": 2,
+      "last_seen": "2026-12-03",
+      "type": "org-pool",
+      "q": "Which organisation is associated with the news \"MyGov Brings Young Space Enthusiasts Closer to India's Space J",
+      "published": false
+    },
+    "whichorganizationsuppliedthedataonbengalurusunsoldghosthomesasof30september2026": {
+      "count": 1,
+      "last_seen": "2026-12-03",
+      "type": "llm-schema",
+      "q": "Which organization supplied the data on Bengaluru's unsold ‘ghost homes’ as of 30 September 2026?",
+      "published": false
+    },
+    "whichregulatorisauthorizedtoissueaninterpretiveletterundertheinformalguidancescheme": {
+      "count": 1,
+      "last_seen": "2026-12-03",
+      "type": "llm-schema",
+      "q": "Which regulator is authorized to issue an interpretive letter under the Informal Guidance Scheme?",
+      "published": false
+    },
+    "inwhichnorwegiancitywillthenobelpeaceprizeceremonyfornavanethemnavipillaybeheld": {
+      "count": 1,
+      "last_seen": "2026-12-03",
+      "type": "llm-schema",
+      "q": "In which Norwegian city will the Nobel Peace Prize ceremony for Navanethem “Navi” Pillay be held?",
+      "published": false
+    },
+    "whichorganizationprovidedthedataontheunsoldghosthomesinventoryinbengaluruasofseptember302026": {
+      "count": 1,
+      "last_seen": "2026-12-03",
+      "type": "llm-schema",
+      "q": "Which organization provided the data on the unsold ‘ghost homes’ inventory in Bengaluru as of September 30 202",
+      "published": false
+    },
+    "inwhichhouseofparliamentwasthedelimitationbillpassedondecember12026": {
+      "count": 1,
+      "last_seen": "2026-12-03",
+      "type": "llm-schema",
+      "q": "In which house of Parliament was the Delimitation Bill passed on December 1, 2026?",
+      "published": false
+    },
+    "whichofficialindiangovernmentportalpublishedtheannouncementdated4thdecemberaboutanewadvancementindexforlocalbodies": {
+      "count": 1,
+      "last_seen": "2026-12-03",
+      "type": "llm-schema",
+      "q": "Which official Indian government portal published the announcement dated 4th December about a new advancement ",
+      "published": false
+    },
+    "inwhichcitythecapitalofnorwaywillthenobelpeaceprizeeventsbeheldasmentionedinthenews": {
+      "count": 1,
+      "last_seen": "2026-12-03",
+      "type": "llm-schema",
+      "q": "In which city, the capital of Norway, will the Nobel Peace Prize events be held as mentioned in the news?",
+      "published": false
+    },
+    "whatwastheshareofaffordablehousingresidentiallaunchesinbengaluruin2026": {
+      "count": 1,
+      "last_seen": "2026-12-03",
+      "type": "llm-schema",
+      "q": "What was the share of affordable‑housing residential launches in Bengaluru in 2026?",
+      "published": false
+    },
+    "howmanyofthesevennewlycreatedseatsinjammukashmirweresaidtohavebeenwonbythebjpaspertheremarksofchiefministeromarabdullahondecember22026": {
+      "count": 1,
+      "last_seen": "2026-12-03",
+      "type": "llm-schema",
+      "q": "How many of the seven newly created seats in Jammu & Kashmir were said to have been won by the BJP, as per the",
+      "published": false
+    },
+    "afterattendingthenobelpeaceprizeceremonyinoslotowhichindiancityischiefministercjosephvijayscheduledtoreturn": {
+      "count": 1,
+      "last_seen": "2026-12-03",
+      "type": "llm-schema",
+      "q": "After attending the Nobel Peace Prize ceremony in Oslo, to which Indian city is Chief Minister C. Joseph Vijay",
       "published": false
     }
   },

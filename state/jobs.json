@@ -3346,7 +3346,7 @@
     "checkpoint_run_id": "46938886625"
   },
   "daily_2026-12-03": {
-    "run_attempts": 4,
+    "run_attempts": 5,
     "job_id": "daily_2026-12-03",
     "job_type": "daily",
     "job_date": "2026-12-03",
@@ -3356,8 +3356,8 @@
       "end": "2026-12-03T03:18:10.943133+05:30"
     },
     "github_run_id": "47100758718",
-    "status": "running",
-    "updated_at": "2026-12-03T11:57:23.698116+00:00",
+    "status": "failed",
+    "updated_at": "2026-12-03T12:24:08.487952+00:00",
     "started_at": "2026-12-02T19:41:11.538258+00:00",
     "artifacts": {
       "data/raw/daily_2026-12-03.json": {
@@ -3382,17 +3382,21 @@
       },
       "data/content/daily_2026-12-03.json": {
         "stage": "12_content_editor",
-        "sha256": "1fbdf11922119b5f796db50e359a9d8f77d5d83850621dc58edebe0790570414"
+        "sha256": "0d4d4e399b95c26094ccc2479cd759f2ff98ee01e757cc6ab616ab446cf19614"
       },
       "data/mcq/daily_2026-12-03.json": {
         "stage": "16_mcq_generator",
-        "sha256": "6a7d0fe57fb0cd72190e2063d5436fcf489adcf1bf450c529b156136fb80b6f3"
+        "sha256": "62989222ecf594c74836cd88d6725af8e5f4b6d934db0a0ecda7cde525168bba"
+      },
+      "output/daily_2026-12-03.pdf": {
+        "stage": "18_pdf_design",
+        "sha256": "6016db8526a2cdb2f1bf0cc988f0c86f1a61604e52c283ceb94a8829bf8a8251"
       }
     },
-    "last_success_stage": "17c_static_gk_validator",
-    "checkpoint_run_id": "46987404897",
+    "last_success_stage": "18_pdf_design",
+    "checkpoint_run_id": "47100758718",
     "gnews_waves_done": 2,
-    "next_stage_gate": "2026-12-03T05:00:00+05:30",
-    "next_stage_name": "18_pdf_design"
+    "last_error": "19_pdf_qa: failed after 3 attempt(s): )\nMCQs:            10\nAnswer markers:  11\nDuplicate Qs:    0\nDistinct stems:  8 (6-word prefixes)\nURLs:            0\nImages:          255\nBlank pages:     none\nSubstantive pgs: 23 (min page chars 814)\nNear-empty pgs:  none\n\n--- Issues ---\n  [ERROR] [edition_story_shortfall] Edition has 9 stories for 15 selected (floor 13) — reserves could not replace dropped stories\n  [INFO] [few_photos] 3 real news photos (target 10)\n  [WARN] [mcq_stem_monotony] 3 of 10 questions (30%) share the stem 'which organisation is associated with the'; 8 distinct 6-word stems; next: 'after attending the nobel peace prize' x1, 'how many of the seven newly' x1\n========================================================================\n\n2026-12-03 12:24:04 | ERROR    | agent.19_pdf_qa | ✘ PDF QA failed — DO NOT publish; 19_pdf_qa reported passed=False",
+    "failed_stage": "19_pdf_qa"
   }
 }
