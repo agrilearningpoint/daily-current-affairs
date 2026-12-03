@@ -3400,7 +3400,7 @@
     "failed_stage": "19_pdf_qa"
   },
   "daily_2026-12-04": {
-    "run_attempts": 4,
+    "run_attempts": 5,
     "job_id": "daily_2026-12-04",
     "job_type": "daily",
     "job_date": "2026-12-04",
@@ -3410,8 +3410,8 @@
       "end": "2026-12-04T02:03:27.229553+05:30"
     },
     "github_run_id": "47209249878",
-    "status": "running",
-    "updated_at": "2026-12-03T21:41:47.718820+00:00",
+    "status": "awaiting_stage",
+    "updated_at": "2026-12-03T21:44:50.636193+00:00",
     "started_at": "2026-12-03T20:14:55.154613+00:00",
     "artifacts": {
       "data/raw/daily_2026-12-04.json": {
@@ -3433,12 +3433,16 @@
       "data/selected/daily_2026-12-04.json": {
         "stage": "10_final_news_selection",
         "sha256": "f9006d0780f0e44d02abc471bfaacc11fcfe505cee9f104afc93b30ab78e47d2"
+      },
+      "data/content/daily_2026-12-04.json": {
+        "stage": "12_content_editor",
+        "sha256": "62e05f437879febadcfafd90bd80e58964f401c5460c0691435c1282057b6e88"
       }
     },
-    "last_success_stage": "11_importance_memory",
-    "checkpoint_run_id": "47202461932",
+    "last_success_stage": "12_content_editor",
+    "checkpoint_run_id": "47209249878",
     "gnews_waves_done": 2,
-    "next_stage_gate": "2026-12-04T03:00:00+05:30",
-    "next_stage_name": "12_content_editor"
+    "next_stage_gate": "2026-12-04T04:00:00+05:30",
+    "next_stage_name": "16_mcq_generator"
   }
 }
