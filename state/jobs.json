@@ -3400,7 +3400,7 @@
     "failed_stage": "19_pdf_qa"
   },
   "daily_2026-12-04": {
-    "run_attempts": 0,
+    "run_attempts": 1,
     "job_id": "daily_2026-12-04",
     "job_type": "daily",
     "job_date": "2026-12-04",
@@ -3410,7 +3410,18 @@
       "end": "2026-12-04T01:44:50.221412+05:30"
     },
     "github_run_id": "47193750185",
-    "status": "running",
-    "updated_at": "2026-12-03T20:14:50.223136+00:00"
+    "status": "awaiting_stage",
+    "updated_at": "2026-12-03T20:17:09.105671+00:00",
+    "started_at": "2026-12-03T20:14:55.154613+00:00",
+    "artifacts": {
+      "data/raw/daily_2026-12-04.json": {
+        "stage": "01_source_fetch",
+        "sha256": "e1faa28f003f88c5b8bb7da33f556aa8d890850b10b0f38aff39c63dac94b263"
+      }
+    },
+    "last_success_stage": "01_source_fetch",
+    "next_stage_gate": "2026-12-04T02:00:00+05:30",
+    "next_stage_name": "04_fact_verification",
+    "checkpoint_run_id": "47193750185"
   }
 }
