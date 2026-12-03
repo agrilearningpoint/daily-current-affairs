@@ -3400,7 +3400,7 @@
     "failed_stage": "19_pdf_qa"
   },
   "daily_2026-12-04": {
-    "run_attempts": 5,
+    "run_attempts": 6,
     "job_id": "daily_2026-12-04",
     "job_type": "daily",
     "job_date": "2026-12-04",
@@ -3410,8 +3410,8 @@
       "end": "2026-12-04T02:03:27.229553+05:30"
     },
     "github_run_id": "47214751461",
-    "status": "running",
-    "updated_at": "2026-12-03T22:12:20.166999+00:00",
+    "status": "awaiting_stage",
+    "updated_at": "2026-12-03T22:12:29.380717+00:00",
     "started_at": "2026-12-03T20:14:55.154613+00:00",
     "artifacts": {
       "data/raw/daily_2026-12-04.json": {
@@ -3440,7 +3440,7 @@
       }
     },
     "last_success_stage": "12_content_editor",
-    "checkpoint_run_id": "47209249878",
+    "checkpoint_run_id": "47214751461",
     "gnews_waves_done": 2,
     "next_stage_gate": "2026-12-04T04:00:00+05:30",
     "next_stage_name": "16_mcq_generator"
