@@ -1,11 +1,10 @@
 {
-  "generated_at": "2026-12-03T11:56:31.378993+00:00",
-  "stuck_running": [
-    "daily_2026-12-03"
-  ],
+  "generated_at": "2026-12-04T07:37:43.065321+00:00",
+  "stuck_running": [],
   "recent_failed_final": [
     "daily_2026-12-01",
     "daily_2026-12-02",
+    "daily_2026-12-03",
     "monthly_2026-12-02"
   ],
   "actions": [
