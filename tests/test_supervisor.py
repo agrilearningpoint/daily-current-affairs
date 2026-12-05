@@ -364,3 +364,93 @@ def test_qa_repair_routing_is_stable_per_code(code, expected):
     from pipeline.supervisor import MasterSupervisor as _MS
     sup = _MS.__new__(_MS)
     assert sup._infer_qa_repair_target({"issues": [{"code": code}]}) == expected
+
+
+def test_qa_repair_routing_prioritizes_error_over_warning():
+    from pipeline.supervisor import MasterSupervisor as _MS
+    sup = _MS.__new__(_MS)
+    qa = {
+        "issues": [
+            {"severity": "warning", "code": "edition_story_shortfall"},
+            {"severity": "error", "code": "truncated_dangling_sentence"},
+        ]
+    }
+    assert sup._infer_qa_repair_target(qa) == "12_content_editor"
+
+
+def test_stage16_retry_restores_full_stage12_pool_instead_of_shrinking(tmp_path, monkeypatch):
+    import importlib.util
+    import sys
+    from pipeline import state as pstate
+
+    monkeypatch.setattr(pstate, "CONTENT_DIR", tmp_path / "data/content")
+    monkeypatch.setattr(pstate, "MCQ_DIR", tmp_path / "data/mcq")
+    (tmp_path / "data/content").mkdir(parents=True)
+    (tmp_path / "data/mcq").mkdir(parents=True)
+
+    job_id = "daily_2026-12-02"
+
+    def _story(idx):
+        return {
+            "event_id": f"ev_{idx}",
+            "headline_en": f"Cabinet approves Agriculture Credit Guarantee Fund {idx} for Farmers",
+            "headline_hi": f"मंत्रिमंडल ने किसानों के लिए कृषि ऋण गारंटी कोष {idx} को मंजूरी दी",
+            "summary_en": f"Summary for event {idx}.",
+            "summary_hi": f"घटना {idx} का सारांश।",
+            "detailed_explanation_en": f"Ministry of Agriculture launched scheme {idx} with Rs {100 + idx} crore outlay.",
+            "detailed_explanation_hi": f"कृषि मंत्रालय ने {100 + idx} करोड़ रुपये के परिव्यय से योजना {idx} शुरू की।",
+            "key_points_en": [f"Key point {idx}"],
+            "key_points_hi": [f"मुख्य बिंदु {idx}।"],
+        }
+
+    pstate.write_json_atomic(
+        pstate.data_path(pstate.CONTENT_DIR, job_id),
+        {"items": [_story(i) for i in range(1, 16)], "reserve_items": [_story(i) for i in range(16, 20)]},
+    )
+
+    spec = importlib.util.spec_from_file_location("a16_retry_mod", str(ROOT / "agents" / "16_mcq_generator.py"))
+    a16 = importlib.util.module_from_spec(spec)
+    sys.modules["a16_retry_mod"] = a16
+    spec.loader.exec_module(a16)
+
+    import pipeline.mcq_schema as ms
+    import pipeline.mcq_builder as mb
+    import pipeline.content as pc
+
+    monkeypatch.setattr(ms, "llm_mode_enabled", lambda: False)
+    # Fail ev_1 on pass 1, succeed on pass 2; ensure pass 2 still sees all 15 primary + 4 reserves
+    seen_targets = []
+    attempt = {"n": 0}
+
+    def fake_cands(ci, ev, pools, all_items, llm, vctx):
+        if attempt["n"] == 1 and ci["event_id"] == "ev_1":
+            return []
+        idx = int(ci["event_id"].split("_")[1])
+        return [{
+            "event_id": ci["event_id"],
+            "question_en": f"Which ministry launched Agriculture Guarantee Scheme {idx}?",
+            "question_hi": f"किस मंत्रालय ने कृषि गारंटी योजना {idx} शुरू की?",
+            "options": [f"Agriculture {idx}", f"Finance {idx}", f"Defence {idx}", f"Railways {idx}", f"Power {idx}"],
+            "options_hi": [f"कृषि {idx}", f"वित्त {idx}", f"रक्षा {idx}", f"रेलवे {idx}", f"ऊर्जा {idx}"],
+            "correct": "A",
+            "explanation_en": f"Ministry of Agriculture launched scheme {idx}.",
+            "explanation_hi": f"कृषि मंत्रालय ने योजना {idx} शुरू की।",
+            "type": "test",
+        }]
+
+    monkeypatch.setattr(mb, "candidates_for_item", fake_cands)
+    monkeypatch.setattr(mb, "first_valid", lambda cands, ci, seen: ((cands[0], []) if cands else (None, ["declined"])))
+    monkeypatch.setattr(pc, "validate_mcqs", lambda mcqs, items: (mcqs, []))
+
+    attempt["n"] = 1
+    ctx1 = a16.Agent(job_id, "daily", {}).run()
+    seen_targets.append(ctx1["stories_final"])
+    # Simulate 17_mcq_validator removing 1 item afterward (now content["items"] has 14 items and 3 reserves)
+    saved = pstate.read_json(pstate.data_path(pstate.CONTENT_DIR, job_id))
+    saved["items"] = saved["items"][:14]
+    pstate.write_json_atomic(pstate.data_path(pstate.CONTENT_DIR, job_id), saved)
+
+    attempt["n"] = 2
+    ctx2 = a16.Agent(job_id, "daily", {}).run()
+    seen_targets.append(ctx2["stories_final"])
+    assert seen_targets == [15, 15], seen_targets
