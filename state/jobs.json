@@ -3458,5 +3458,19 @@
     "last_success_stage": "24_final_health_audit",
     "checkpoint_run_id": "47242057214",
     "gnews_waves_done": 2
+  },
+  "daily_2026-12-05": {
+    "run_attempts": 0,
+    "job_id": "daily_2026-12-05",
+    "job_type": "daily",
+    "job_date": "2026-12-05",
+    "dry_run": false,
+    "window": {
+      "start": "2026-12-04T02:03:27.229553+05:30",
+      "end": "2026-12-05T06:00:00+05:30"
+    },
+    "github_run_id": "47464542204",
+    "status": "running",
+    "updated_at": "2026-12-05T01:57:39.845502+00:00"
   }
 }
