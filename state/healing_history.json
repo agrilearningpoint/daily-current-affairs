@@ -781,6 +781,38 @@
       "verification_required_stage": "19_pdf_qa",
       "diagnostic_snapshot": "daily_2026-12-03_attempt_2.json",
       "action_taken": "Recovered edition story shortfall by resuming content editor and reserve backfill."
+    },
+    {
+      "job_id": "daily_2026-12-02",
+      "timestamp": "2026-12-06T10:44:16.595188+00:00",
+      "category": "pdf_generation_failure",
+      "status": "escalated_budget_exhausted",
+      "attempt": 3,
+      "action_taken": "Repair budget exhausted; halted automated retries and flagged admin alert."
+    },
+    {
+      "job_id": "daily_2026-12-03",
+      "timestamp": "2026-12-06T10:44:16.597398+00:00",
+      "category": "pdf_generation_failure",
+      "status": "recovered",
+      "attempt": 3,
+      "backoff_seconds": 20.0,
+      "resume_stage": "12_content_editor",
+      "verification_required_stage": "19_pdf_qa",
+      "diagnostic_snapshot": "daily_2026-12-03_attempt_3.json",
+      "action_taken": "Recovered edition story shortfall by resuming content editor and reserve backfill."
+    },
+    {
+      "job_id": "weekly_2026-12-06",
+      "timestamp": "2026-12-06T10:44:16.600570+00:00",
+      "category": "github_actions_failure",
+      "status": "requires_test_gated_pr",
+      "attempt": 1,
+      "backoff_seconds": 0.0,
+      "resume_stage": null,
+      "verification_required_stage": null,
+      "diagnostic_snapshot": "weekly_2026-12-06_attempt_1.json",
+      "action_taken": "Logged exception for test-gated PR review; automatic production code overwrite blocked without passing pytest."
     }
   ],
   "budgets": {
@@ -793,6 +825,7 @@
     "daily_2026-12-01": 3,
     "monthly_2026-12-02": 3,
     "daily_2026-12-02": 3,
-    "daily_2026-12-03": 2
+    "daily_2026-12-03": 3,
+    "weekly_2026-12-06": 1
   }
 }
