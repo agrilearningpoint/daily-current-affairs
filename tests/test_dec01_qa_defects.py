@@ -317,7 +317,8 @@ class TestHeadlineHiBlockerFix:
 
         monkeypatch.setattr(pc, "polish_with_ai", lambda text, raw_facts="": text)
         monkeypatch.setattr(pc, "extract_static_facts", lambda item: {})
-        monkeypatch.setattr(pc, "_prefill_headline_translation_cache", lambda *a, **kw: 0)        monkeypatch.setattr(pc, "_prefill_body_translation_cache", lambda *a, **kw: 0)
+        monkeypatch.setattr(pc, "_prefill_headline_translation_cache", lambda *a, **kw: 0)
+        monkeypatch.setattr(pc, "_prefill_body_translation_cache", lambda *a, **kw: 0)
 
         dangling_headline = "किसानों की आय दोगुनी करने के लिए।"
 
