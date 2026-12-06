@@ -753,6 +753,34 @@
       "verification_required_stage": "19_pdf_qa",
       "diagnostic_snapshot": "daily_2026-12-03_attempt_1.json",
       "action_taken": "Recovered edition story shortfall by resuming content editor and reserve backfill."
+    },
+    {
+      "job_id": "monthly_2026-12-02",
+      "timestamp": "2026-12-06T10:14:47.412630+00:00",
+      "category": "github_actions_failure",
+      "status": "escalated_budget_exhausted",
+      "attempt": 3,
+      "action_taken": "Repair budget exhausted; halted automated retries and flagged admin alert."
+    },
+    {
+      "job_id": "daily_2026-12-02",
+      "timestamp": "2026-12-06T10:14:47.414607+00:00",
+      "category": "pdf_generation_failure",
+      "status": "escalated_budget_exhausted",
+      "attempt": 3,
+      "action_taken": "Repair budget exhausted; halted automated retries and flagged admin alert."
+    },
+    {
+      "job_id": "daily_2026-12-03",
+      "timestamp": "2026-12-06T10:14:47.415765+00:00",
+      "category": "pdf_generation_failure",
+      "status": "recovered",
+      "attempt": 2,
+      "backoff_seconds": 10.0,
+      "resume_stage": "12_content_editor",
+      "verification_required_stage": "19_pdf_qa",
+      "diagnostic_snapshot": "daily_2026-12-03_attempt_2.json",
+      "action_taken": "Recovered edition story shortfall by resuming content editor and reserve backfill."
     }
   ],
   "budgets": {
@@ -765,6 +793,6 @@
     "daily_2026-12-01": 3,
     "monthly_2026-12-02": 3,
     "daily_2026-12-02": 3,
-    "daily_2026-12-03": 1
+    "daily_2026-12-03": 2
   }
 }
