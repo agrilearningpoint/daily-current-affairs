@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-07T07:36:35.039084+05:30",
+  "updated": "2026-12-07T07:52:01.126597+05:30",
   "questions": {
     "whichministryorganisationisresponsibleforimplementingvisitof": {
       "count": 2,
@@ -4743,446 +4743,509 @@
       "published": true
     },
     "whichstateunionterritoryisassociatedwiththefollowingdevelopmentcabinetapprovesdevelopmentofropewayprojectfromsonprayagtokedarnath129kmundernationalropeways": {
-      "count": 3,
+      "count": 4,
       "last_seen": "2026-12-07",
       "type": "place-state",
       "q": "Which State / Union Territory is associated with the following development: \"Cabinet approves development of R",
-      "published": false
+      "published": true
     },
     "underwhichlegislationwastheagriculturalandprocessedfoodproductsexportdevelopmentauthorityapedaestablished": {
       "count": 4,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "Under which legislation was the Agricultural and Processed Food Products Export Development Authority (APEDA) ",
-      "published": false
+      "published": true
     },
     "whatisthetotalfinancialoutlayapprovedbythecabinetforthegobardhanscheme": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "What is the total financial outlay approved by the Cabinet for the GOBARdhan Scheme?",
-      "published": false
+      "published": true
     },
     "whichindiangovernmentagencyreleasedthestatementtitledtheneweraofindianagricultureandalliedsectors": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "Which Indian government agency released the statement titled \"The New Era of Indian Agriculture and Allied Sec",
-      "published": false
+      "published": true
     },
     "whatistheannualhealthcoverprovidedperfamilyunderpmjay": {
-      "count": 4,
+      "count": 5,
       "last_seen": "2026-12-07",
       "type": "concept",
       "concept_id": "pmjay",
       "q": "What is the annual health cover provided per family under PM-JAY?",
-      "published": false
+      "published": true
     },
     "whichorganisationisassociatedwiththenewsteachersandstudentshonouredwithhelenkellerawards2026": {
-      "count": 2,
+      "count": 3,
       "last_seen": "2026-12-07",
       "type": "org-pool",
       "q": "Which organisation is associated with the news \"Teachers and students honoured with Helen Keller Awards 2026\"?",
-      "published": false
+      "published": true
     },
     "whichorganizationlaunchedthecampaignspiritualawakeningforworldrenewal": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "Which organization launched the campaign “Spiritual Awakening for World Renewal”?",
-      "published": false
+      "published": true
     },
     "whichagreementoptionsarebeingnegotiatedbetweenindiaandcanadatoexpandbilateraltradeaspertherecentupdates": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "Which agreement options are being negotiated between India and Canada to expand bilateral trade as per the rec",
-      "published": false
+      "published": true
     },
     "whatproportionofqatarslngexportcapacitywasrenderednonoperationalafterthemarch2026strikeontheraslaffanfacility": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "What proportion of Qatar’s LNG export capacity was rendered non‑operational after the March 2026 strike on the",
-      "published": false
+      "published": true
     },
     "whatisthetotalareaearmarkedforthelifescienceszoneannouncedinthetelanganainitiative": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "What is the total area earmarked for the life‑sciences zone announced in the Telangana initiative?",
-      "published": false
+      "published": true
     },
     "whichministryexpandedthescopeofgovernmentapprovedtestcentrestoverifycnglngandhydrogendispensers": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "Which ministry expanded the scope of Government Approved Test Centres to verify CNG, LNG and hydrogen dispense",
-      "published": false
+      "published": true
     },
     "internationalparcelscontainingprohibitedsubstanceswererecentlyinterceptedandseizedinoperationsinvolvingwhichcountryalongsidethailand": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "International parcels containing prohibited substances were recently intercepted and seized in operations invo",
-      "published": false
+      "published": true
     },
     "whichportalservesasadigitalplatformshowcasingindiasrichcraftheritage": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "Which portal serves as a digital platform showcasing India's rich craft heritage?",
-      "published": false
+      "published": true
     },
     "whichcountryisassociatedwiththefollowingbilateralinternationaldevelopmentlauncheslongdelayedmotorcyclelicensingschemeforwomen": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "place-country",
       "q": "Which country is associated with the following bilateral/international development: \"launches long-delayed mot",
-      "published": false
+      "published": true
     },
     "whichauctionwaslaunchedbytheministryofminesinitsrecentannouncement": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "Which auction was launched by the Ministry of Mines in its recent announcement?",
-      "published": false
+      "published": true
     },
     "whichgroupsformedthebatch4delegateswhovisitedspiritualsitesinprayagrajonday9ofkashitamilsangamam50": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "Which groups formed the Batch 4 delegates who visited spiritual sites in Prayagraj on Day 9 of Kashi Tamil San",
-      "published": false
+      "published": true
     },
     "whatisthetotalfinancialoutlayapprovedbytheunioncabinetforthegobardhanschemeaimedatscalingupcompressedbiogasproduction": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "What is the total financial outlay approved by the Union Cabinet for the GOBARdhan Scheme aimed at scaling up ",
-      "published": false
+      "published": true
     },
     "whatkindofestablishmentwasinauguratedbythepresidentofindiainvadodaragujarat": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "What kind of establishment was inaugurated by the President of India in Vadodara, Gujarat?",
-      "published": false
+      "published": true
     },
     "whatistheamountofmoneyeachchildiseligibletoreceiveundertheprogrammementionedinthereport": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "What is the amount of money each child is eligible to receive under the programme mentioned in the report?",
-      "published": false
+      "published": true
     },
     "whatisthemainpurposeoftheauditlaunchedbytheunitedstatesontheh1bandpermprogrammes": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "What is the main purpose of the audit launched by the United States on the H‑1B and PERM programmes?",
-      "published": false
+      "published": true
     },
     "whichinstitutionisresponsibleforoverseeinggoldloanpracticesandassessingsystemicriskasmentionedintherecentstatements": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "Which institution is responsible for overseeing gold loan practices and assessing systemic risk, as mentioned ",
-      "published": false
+      "published": true
     },
     "whichentityhassignedanagreementwiththetechnologydevelopmentboardtdbforfinancialsupportamountingto151croretodevelopaheavyliftautonomousaeriallogisticsvehicle": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "Which entity has signed an agreement with the Technology Development Board (TDB) for financial support amounti",
-      "published": false
+      "published": true
     },
     "whatshareofqatarslngexportcapacitywasrenderedinoperativeafterthemarch2026missilestrikeontheraslaffanfacility": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "What share of Qatar’s LNG export capacity was rendered inoperative after the March 2026 missile strike on the ",
-      "published": false
+      "published": true
     },
     "whichcentraldepartmentrecentlyexpandedthescopeofgovernmentapprovedtestcentresgatctoenableverificationofcnglngandhydrogendispensers": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "Which central department recently expanded the scope of Government Approved Test Centres (GATC) to enable veri",
-      "published": false
+      "published": true
     },
     "forhowmanyyearsdidthelatekakunakhateserveasthecountrychiefexecutiveofbankofamericaindia": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "For how many years did the late Kaku Nakhate serve as the country chief executive of Bank of America India?",
-      "published": false
+      "published": true
     },
     "accordingtopmmodisindia2026wrappedpostwhatwasindiasgdpgrowthratefortheyear": {
       "count": 2,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "According to PM Modi's 'India 2026 Wrapped' post, what was India's GDP growth rate for the year?",
-      "published": false
+      "published": true
     },
     "whichcategoryofdelegatesvisitedspiritualsitesinprayagrajonday9ofkashitamilsangamam50": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "Which category of delegates visited spiritual sites in Prayagraj on Day 9 of Kashi Tamil Sangamam 5.0?",
-      "published": false
+      "published": true
     },
     "whichstateunionterritoryisassociatedwiththefollowingdevelopmentmamatabanerjeemovessupremecourttojoinchallengeagainstcecappointmentlaw": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "place-state",
       "q": "Which State / Union Territory is associated with the following development: \"Mamata Banerjee moves Supreme Cou",
-      "published": false
+      "published": true
     },
     "whichinstitutionpublishedthepopularsciencemagazineslaunchedinfiveindianlanguagesbytheministerforsciencetechnology": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "Which institution published the popular science magazines launched in five Indian languages by the Minister fo",
-      "published": false
+      "published": true
     },
     "inwhichcityofgujaratwastheglobalspiritualpalaceretreatcentrerecentlyinaugurated": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "In which city of Gujarat was the 'Global Spiritual Palace' retreat centre recently inaugurated?",
-      "published": false
+      "published": true
     },
     "whatisthetotalfinancialoutlayapprovedfortherdisupportundertheagreementbetweentdbandideaforge": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "What is the total financial outlay approved for the RDI support under the agreement between TDB and ideaForge?",
-      "published": false
+      "published": true
     },
     "whichorganisationisassociatedwiththenewsusiranwarhowhasqatarlostbillionsandbillionsduetostraitofhormuzdisruptionministeralkaabi": {
       "count": 2,
       "last_seen": "2026-12-07",
       "type": "org-pool",
       "q": "Which organisation is associated with the news \"US-Iran war: How has Qatar lost ‘billions and billions’ due to",
-      "published": false
+      "published": true
     },
     "whichconstitutionalofficeholderpaidtributestodrbrambedkaronhismahaparinirvandiwas": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "Which constitutional officeholder paid tributes to Dr. B.R. Ambedkar on his Mahaparinirvan Diwas?",
-      "published": false
+      "published": true
     },
     "whichministryhasexpandedthescopeofgovernmentapprovedtestcentrestoverifycnglngandhydrogendispensers": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "Which ministry has expanded the scope of Government Approved Test Centres to verify CNG, LNG and hydrogen disp",
-      "published": false
+      "published": true
     },
     "whatwasindiasgdpgrowthratein2026ashighlightedbypmmodisindia2026wrappedpost": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "What was India's GDP growth rate in 2026 as highlighted by PM Modi's 'India 2026 Wrapped' post?",
-      "published": false
+      "published": true
     },
     "onwhichdateistheprimeministerscheduledtoinauguratetheindiabiennale26": {
-      "count": 1,
+      "count": 2,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "On which date is the Prime Minister scheduled to inaugurate The India Biennale’26?",
-      "published": false
+      "published": true
     },
     "whichstateunionterritoryisassociatedwiththefollowingdevelopmentcentralbureauofnarcoticscbnunitseizes15kghydroponicweedganjaand50lsdblotsintwoseparate": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "place-state",
       "q": "Which State / Union Territory is associated with the following development: \"Central Bureau of Narcotics (CBN)",
-      "published": false
+      "published": true
     },
     "whatisindiahandmade": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "What is Indiahandmade?",
-      "published": false
+      "published": true
     },
     "whichgroupsformedthebatch4delegatesofkashitamilsangamam50onday9": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "Which groups formed the Batch 4 delegates of Kashi Tamil Sangamam 5.0 on Day 9?",
-      "published": false
+      "published": true
     },
     "underwhichlegislativeenactmentwastheapexfinancialinstitutionresponsibleforregulatingmonetarypolicyinindiaestablished": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "Under which legislative enactment was the apex financial institution responsible for regulating monetary polic",
-      "published": false
+      "published": true
     },
     "whichnationalprogrammeisthesonprayagtokedarnathropewayprojectapartof": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "Which national programme is the Sonprayag to Kedarnath ropeway project a part of?",
-      "published": false
+      "published": true
     },
     "inwhichcityofgujaratwastheglobalspiritualpalaceretreatcentreinauguratedbythepresidentofindia": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "In which city of Gujarat was the 'Global Spiritual Palace' retreat centre inaugurated by the President of Indi",
-      "published": false
+      "published": true
     },
     "whatspecificconcerndosomefamilieshaveabouttheassetsinthetrumpaccountsprogramme": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "What specific concern do some families have about the assets in the Trump Accounts programme?",
-      "published": false
+      "published": true
     },
     "howmanymlasdoesthebjpledndacoalitionhaveinthebiharlegislativeassembly": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "How many MLAs does the BJP‑led NDA coalition have in the Bihar Legislative Assembly?",
-      "published": false
+      "published": true
     },
     "whichbodyissuedtheprohibitionontheexportoflithiumionbatteryblackmasstostrengthendomesticrecycling": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "Which body issued the prohibition on the export of Lithium-Ion Battery Black Mass to strengthen domestic recyc",
-      "published": false
+      "published": true
     },
     "whichindiangovernmentbodysignedtheagreementwithideaforgeforrdisupport": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "Which Indian government body signed the agreement with ideaForge for RDI support?",
-      "published": false
+      "published": true
     },
     "onwhichoccasionaretributespaidtobharatratnababasahebdrbhimraoambedkaronhisdeathanniversary": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "On which occasion are tributes paid to Bharat Ratna Babasaheb Dr. Bhimrao Ambedkar on his death anniversary?",
-      "published": false
+      "published": true
     },
     "whatisthetotalareaplannedforthelifescienceszoneatbharatfuturecityintelangana": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "What is the total area planned for the life sciences zone at Bharat Future City in Telangana?",
-      "published": false
+      "published": true
     },
     "whichministryexpandedthescopeofgovernmentapprovedtestcentrestoincludeverificationofcnglngandhydrogendispensers": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "Which ministry expanded the scope of Government Approved Test Centres to include verification of CNG, LNG and ",
-      "published": false
+      "published": true
     },
     "whatwasindiasrecordedgdpgrowthratehighlightedinthegovernmentsyearendsocialmediapost": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "What was India's recorded GDP growth rate highlighted in the government's year-end social media post?",
-      "published": false
+      "published": true
     },
     "onday9ofkashitamilsangamam50thebatch4delegatesvisitedwhichspiritualcity": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "On Day 9 of Kashi Tamil Sangamam 5.0, the Batch 4 delegates visited which spiritual city?",
-      "published": false
+      "published": true
     },
     "underwhichstatutoryenactmentwasthecentralbankinginstitutionofindiaoriginallyestablished": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "Under which statutory enactment was the central banking institution of India originally established?",
-      "published": false
+      "published": true
     },
     "whichstateunionterritoryisassociatedwiththefollowingdevelopmentapedafacilitatesfirsteverexportoforganiccertifiedchamomiledriedflowerstogermany": {
-      "count": 1,
+      "count": 2,
       "last_seen": "2026-12-07",
       "type": "place-state",
       "q": "Which State / Union Territory is associated with the following development: \"APEDA Facilitates First-Ever Expo",
-      "published": false
+      "published": true
     },
     "whichauthorityisthenodalagencyforimplementingtheayushmanbharatpradhanmantrijanarogyayojanapmjay": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "Which authority is the nodal agency for implementing the Ayushman Bharat Pradhan Mantri Jan Arogya Yojana (PM‑",
-      "published": false
+      "published": true
     },
     "inwhichcityofgujaratwastheretreatcentrenamedglobalspiritualpalacerecentlyinaugurated": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "In which city of Gujarat was the retreat centre named 'Global Spiritual Palace' recently inaugurated?",
-      "published": false
+      "published": true
     },
     "howmanyseatsdidtherashtriyajanatadalwininthe2026biharlegislativeassemblyelections": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "How many seats did the Rashtriya Janata Dal win in the 2026 Bihar Legislative Assembly elections?",
-      "published": false
+      "published": true
     },
     "whichindiangovernmentagencyissuedtheprohibitiononexportinglithiumionbatteryblackmass": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "Which Indian government agency issued the prohibition on exporting Lithium‑Ion Battery Black Mass?",
-      "published": false
+      "published": true
     },
     "whatpercentageofqatarslngexportcapacitywastakenofflinebythemarch2026strikeontheraslaffanfacility": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "What percentage of Qatar's LNG export capacity was taken offline by the March 2026 strike on the Ras Laffan fa",
-      "published": false
+      "published": true
     },
     "onwhichoccasionaretributespaidtobharatratnababasahebdrbhimraoambedkarondecember6th": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "On which occasion are tributes paid to Bharat Ratna Babasaheb Dr. Bhimrao Ambedkar on December 6th?",
-      "published": false
+      "published": true
     },
     "whatisthetotalareaearmarkedforthelifescienceszoneatbharatfuturecityasannouncedinthesummit": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "What is the total area earmarked for the life‑sciences zone at Bharat Future City as announced in the summit?",
-      "published": false
+      "published": true
     },
     "whichgovernmentdepartmentrecentlyexpandedthescopeofgovernmentapprovedtestcentresgatctoincludetheverificationofcnglngandhydrogendispensers": {
-      "count": 1,
+      "count": 2,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "Which government department recently expanded the scope of Government Approved Test Centres (GATC) to include ",
-      "published": false
+      "published": true
     },
     "whenistheprimeministerscheduledtoinauguratetheupcomingnationalculturalexhibitionmentionedinthenews": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "When is the Prime Minister scheduled to inaugurate the upcoming national cultural exhibition mentioned in the ",
-      "published": false
+      "published": true
     },
     "whichorganizationisthenodalagencyforimplementingtherecentamendmenttoindiasexportpolicyconcerningaricebyproduct": {
       "count": 1,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "Which organization is the nodal agency for implementing the recent amendment to India's export policy concerni",
-      "published": false
+      "published": true
+    },
+    "whichcitydidthebatch4delegatesofkashitamilsangamam50visitonday9": {
+      "count": 1,
+      "last_seen": "2026-12-07",
+      "type": "llm-schema",
+      "q": "Which city did the Batch 4 delegates of Kashi Tamil Sangamam 5.0 visit on Day 9?",
+      "published": true
+    },
+    "whatprimaryactivitydoesthegobardhanschemeapprovedbythecabinetaimtoscaleup": {
+      "count": 1,
+      "last_seen": "2026-12-07",
+      "type": "llm-schema",
+      "q": "What primary activity does the GOBARdhan Scheme, approved by the Cabinet, aim to scale up?",
+      "published": true
+    },
+    "inwhichcitywastheglobalspiritualpalaceretreatcentreinauguratedbythepresidentofindiaalongsidethelaunchofthespiritualawakeningforworldrenewalcampaign": {
+      "count": 1,
+      "last_seen": "2026-12-07",
+      "type": "llm-schema",
+      "q": "In which city was the 'Global Spiritual Palace' retreat centre inaugurated by the President of India alongside",
+      "published": true
+    },
+    "howmanymlasdoesthebjpledndacoalitionhaveinthe243memberbiharlegislativeassembly": {
+      "count": 1,
+      "last_seen": "2026-12-07",
+      "type": "llm-schema",
+      "q": "How many MLAs does the BJP‑led NDA coalition have in the 243‑member Bihar Legislative Assembly?",
+      "published": true
+    },
+    "howdidthenewsdescribethenatureoftheusauditoftheh1bandpermprogrammes": {
+      "count": 1,
+      "last_seen": "2026-12-07",
+      "type": "llm-schema",
+      "q": "How did the news describe the nature of the U.S. audit of the H‑1B and PERM programmes?",
+      "published": true
+    },
+    "whatpercentageofqatarslngexportcapacitywastakenofflineafterthemarch2026strikeontheraslaffanfacility": {
+      "count": 1,
+      "last_seen": "2026-12-07",
+      "type": "llm-schema",
+      "q": "What percentage of Qatar’s LNG export capacity was taken offline after the March 2026 strike on the Ras Laffan",
+      "published": true
+    },
+    "onwhichcommemorativeobservancedidtheprimeministerpaytributestobharatratnababasahebdrbhimraoambedkarasmentionedintheofficialrelease": {
+      "count": 1,
+      "last_seen": "2026-12-07",
+      "type": "llm-schema",
+      "q": "On which commemorative observance did the Prime Minister pay tributes to Bharat Ratna Babasaheb Dr. Bhimrao Am",
+      "published": true
+    },
+    "whichauthorityimplementstheamendmentinindiasexportpolicyforaprocessedricebyproduct": {
+      "count": 1,
+      "last_seen": "2026-12-07",
+      "type": "llm-schema",
+      "q": "Which authority implements the amendment in India's export policy for a processed rice by‑product?",
+      "published": true
+    },
+    "whichstateunionterritoryisassociatedwiththefollowingdevelopmentbengalurupolicestationsfallshortofposhactnormsindiajusticereport": {
+      "count": 1,
+      "last_seen": "2026-12-07",
+      "type": "place-state",
+      "q": "Which State / Union Territory is associated with the following development: \"Bengaluru police stations fall sh",
+      "published": true
     }
   },
   "concepts": {
@@ -5246,9 +5309,9 @@
     },
     "pmjay": {
       "v1": {
-        "count": 4,
+        "count": 5,
         "last_seen": "2026-12-07",
-        "published": false
+        "published": true
       }
     }
   }

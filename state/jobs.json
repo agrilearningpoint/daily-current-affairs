@@ -3598,7 +3598,7 @@
     "failed_stage": "20_weekly_editor"
   },
   "daily_2026-12-07": {
-    "run_attempts": 1,
+    "run_attempts": 2,
     "job_id": "daily_2026-12-07",
     "job_type": "daily",
     "job_date": "2026-12-07",
@@ -3608,8 +3608,8 @@
       "end": "2026-12-07T06:00:00+05:30"
     },
     "github_run_id": "47733809910",
-    "status": "running",
-    "updated_at": "2026-12-07T02:11:18.711567+00:00",
+    "status": "success",
+    "updated_at": "2026-12-07T02:22:05.512807+00:00",
     "started_at": "2026-12-07T01:21:56.062838+00:00",
     "artifacts": {
       "data/raw/daily_2026-12-07.json": {
@@ -3634,14 +3634,26 @@
       },
       "data/content/daily_2026-12-07.json": {
         "stage": "12_content_editor",
-        "sha256": "55012ce9c908b94d993b36fef225357e8eb7b93c17ef2a28d5f1a0969450be30"
+        "sha256": "8cc9a7ad1e6f49f0e30ec33add8cde31127a1fc1fd7e03a7193ce32a8a72332c"
       },
       "data/mcq/daily_2026-12-07.json": {
         "stage": "16_mcq_generator",
-        "sha256": "6f4e74e5bb35719ad6c2dd9c7cd141a337ea3107431488ba6532c15f59c65379"
+        "sha256": "ca711fef3f264216c4617961866584e0efa650cdb1de3f0211ae1176ce4210e1"
+      },
+      "output/daily_2026-12-07.pdf": {
+        "stage": "18_pdf_design",
+        "sha256": "aa0bcebd239f81bedde3e76ae1495b44b3c416cfdbcc7d4e07c332c6950f7614"
+      },
+      "logs/qa/daily_2026-12-07_qa.json": {
+        "stage": "19_pdf_qa",
+        "sha256": "52d7ab3fa18e7cebff388ca3769d00c5ebd6d263b80ce35571deaf6200cdad79"
+      },
+      "logs/qa/daily_2026-12-07_health.json": {
+        "stage": "24_final_health_audit",
+        "sha256": "011d39e26f1655bb6abcd9f2751a3b345e7205c05b70cc0af3375c2b30237b11"
       }
     },
-    "last_success_stage": "16_mcq_generator",
-    "checkpoint_run_id": "47728472151"
+    "last_success_stage": "24_final_health_audit",
+    "checkpoint_run_id": "47733809910"
   }
 }
