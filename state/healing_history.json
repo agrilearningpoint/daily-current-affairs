@@ -701,6 +701,118 @@
       "status": "escalated_budget_exhausted",
       "attempt": 3,
       "action_taken": "Repair budget exhausted; halted automated retries and flagged admin alert."
+    },
+    {
+      "job_id": "daily_2026-12-01",
+      "timestamp": "2026-12-02T18:27:08.353501+00:00",
+      "category": "editorial_quality_failure",
+      "status": "escalated_budget_exhausted",
+      "attempt": 3,
+      "action_taken": "Repair budget exhausted; halted automated retries and flagged admin alert."
+    },
+    {
+      "job_id": "monthly_2026-12-02",
+      "timestamp": "2026-12-02T18:27:08.359716+00:00",
+      "category": "github_actions_failure",
+      "status": "escalated_budget_exhausted",
+      "attempt": 3,
+      "action_taken": "Repair budget exhausted; halted automated retries and flagged admin alert."
+    },
+    {
+      "job_id": "daily_2026-12-02",
+      "timestamp": "2026-12-02T18:27:08.361863+00:00",
+      "category": "pdf_generation_failure",
+      "status": "escalated_budget_exhausted",
+      "attempt": 3,
+      "action_taken": "Repair budget exhausted; halted automated retries and flagged admin alert."
+    },
+    {
+      "job_id": "monthly_2026-12-02",
+      "timestamp": "2026-12-03T20:41:36.754652+00:00",
+      "category": "github_actions_failure",
+      "status": "escalated_budget_exhausted",
+      "attempt": 3,
+      "action_taken": "Repair budget exhausted; halted automated retries and flagged admin alert."
+    },
+    {
+      "job_id": "daily_2026-12-02",
+      "timestamp": "2026-12-03T20:41:36.769145+00:00",
+      "category": "pdf_generation_failure",
+      "status": "escalated_budget_exhausted",
+      "attempt": 3,
+      "action_taken": "Repair budget exhausted; halted automated retries and flagged admin alert."
+    },
+    {
+      "job_id": "daily_2026-12-03",
+      "timestamp": "2026-12-03T20:41:36.770770+00:00",
+      "category": "pdf_generation_failure",
+      "status": "recovered",
+      "attempt": 1,
+      "backoff_seconds": 5.0,
+      "resume_stage": "12_content_editor",
+      "verification_required_stage": "19_pdf_qa",
+      "diagnostic_snapshot": "daily_2026-12-03_attempt_1.json",
+      "action_taken": "Recovered edition story shortfall by resuming content editor and reserve backfill."
+    },
+    {
+      "job_id": "monthly_2026-12-02",
+      "timestamp": "2026-12-06T10:14:47.412630+00:00",
+      "category": "github_actions_failure",
+      "status": "escalated_budget_exhausted",
+      "attempt": 3,
+      "action_taken": "Repair budget exhausted; halted automated retries and flagged admin alert."
+    },
+    {
+      "job_id": "daily_2026-12-02",
+      "timestamp": "2026-12-06T10:14:47.414607+00:00",
+      "category": "pdf_generation_failure",
+      "status": "escalated_budget_exhausted",
+      "attempt": 3,
+      "action_taken": "Repair budget exhausted; halted automated retries and flagged admin alert."
+    },
+    {
+      "job_id": "daily_2026-12-03",
+      "timestamp": "2026-12-06T10:14:47.415765+00:00",
+      "category": "pdf_generation_failure",
+      "status": "recovered",
+      "attempt": 2,
+      "backoff_seconds": 10.0,
+      "resume_stage": "12_content_editor",
+      "verification_required_stage": "19_pdf_qa",
+      "diagnostic_snapshot": "daily_2026-12-03_attempt_2.json",
+      "action_taken": "Recovered edition story shortfall by resuming content editor and reserve backfill."
+    },
+    {
+      "job_id": "daily_2026-12-02",
+      "timestamp": "2026-12-06T10:44:16.595188+00:00",
+      "category": "pdf_generation_failure",
+      "status": "escalated_budget_exhausted",
+      "attempt": 3,
+      "action_taken": "Repair budget exhausted; halted automated retries and flagged admin alert."
+    },
+    {
+      "job_id": "daily_2026-12-03",
+      "timestamp": "2026-12-06T10:44:16.597398+00:00",
+      "category": "pdf_generation_failure",
+      "status": "recovered",
+      "attempt": 3,
+      "backoff_seconds": 20.0,
+      "resume_stage": "12_content_editor",
+      "verification_required_stage": "19_pdf_qa",
+      "diagnostic_snapshot": "daily_2026-12-03_attempt_3.json",
+      "action_taken": "Recovered edition story shortfall by resuming content editor and reserve backfill."
+    },
+    {
+      "job_id": "weekly_2026-12-06",
+      "timestamp": "2026-12-06T10:44:16.600570+00:00",
+      "category": "github_actions_failure",
+      "status": "requires_test_gated_pr",
+      "attempt": 1,
+      "backoff_seconds": 0.0,
+      "resume_stage": null,
+      "verification_required_stage": null,
+      "diagnostic_snapshot": "weekly_2026-12-06_attempt_1.json",
+      "action_taken": "Logged exception for test-gated PR review; automatic production code overwrite blocked without passing pytest."
     }
   ],
   "budgets": {
@@ -712,6 +824,8 @@
     "daily_2026-11-30": 1,
     "daily_2026-12-01": 3,
     "monthly_2026-12-02": 3,
-    "daily_2026-12-02": 3
+    "daily_2026-12-02": 3,
+    "daily_2026-12-03": 3,
+    "weekly_2026-12-06": 1
   }
 }

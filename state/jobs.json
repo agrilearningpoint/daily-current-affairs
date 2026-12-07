@@ -3273,7 +3273,7 @@
     "failed_stage": "19_pdf_qa"
   },
   "monthly_2026-12-02": {
-    "run_attempts": 2,
+    "run_attempts": 6,
     "job_id": "monthly_2026-12-02",
     "job_type": "monthly",
     "job_date": "2026-12-02",
@@ -3282,18 +3282,30 @@
       "start": "2026-12-01T00:00:00+05:30",
       "end": "2026-12-02T23:59:59.999999+05:30"
     },
-    "github_run_id": "46851100145",
+    "github_run_id": "47446705535",
     "status": "failed",
-    "updated_at": "2026-12-02T09:27:59.166285+00:00",
-    "started_at": "2026-12-02T09:27:37.277452+00:00",
+    "updated_at": "2026-12-04T23:27:41.929361+00:00",
+    "started_at": "2026-12-04T23:27:13.242223+00:00",
     "artifacts": {},
-    "checkpoint_run_id": "46851100145",
+    "checkpoint_run_id": "47446705535",
     "last_success_stage": "00_model_orchestrator",
     "last_error": "21_monthly_editor: failed after 3 attempt(s): y\", line 490, in <module>\n    sys.exit(main())\n             ^^^^^^\n  File \"/home/runner/work/daily-current-affairs/daily-current-affairs/agents/21_monthly_editor.py\", line 486, in main\n    return build(get_context())\n           ^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/daily-current-affairs/daily-current-affairs/pipeline/period_builder.py\", line 2041, in build\n    result = build_period(ctx.job_type, ctx.job_date, editions, dates)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/daily-current-affairs/daily-current-affairs/pipeline/period_builder.py\", line 1947, in build_period\n    raise ValueError(f\"only {len(editions)} daily editions found for {job_type} {job_date} \"\nValueError: only 0 daily editions found for monthly 2026-12-02 (min 10); missing or empty required output: data/selected/monthly_2026-12-02.json; missing or empty required output: data/scored/monthly_2026-12-02.json; missing or empty required output: data/content/monthly_2026-12-02.json; missing or empty required output: data/mcq/monthly_2026-12-02.json",
     "failed_stage": "21_monthly_editor"
   },
   "daily_2026-12-02": {
-    "started_at": "2026-12-06T10:08:57.317797+00:00",
+    "run_attempts": 6,
+    "job_id": "daily_2026-12-02",
+    "job_type": "daily",
+    "job_date": "2026-12-02",
+    "dry_run": false,
+    "window": {
+      "start": "2026-12-01T06:00:00+05:30",
+      "end": "2026-12-02T06:00:00+05:30"
+    },
+    "github_run_id": "47375587026",
+    "status": "failed",
+    "updated_at": "2026-12-04T16:25:45.221622+00:00",
+    "started_at": "2026-12-02T15:44:45.362559+00:00",
     "artifacts": {
       "data/raw/daily_2026-12-02.json": {
         "stage": "01_source_fetch",
@@ -3312,21 +3324,320 @@
         "sha256": "5a1779e4f4f2fcf96bf9d1d76bd1d96671c7e2e2aca5e7193a99eb9b3f85a94d"
       }
     },
-    "run_attempts": 1,
-    "job_id": "daily_2026-12-02",
+    "last_success_stage": "18_pdf_design",
+    "last_error": "19_pdf_qa: failed after 3 attempt(s): s:            10\nAnswer markers:  10\nDuplicate Qs:    0\nDistinct stems:  8 (6-word prefixes)\nURLs:            0\nImages:          242\nBlank pages:     none\nSubstantive pgs: 21 (min page chars 1057)\nNear-empty pgs:  none\n\n--- Issues ---\n  [ERROR] [edition_story_shortfall] Edition has 9 stories for 15 selected (floor 13) — reserves could not replace dropped stories\n  [INFO] [few_photos] 0 real news photos (target 10)\n  [WARN] [mcq_stem_monotony] 3 of 10 questions (30%) share the stem 'which organisation is associated with the'; 8 distinct 6-word stems; next: 'according to the news report what' x1, 'in which legislative chamber of the' x1\n========================================================================\n\n2026-12-04 16:25:39 | ERROR    | agent.19_pdf_qa | ✘ PDF QA failed — DO NOT publish; 19_pdf_qa reported passed=False",
+    "failed_stage": "19_pdf_qa",
+    "checkpoint_run_id": "47375587026"
+  },
+  "daily_2026-12-03": {
+    "run_attempts": 6,
+    "job_id": "daily_2026-12-03",
     "job_type": "daily",
-    "job_date": "2026-12-02",
+    "job_date": "2026-12-03",
     "dry_run": false,
     "window": {
-      "start": "2026-12-01T06:00:00+05:30",
-      "end": "2026-12-02T06:00:00+05:30"
+      "start": "2026-12-02T06:00:00+05:30",
+      "end": "2026-12-03T03:18:10.943133+05:30"
     },
-    "github_run_id": "47636803162",
+    "github_run_id": "47290760343",
     "status": "failed",
-    "updated_at": "2026-12-06T10:14:09.170727+00:00",
-    "last_success_stage": "07_student_domain_relevance",
-    "last_error": "10_final_news_selection: failed after 3 attempt(s): [10_final_news_selection] job=daily_2026-12-02 type=daily date=2026-12-02\n\n2026-12-06 10:14:06,140 | INFO     | root | [FINAL NEWS SELECTION AGENT v2] dropped 0 candidate(s) already published in the previous 3 daily edition(s)\n2026-12-06 10:14:06,151 | INFO     | root | [FINAL NEWS SELECTION AGENT v2] selected 11 items (target=15), 0 reserve(s); 11 valid candidates\n2026-12-06 10:14:06,152 | INFO     | root |   National: 4\n2026-12-06 10:14:06,152 | INFO     | root |   Science & Technology: 3\n2026-12-06 10:14:06,152 | INFO     | root |   Economy: 2\n2026-12-06 10:14:06,152 | INFO     | root |   International: 1\n2026-12-06 10:14:06,152 | INFO     | root |   international_org: 1\n[10] FAILED: only 11 selected (min 15 for daily)",
-    "failed_stage": "10_final_news_selection",
-    "checkpoint_run_id": "47636803162"
+    "updated_at": "2026-12-04T07:39:00.419869+00:00",
+    "started_at": "2026-12-02T19:41:11.538258+00:00",
+    "artifacts": {
+      "data/raw/daily_2026-12-03.json": {
+        "stage": "01_source_fetch",
+        "sha256": "7af0279011660a38add8420233fc9069e9790977a8c6d11630807f9b51b9a68d"
+      },
+      "data/verified/daily_2026-12-03.json": {
+        "stage": "04_fact_verification",
+        "sha256": "b0b9d1bf2a815e4b8834f2630fe32291290a74bf1be0b1b07d0c461f4bbcad4e"
+      },
+      "data/dedup/daily_2026-12-03.json": {
+        "stage": "05_deduplication",
+        "sha256": "286d64d7ad660c5961dc58b11fcd662738f552a02d9165042622a21dce25d26c"
+      },
+      "data/scored/daily_2026-12-03.json": {
+        "stage": "06_news_importance",
+        "sha256": "66850a616b88fbf2bd548199d2cbb379905685cd9a6bd6a2dc6041d548496f02"
+      },
+      "data/selected/daily_2026-12-03.json": {
+        "stage": "10_final_news_selection",
+        "sha256": "cb0503131c5444598ba36e06cdb3f65e8d5cef422b32ea2ba3d917fae3d52913"
+      },
+      "data/content/daily_2026-12-03.json": {
+        "stage": "12_content_editor",
+        "sha256": "0d4d4e399b95c26094ccc2479cd759f2ff98ee01e757cc6ab616ab446cf19614"
+      },
+      "data/mcq/daily_2026-12-03.json": {
+        "stage": "16_mcq_generator",
+        "sha256": "62989222ecf594c74836cd88d6725af8e5f4b6d934db0a0ecda7cde525168bba"
+      },
+      "output/daily_2026-12-03.pdf": {
+        "stage": "18_pdf_design",
+        "sha256": "6016db8526a2cdb2f1bf0cc988f0c86f1a61604e52c283ceb94a8829bf8a8251"
+      }
+    },
+    "last_success_stage": "18_pdf_design",
+    "checkpoint_run_id": "47290760343",
+    "gnews_waves_done": 2,
+    "last_error": "19_pdf_qa: failed after 3 attempt(s): )\nMCQs:            10\nAnswer markers:  11\nDuplicate Qs:    0\nDistinct stems:  8 (6-word prefixes)\nURLs:            0\nImages:          255\nBlank pages:     none\nSubstantive pgs: 23 (min page chars 814)\nNear-empty pgs:  none\n\n--- Issues ---\n  [ERROR] [edition_story_shortfall] Edition has 9 stories for 15 selected (floor 13) — reserves could not replace dropped stories\n  [INFO] [few_photos] 3 real news photos (target 10)\n  [WARN] [mcq_stem_monotony] 3 of 10 questions (30%) share the stem 'which organisation is associated with the'; 8 distinct 6-word stems; next: 'after attending the nobel peace prize' x1, 'how many of the seven newly' x1\n========================================================================\n\n2026-12-04 07:38:55 | ERROR    | agent.19_pdf_qa | ✘ PDF QA failed — DO NOT publish; 19_pdf_qa reported passed=False",
+    "failed_stage": "19_pdf_qa"
+  },
+  "daily_2026-12-04": {
+    "run_attempts": 8,
+    "job_id": "daily_2026-12-04",
+    "job_type": "daily",
+    "job_date": "2026-12-04",
+    "dry_run": false,
+    "window": {
+      "start": "2026-12-03T06:00:00+05:30",
+      "end": "2026-12-04T02:03:27.229553+05:30"
+    },
+    "github_run_id": "47242057214",
+    "status": "success",
+    "updated_at": "2026-12-04T01:18:23.923724+00:00",
+    "started_at": "2026-12-03T20:14:55.154613+00:00",
+    "artifacts": {
+      "data/raw/daily_2026-12-04.json": {
+        "stage": "01_source_fetch",
+        "sha256": "b800c857ba90655b86959d4702574e498119f70f97e95dcdc1c09c9806f5d327"
+      },
+      "data/verified/daily_2026-12-04.json": {
+        "stage": "04_fact_verification",
+        "sha256": "42a2475b4ddb4708c53108c0fb353a6158237a1d5eeba3a606873f1368167b8b"
+      },
+      "data/dedup/daily_2026-12-04.json": {
+        "stage": "05_deduplication",
+        "sha256": "92099a4845763478be8162e91ac3ef0f52560948542cd20533e14306b54a0f7a"
+      },
+      "data/scored/daily_2026-12-04.json": {
+        "stage": "06_news_importance",
+        "sha256": "d043179c1e124fc8946850a5f7744e5de71cc87022bcd5264761beae701ef900"
+      },
+      "data/selected/daily_2026-12-04.json": {
+        "stage": "10_final_news_selection",
+        "sha256": "f9006d0780f0e44d02abc471bfaacc11fcfe505cee9f104afc93b30ab78e47d2"
+      },
+      "data/content/daily_2026-12-04.json": {
+        "stage": "12_content_editor",
+        "sha256": "e4c3aa0d9c19473a0e5e5345edd50cfc4b268697200059b782e5443952fd9b17"
+      },
+      "data/mcq/daily_2026-12-04.json": {
+        "stage": "16_mcq_generator",
+        "sha256": "1f7bfaecc2d9c0dc6ef31803a826ff577c9228a71ab2f94b8375ef794a0ff17f"
+      },
+      "output/daily_2026-12-04.pdf": {
+        "stage": "18_pdf_design",
+        "sha256": "7a0d66736fe28bbf8a243354dc6284a0927886f204504e03822d724d01ffe7e7"
+      },
+      "logs/qa/daily_2026-12-04_qa.json": {
+        "stage": "19_pdf_qa",
+        "sha256": "e73a73caead71fa2dc01d6c46d0d3119d84f436a2026ee268ab435d373674460"
+      },
+      "logs/qa/daily_2026-12-04_health.json": {
+        "stage": "24_final_health_audit",
+        "sha256": "bcdf30435c31ab291c3ca7eefe0a6fed7e6e6756c6a9fcaea254c4d50ab5b2ec"
+      }
+    },
+    "last_success_stage": "24_final_health_audit",
+    "checkpoint_run_id": "47242057214",
+    "gnews_waves_done": 2
+  },
+  "daily_2026-12-05": {
+    "run_attempts": 1,
+    "job_id": "daily_2026-12-05",
+    "job_type": "daily",
+    "job_date": "2026-12-05",
+    "dry_run": false,
+    "window": {
+      "start": "2026-12-04T02:03:27.229553+05:30",
+      "end": "2026-12-05T06:00:00+05:30"
+    },
+    "github_run_id": "47464542204",
+    "status": "success",
+    "updated_at": "2026-12-05T02:15:31.270029+00:00",
+    "started_at": "2026-12-05T01:57:45.156286+00:00",
+    "artifacts": {
+      "data/raw/daily_2026-12-05.json": {
+        "stage": "01_source_fetch",
+        "sha256": "ae0511cad9749a6ff3ea3371c45f4deff8f6e307c7fc68330efd574ab21a924d"
+      },
+      "data/verified/daily_2026-12-05.json": {
+        "stage": "04_fact_verification",
+        "sha256": "9bac54d0405f534de40295bc58a88aa65c981588ef5b2885cc7986279e8f2ea9"
+      },
+      "data/dedup/daily_2026-12-05.json": {
+        "stage": "05_deduplication",
+        "sha256": "b72e8165508fdb3c10e68bf5a3b4caa4007d1691384d86046071800d41e9de4d"
+      },
+      "data/scored/daily_2026-12-05.json": {
+        "stage": "06_news_importance",
+        "sha256": "6f487d92ef53e68948a9ad915dbf50c5271fde03d4fb4f6bd49044e48099b3cd"
+      },
+      "data/selected/daily_2026-12-05.json": {
+        "stage": "10_final_news_selection",
+        "sha256": "b566f3d81db3e316c18ad217bbf676c9040db52c1f079e2271f575e303da6961"
+      },
+      "data/content/daily_2026-12-05.json": {
+        "stage": "12_content_editor",
+        "sha256": "1c2e344effbc1bae1ded679e2ff99bc03578b921fab236cb64e91ccbfa87a53c"
+      },
+      "data/mcq/daily_2026-12-05.json": {
+        "stage": "16_mcq_generator",
+        "sha256": "378bef28d42856c9413b315ad9aa87158c53da1bb8a494246d53571aa89f91ec"
+      },
+      "output/daily_2026-12-05.pdf": {
+        "stage": "18_pdf_design",
+        "sha256": "90728a8de65f2163d1d2a2eef92d58c1632186ef04bfcbede64dbbc206461243"
+      },
+      "logs/qa/daily_2026-12-05_qa.json": {
+        "stage": "19_pdf_qa",
+        "sha256": "8c9345a18e2dd873f39ce60719907b4a094d04e186a644b54a19e2ac80c303d9"
+      },
+      "logs/qa/daily_2026-12-05_health.json": {
+        "stage": "24_final_health_audit",
+        "sha256": "4cfa4e315881bb7acb43e4c4dd11eb40c6558bb174a0047a9cb0172f294f7787"
+      }
+    },
+    "last_success_stage": "24_final_health_audit",
+    "checkpoint_run_id": "47464542204"
+  },
+  "daily_2026-12-06": {
+    "run_attempts": 1,
+    "job_id": "daily_2026-12-06",
+    "job_type": "daily",
+    "job_date": "2026-12-06",
+    "dry_run": false,
+    "window": {
+      "start": "2026-12-05T06:00:00+05:30",
+      "end": "2026-12-06T06:00:00+05:30"
+    },
+    "github_run_id": "47591117495",
+    "status": "success",
+    "updated_at": "2026-12-06T01:22:33.982615+00:00",
+    "started_at": "2026-12-06T01:04:43.917248+00:00",
+    "artifacts": {
+      "data/raw/daily_2026-12-06.json": {
+        "stage": "01_source_fetch",
+        "sha256": "87bf499df35f4185bf5a57f9b59f0fcde7efc5a18703909b4bc5d2f0bd24bc40"
+      },
+      "data/verified/daily_2026-12-06.json": {
+        "stage": "04_fact_verification",
+        "sha256": "fd17219322603aa99a443ed66160b210070ce0d087ec43b36d3aefe44e5c45d6"
+      },
+      "data/dedup/daily_2026-12-06.json": {
+        "stage": "05_deduplication",
+        "sha256": "48c1d7a14b97565f8f00d1a446fd7623ced0bca8a9981e97364b709ca4d606dc"
+      },
+      "data/scored/daily_2026-12-06.json": {
+        "stage": "06_news_importance",
+        "sha256": "09c4149fcfee3e96e975fc73afe152d2a6d633ec01d7bddf2c4e7520e1fc5608"
+      },
+      "data/selected/daily_2026-12-06.json": {
+        "stage": "10_final_news_selection",
+        "sha256": "db2a054ed15e6a1081c0699ec68055d911aca301d870945ff4481b28eebf835a"
+      },
+      "data/content/daily_2026-12-06.json": {
+        "stage": "12_content_editor",
+        "sha256": "ffccc4167b44160cc47871e4b2949f998908224ac7fc7d2231cfb25070f48e0f"
+      },
+      "data/mcq/daily_2026-12-06.json": {
+        "stage": "16_mcq_generator",
+        "sha256": "277bcc2a36d03c9ce10d40ff354c0b7bd79d9f3000d4234e73275e1aff63aef5"
+      },
+      "output/daily_2026-12-06.pdf": {
+        "stage": "18_pdf_design",
+        "sha256": "cd14bd400f962279837dd30ef5ec748acbf0ba2d7f36c04a8cadf5936de9721b"
+      },
+      "logs/qa/daily_2026-12-06_qa.json": {
+        "stage": "19_pdf_qa",
+        "sha256": "a359c45b1b2f5015108a00676d19e52353e10b356e14ac1d5c6cc992f9797dd9"
+      },
+      "logs/qa/daily_2026-12-06_health.json": {
+        "stage": "24_final_health_audit",
+        "sha256": "c7cff36094fae95953fb4496f4ba7ff74bd69a2860fb2e1aa262ac117ee08eac"
+      }
+    },
+    "last_success_stage": "24_final_health_audit",
+    "checkpoint_run_id": "47591117495"
+  },
+  "weekly_2026-12-06": {
+    "run_attempts": 4,
+    "job_id": "weekly_2026-12-06",
+    "job_type": "weekly",
+    "job_date": "2026-12-06",
+    "dry_run": false,
+    "window": {
+      "start": "2026-11-30T00:00:00+05:30",
+      "end": "2026-12-06T23:59:59.999999+05:30"
+    },
+    "github_run_id": "47727246942",
+    "status": "failed",
+    "updated_at": "2026-12-07T01:13:35.630245+00:00",
+    "started_at": "2026-12-07T01:11:01.415114+00:00",
+    "artifacts": {},
+    "checkpoint_run_id": "47727246942",
+    "last_success_stage": "00_model_orchestrator",
+    "last_error": "20_weekly_editor: failed after 3 attempt(s):          ^^^^^^\n  File \"/home/runner/work/daily-current-affairs/daily-current-affairs/agents/20_weekly_editor.py\", line 232, in main\n    return build(get_context())\n           ^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/daily-current-affairs/daily-current-affairs/pipeline/period_builder.py\", line 2041, in build\n    result = build_period(ctx.job_type, ctx.job_date, editions, dates)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/daily-current-affairs/daily-current-affairs/pipeline/period_builder.py\", line 2000, in build_period\n    raise ValueError(f\"{job_type} {job_date}: {qa['bullets_missing_hi']} of {qa['bullets_expected']} story \"\nValueError: weekly 2026-12-06: 5 of 25 story bullets have no clean Hindi (20% > allowed); edition not built; missing or empty required output: data/selected/weekly_2026-12-06.json; missing or empty required output: data/scored/weekly_2026-12-06.json; missing or empty required output: data/content/weekly_2026-12-06.json; missing or empty required output: data/mcq/weekly_2026-12-06.json",
+    "failed_stage": "20_weekly_editor"
+  },
+  "daily_2026-12-07": {
+    "run_attempts": 2,
+    "job_id": "daily_2026-12-07",
+    "job_type": "daily",
+    "job_date": "2026-12-07",
+    "dry_run": false,
+    "window": {
+      "start": "2026-12-06T06:00:00+05:30",
+      "end": "2026-12-07T06:00:00+05:30"
+    },
+    "github_run_id": "47733809910",
+    "status": "success",
+    "updated_at": "2026-12-07T02:22:05.512807+00:00",
+    "started_at": "2026-12-07T01:21:56.062838+00:00",
+    "artifacts": {
+      "data/raw/daily_2026-12-07.json": {
+        "stage": "01_source_fetch",
+        "sha256": "d0a85f72436b67b3dade60bce733a4bd663467a66c901386ecd68a4ac77ef1ab"
+      },
+      "data/verified/daily_2026-12-07.json": {
+        "stage": "04_fact_verification",
+        "sha256": "381f8972134b89b12259e9db866d51f4406831a647ae4378f6438bb2e4e57e1b"
+      },
+      "data/dedup/daily_2026-12-07.json": {
+        "stage": "05_deduplication",
+        "sha256": "a6cf5859c1741adaf8e90d1519b826d7f89dd39a17e2869c0cf981ec6f2c8670"
+      },
+      "data/scored/daily_2026-12-07.json": {
+        "stage": "06_news_importance",
+        "sha256": "044a69e0347f09b0e0e746cf4bff3163bc5ed2aa6bf43ff785937efaddc9b9b2"
+      },
+      "data/selected/daily_2026-12-07.json": {
+        "stage": "10_final_news_selection",
+        "sha256": "de272ac181daf6129e8adc03d2607b9dcb9fbcf44eb69bcb833c4134ee5fa232"
+      },
+      "data/content/daily_2026-12-07.json": {
+        "stage": "12_content_editor",
+        "sha256": "8cc9a7ad1e6f49f0e30ec33add8cde31127a1fc1fd7e03a7193ce32a8a72332c"
+      },
+      "data/mcq/daily_2026-12-07.json": {
+        "stage": "16_mcq_generator",
+        "sha256": "ca711fef3f264216c4617961866584e0efa650cdb1de3f0211ae1176ce4210e1"
+      },
+      "output/daily_2026-12-07.pdf": {
+        "stage": "18_pdf_design",
+        "sha256": "aa0bcebd239f81bedde3e76ae1495b44b3c416cfdbcc7d4e07c332c6950f7614"
+      },
+      "logs/qa/daily_2026-12-07_qa.json": {
+        "stage": "19_pdf_qa",
+        "sha256": "52d7ab3fa18e7cebff388ca3769d00c5ebd6d263b80ce35571deaf6200cdad79"
+      },
+      "logs/qa/daily_2026-12-07_health.json": {
+        "stage": "24_final_health_audit",
+        "sha256": "011d39e26f1655bb6abcd9f2751a3b345e7205c05b70cc0af3375c2b30237b11"
+      }
+    },
+    "last_success_stage": "24_final_health_audit",
+    "checkpoint_run_id": "47733809910"
   }
 }

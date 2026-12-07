@@ -672,6 +672,46 @@
       "file": "weekly_2026-11-29.pdf",
       "published_at": "2026-11-30T09:51:49.029246+00:00",
       "status": "success"
+    },
+    "e0bc8befddbe1dbb7740172a": {
+      "job_id": "daily_2026-12-04",
+      "chat_id": "-1004485392227",
+      "message_id": 270,
+      "file_hash": "7a0d66736fe28bbf",
+      "file_sha256": "7a0d66736fe28bbf8a243354dc6284a0927886f204504e03822d724d01ffe7e7",
+      "file": "daily_2026-12-04.pdf",
+      "published_at": "2026-12-04T01:18:19.044110+00:00",
+      "status": "success"
+    },
+    "1c8596d9a5eb9f7e3e04bc21": {
+      "job_id": "daily_2026-12-05",
+      "chat_id": "-1004485392227",
+      "message_id": 272,
+      "file_hash": "90728a8de65f2163",
+      "file_sha256": "90728a8de65f2163d1d2a2eef92d58c1632186ef04bfcbede64dbbc206461243",
+      "file": "daily_2026-12-05.pdf",
+      "published_at": "2026-12-05T02:15:25.022177+00:00",
+      "status": "success"
+    },
+    "f8e8c997acef3ad7973e6929": {
+      "job_id": "daily_2026-12-06",
+      "chat_id": "-1004485392227",
+      "message_id": 274,
+      "file_hash": "cd14bd400f962279",
+      "file_sha256": "cd14bd400f962279837dd30ef5ec748acbf0ba2d7f36c04a8cadf5936de9721b",
+      "file": "daily_2026-12-06.pdf",
+      "published_at": "2026-12-06T01:22:29.048323+00:00",
+      "status": "success"
+    },
+    "72c924dda04c41ed3508486f": {
+      "job_id": "daily_2026-12-07",
+      "chat_id": "-1004485392227",
+      "message_id": 276,
+      "file_hash": "aa0bcebd239f81be",
+      "file_sha256": "aa0bcebd239f81bedde3e76ae1495b44b3c416cfdbcc7d4e07c332c6950f7614",
+      "file": "daily_2026-12-07.pdf",
+      "published_at": "2026-12-07T02:22:01.109039+00:00",
+      "status": "success"
     }
   }
 }
