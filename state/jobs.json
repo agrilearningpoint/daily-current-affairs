@@ -3578,7 +3578,7 @@
     "checkpoint_run_id": "47591117495"
   },
   "weekly_2026-12-06": {
-    "run_attempts": 3,
+    "run_attempts": 4,
     "job_id": "weekly_2026-12-06",
     "job_type": "weekly",
     "job_date": "2026-12-06",
@@ -3588,13 +3588,13 @@
       "end": "2026-12-06T23:59:59.999999+05:30"
     },
     "github_run_id": "47727246942",
-    "status": "running",
-    "updated_at": "2026-12-07T01:10:56.698492+00:00",
-    "started_at": "2026-12-06T19:07:08.177899+00:00",
+    "status": "failed",
+    "updated_at": "2026-12-07T01:13:35.630245+00:00",
+    "started_at": "2026-12-07T01:11:01.415114+00:00",
     "artifacts": {},
-    "checkpoint_run_id": "47689360162",
+    "checkpoint_run_id": "47727246942",
     "last_success_stage": "00_model_orchestrator",
-    "last_error": "20_weekly_editor: failed after 3 attempt(s):         ^^^^^^\n  File \"/home/runner/work/daily-current-affairs/daily-current-affairs/agents/20_weekly_editor.py\", line 232, in main\n    return build(get_context())\n           ^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/daily-current-affairs/daily-current-affairs/pipeline/period_builder.py\", line 2041, in build\n    result = build_period(ctx.job_type, ctx.job_date, editions, dates)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/daily-current-affairs/daily-current-affairs/pipeline/period_builder.py\", line 2000, in build_period\n    raise ValueError(f\"{job_type} {job_date}: {qa['bullets_missing_hi']} of {qa['bullets_expected']} story \"\nValueError: weekly 2026-12-06: 11 of 25 story bullets have no clean Hindi (44% > allowed); edition not built; missing or empty required output: data/selected/weekly_2026-12-06.json; missing or empty required output: data/scored/weekly_2026-12-06.json; missing or empty required output: data/content/weekly_2026-12-06.json; missing or empty required output: data/mcq/weekly_2026-12-06.json",
+    "last_error": "20_weekly_editor: failed after 3 attempt(s):          ^^^^^^\n  File \"/home/runner/work/daily-current-affairs/daily-current-affairs/agents/20_weekly_editor.py\", line 232, in main\n    return build(get_context())\n           ^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/daily-current-affairs/daily-current-affairs/pipeline/period_builder.py\", line 2041, in build\n    result = build_period(ctx.job_type, ctx.job_date, editions, dates)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/daily-current-affairs/daily-current-affairs/pipeline/period_builder.py\", line 2000, in build_period\n    raise ValueError(f\"{job_type} {job_date}: {qa['bullets_missing_hi']} of {qa['bullets_expected']} story \"\nValueError: weekly 2026-12-06: 5 of 25 story bullets have no clean Hindi (20% > allowed); edition not built; missing or empty required output: data/selected/weekly_2026-12-06.json; missing or empty required output: data/scored/weekly_2026-12-06.json; missing or empty required output: data/content/weekly_2026-12-06.json; missing or empty required output: data/mcq/weekly_2026-12-06.json",
     "failed_stage": "20_weekly_editor"
   }
 }
