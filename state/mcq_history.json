@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-07T07:31:33.956684+05:30",
+  "updated": "2026-12-07T07:36:35.039084+05:30",
   "questions": {
     "whichministryorganisationisresponsibleforimplementingvisitof": {
       "count": 2,
@@ -4919,7 +4919,7 @@
       "published": false
     },
     "accordingtopmmodisindia2026wrappedpostwhatwasindiasgdpgrowthratefortheyear": {
-      "count": 1,
+      "count": 2,
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "According to PM Modi's 'India 2026 Wrapped' post, what was India's GDP growth rate for the year?",
@@ -5091,6 +5091,97 @@
       "last_seen": "2026-12-07",
       "type": "llm-schema",
       "q": "What was India's recorded GDP growth rate highlighted in the government's year-end social media post?",
+      "published": false
+    },
+    "onday9ofkashitamilsangamam50thebatch4delegatesvisitedwhichspiritualcity": {
+      "count": 1,
+      "last_seen": "2026-12-07",
+      "type": "llm-schema",
+      "q": "On Day 9 of Kashi Tamil Sangamam 5.0, the Batch 4 delegates visited which spiritual city?",
+      "published": false
+    },
+    "underwhichstatutoryenactmentwasthecentralbankinginstitutionofindiaoriginallyestablished": {
+      "count": 1,
+      "last_seen": "2026-12-07",
+      "type": "llm-schema",
+      "q": "Under which statutory enactment was the central banking institution of India originally established?",
+      "published": false
+    },
+    "whichstateunionterritoryisassociatedwiththefollowingdevelopmentapedafacilitatesfirsteverexportoforganiccertifiedchamomiledriedflowerstogermany": {
+      "count": 1,
+      "last_seen": "2026-12-07",
+      "type": "place-state",
+      "q": "Which State / Union Territory is associated with the following development: \"APEDA Facilitates First-Ever Expo",
+      "published": false
+    },
+    "whichauthorityisthenodalagencyforimplementingtheayushmanbharatpradhanmantrijanarogyayojanapmjay": {
+      "count": 1,
+      "last_seen": "2026-12-07",
+      "type": "llm-schema",
+      "q": "Which authority is the nodal agency for implementing the Ayushman Bharat Pradhan Mantri Jan Arogya Yojana (PM‑",
+      "published": false
+    },
+    "inwhichcityofgujaratwastheretreatcentrenamedglobalspiritualpalacerecentlyinaugurated": {
+      "count": 1,
+      "last_seen": "2026-12-07",
+      "type": "llm-schema",
+      "q": "In which city of Gujarat was the retreat centre named 'Global Spiritual Palace' recently inaugurated?",
+      "published": false
+    },
+    "howmanyseatsdidtherashtriyajanatadalwininthe2026biharlegislativeassemblyelections": {
+      "count": 1,
+      "last_seen": "2026-12-07",
+      "type": "llm-schema",
+      "q": "How many seats did the Rashtriya Janata Dal win in the 2026 Bihar Legislative Assembly elections?",
+      "published": false
+    },
+    "whichindiangovernmentagencyissuedtheprohibitiononexportinglithiumionbatteryblackmass": {
+      "count": 1,
+      "last_seen": "2026-12-07",
+      "type": "llm-schema",
+      "q": "Which Indian government agency issued the prohibition on exporting Lithium‑Ion Battery Black Mass?",
+      "published": false
+    },
+    "whatpercentageofqatarslngexportcapacitywastakenofflinebythemarch2026strikeontheraslaffanfacility": {
+      "count": 1,
+      "last_seen": "2026-12-07",
+      "type": "llm-schema",
+      "q": "What percentage of Qatar's LNG export capacity was taken offline by the March 2026 strike on the Ras Laffan fa",
+      "published": false
+    },
+    "onwhichoccasionaretributespaidtobharatratnababasahebdrbhimraoambedkarondecember6th": {
+      "count": 1,
+      "last_seen": "2026-12-07",
+      "type": "llm-schema",
+      "q": "On which occasion are tributes paid to Bharat Ratna Babasaheb Dr. Bhimrao Ambedkar on December 6th?",
+      "published": false
+    },
+    "whatisthetotalareaearmarkedforthelifescienceszoneatbharatfuturecityasannouncedinthesummit": {
+      "count": 1,
+      "last_seen": "2026-12-07",
+      "type": "llm-schema",
+      "q": "What is the total area earmarked for the life‑sciences zone at Bharat Future City as announced in the summit?",
+      "published": false
+    },
+    "whichgovernmentdepartmentrecentlyexpandedthescopeofgovernmentapprovedtestcentresgatctoincludetheverificationofcnglngandhydrogendispensers": {
+      "count": 1,
+      "last_seen": "2026-12-07",
+      "type": "llm-schema",
+      "q": "Which government department recently expanded the scope of Government Approved Test Centres (GATC) to include ",
+      "published": false
+    },
+    "whenistheprimeministerscheduledtoinauguratetheupcomingnationalculturalexhibitionmentionedinthenews": {
+      "count": 1,
+      "last_seen": "2026-12-07",
+      "type": "llm-schema",
+      "q": "When is the Prime Minister scheduled to inaugurate the upcoming national cultural exhibition mentioned in the ",
+      "published": false
+    },
+    "whichorganizationisthenodalagencyforimplementingtherecentamendmenttoindiasexportpolicyconcerningaricebyproduct": {
+      "count": 1,
+      "last_seen": "2026-12-07",
+      "type": "llm-schema",
+      "q": "Which organization is the nodal agency for implementing the recent amendment to India's export policy concerni",
       "published": false
     }
   },

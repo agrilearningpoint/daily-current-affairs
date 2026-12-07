@@ -3609,7 +3609,7 @@
     },
     "github_run_id": "47728472151",
     "status": "running",
-    "updated_at": "2026-12-07T02:06:31.865731+00:00",
+    "updated_at": "2026-12-07T02:06:35.089885+00:00",
     "started_at": "2026-12-07T01:21:56.062838+00:00",
     "artifacts": {
       "data/raw/daily_2026-12-07.json": {
@@ -3634,18 +3634,14 @@
       },
       "data/content/daily_2026-12-07.json": {
         "stage": "12_content_editor",
-        "sha256": "a1073763cf3cd451836d8f4af5fe599e40f48ff2fbb373fe0e5ec96282bf6e93"
+        "sha256": "55012ce9c908b94d993b36fef225357e8eb7b93c17ef2a28d5f1a0969450be30"
       },
       "data/mcq/daily_2026-12-07.json": {
         "stage": "16_mcq_generator",
-        "sha256": "ebe71dea582870c1fac474dd26560e7a30ccde48973b336b75274350efa79689"
-      },
-      "output/daily_2026-12-07.pdf": {
-        "stage": "18_pdf_design",
-        "sha256": "1d5a7171c7498f66512516c86e69813d2014212023bf167ca3c22c222afbaf2b"
+        "sha256": "6f4e74e5bb35719ad6c2dd9c7cd141a337ea3107431488ba6532c15f59c65379"
       }
     },
-    "last_success_stage": "18_pdf_design",
+    "last_success_stage": "16_mcq_generator",
     "checkpoint_run_id": "47728472151"
   }
 }
