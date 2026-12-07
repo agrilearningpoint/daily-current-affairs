@@ -30,6 +30,27 @@
       "verified_on": "2026-11-23",
       "verified_at": "2026-11-23T00:00:00+00:00",
       "method": "serper+official-page+llm"
+    },
+    "chief justice of india": {
+      "post": "Chief Justice of India",
+      "name": "Surya Kant",
+      "since": "2025-11-24",
+      "source_url": "https://www.sci.gov.in/chief-justice-judges/",
+      "second_source": "https://www.google.com/goto?url=CAES2QEBxCJF1w_MrAnDHm3fWf2nSGRGAChlLWNzqZ8kCpglMO99J3WO3PjxJYBsQmRc3vWJMzh1opbnLZufcbKa6T-FSOK5UBgCEE4b4H9LGzXaugTp3gUHlyNTLkf_bxdTGnEyq4g5qBB3LltdY59mPpr35UxxRI34318WlvZdr0DD9oh4gDeHCPqPqeDqBf9Uh30MI1BlaNgIj0Jn80Qcez6SqQ_KppwCCdhSOhkjgZSwVI-CO0ul9EHtiAlsF-pRQfZjYJQeYGPTq29OiDKmUJzgExB5fBmEaPrS&gsessionid=sVsCB77Sk9bAwOVL4TEtS9XafZz1TeXY-2ez34VaJPFiROpDIpJ4XA",
+      "verified_on": "2026-12-07",
+      "verified_at": "2026-12-07T00:00:00+00:00",
+      "method": "serper+official-page+llm"
+    },
+    "chief election commissioner of india": {
+      "post": "Chief Election Commissioner of India",
+      "name": "Shri Gyanesh Kumar",
+      "since": "2025-02-19",
+      "source_url": "https://www.eci.gov.in/honble-commission",
+      "second_source": "https://ddnews.gov.in/en/gyanesh-kumar-appointed-as-new-chief-election-commissioner/",
+      "verified_on": "2026-12-07",
+      "verified_at": "2026-12-07T00:00:00+00:00",
+      "method": "serper+official-page+llm"
     }
-  }
+  },
+  "updated": "2026-12-07"
 }
