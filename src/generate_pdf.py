@@ -21,13 +21,17 @@ from __future__ import annotations
 
 import html
 import io
+import logging
 import math
 import os
 import re
 import sys
+import unicodedata
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+
+logger = logging.getLogger("src.generate_pdf")
 
 from reportlab import rl_config
 rl_config.useA85 = 0  # raw binary streams: ASCII85 inflated the PDF by ~25%
@@ -221,13 +225,42 @@ def _safe(text: Any) -> str:
     return s
 
 
-def _strip_html(text: Any) -> str:
+_PAREN_URL_CHARS = r"(?:[^()]|\([^)]*\))*"
+_MD_LINKED_IMAGE_RE = re.compile(rf"\[\s*!\[[^\]]*\]\({_PAREN_URL_CHARS}\)\s*\]\({_PAREN_URL_CHARS}\)")
+_MD_IMAGE_RE = re.compile(rf"!\[[^\]]*\]\({_PAREN_URL_CHARS}\)|!\[[^\]]*\]\[[^\]]*\]")
+_MD_MEDIA_LINK_RE = re.compile(
+    rf"\[\s*(?:image|photo|picture|video|audio|clip|watch|thumbnail|embed|media|figure|img)\s*\]\({_PAREN_URL_CHARS}\)",
+    re.IGNORECASE,
+)
+_MD_LINK_RE = re.compile(rf"\[([^\]]+)\]\((?:https?://|www\.|/){_PAREN_URL_CHARS}\)")
+_MEDIA_SHORTCODE_RE = re.compile(r"\[/?(?:caption|video|audio|embed|gallery|iframe)[^\]]*\]", re.IGNORECASE)
+
+
+def strip_markdown_media(text: Any) -> str:
+    """Strip Markdown image/media embed artifacts without altering emphasis or prose."""
+    if text is None:
+        return ""
+    s = str(text)
+    s = _MD_LINKED_IMAGE_RE.sub(" ", s)
+    s = _MD_IMAGE_RE.sub(" ", s)
+    s = _MD_MEDIA_LINK_RE.sub(" ", s)
+    s = _MD_LINK_RE.sub(r"\1", s)
+    s = _MEDIA_SHORTCODE_RE.sub(" ", s)
+    return re.sub(r"[ \t]{2,}", " ", s)
+
+
+def _strip_html(text: Any, *, preserve_newlines: bool = False) -> str:
     if text is None:
         return ""
     s = html.unescape(str(text))
+    s = strip_markdown_media(s)
     s = re.sub(r"<[^>]+>", " ", s)
     s = s.replace("\u00a0", " ")
-    s = re.sub(r"\s+", " ", s).strip()
+    if preserve_newlines:
+        lines = [re.sub(r"[ \t\f\v]+", " ", ln).strip() for ln in s.replace("\r\n", "\n").replace("\r", "\n").split("\n")]
+        s = "\n".join(ln for ln in lines if ln)
+    else:
+        s = re.sub(r"\s+", " ", s).strip()
     s = sanitize_glyphs(s)
     return s
 
@@ -235,7 +268,8 @@ def _strip_html(text: Any) -> str:
 def _clean_text_for_display(t: Any) -> str:
     if not t:
         return ""
-    s = _strip_html(str(t)).strip()
+    s = strip_markdown_media(t)
+    s = _strip_html(s).strip()
     s = clean_explanation_text(s)
     s = re.sub(r'^(?:Topic\s*:\s*)?(?:&gt;|>>|>|\s)+', '', s, flags=re.IGNORECASE)
     s = re.sub(r'^(?:Ques|Question)\s*[:.-]*\s*', '', s, flags=re.IGNORECASE)
@@ -295,12 +329,73 @@ def highlight_markup(text: str) -> str:
 
 
 # --- SHAPED HINDI FLOWABLE WITH DUAL VECTOR-TEXT LAYER ---
+def _encode_pil_png(pil_img: PILImage.Image) -> io.BytesIO:
+    buf = io.BytesIO()
+    pil_img.save(buf, format="PNG", optimize=True)
+    buf.seek(0)
+    return buf
+
+
+def _find_clean_split_y(
+    pil_img: PILImage.Image,
+    nominal_y: int,
+    line_h_px: float,
+    bg_rgb: Optional[Tuple[int, int, int]] = None,
+) -> int:
+    """Locate an ink-free horizontal scanline near *nominal_y* to avoid 1-2px glyph clipping."""
+    h = pil_img.height
+    w = pil_img.width
+    if h < 4 or w < 1:
+        return max(1, min(nominal_y, h - 1))
+    radius = max(4, int(round(line_h_px * 0.14)))
+    lo = max(1, nominal_y - radius)
+    hi = min(h - 1, nominal_y + radius)
+    if lo > hi:
+        return max(1, min(nominal_y, h - 1))
+
+    is_rgba = pil_img.mode == "RGBA"
+    bg = bg_rgb or (255, 255, 255)
+    raw = pil_img.tobytes()
+    stride = w * (4 if is_rgba else 3)
+
+    def _row_ink(y: int) -> int:
+        row = raw[y * stride:(y + 1) * stride]
+        if is_rgba:
+            return sum(1 for a in row[3::4] if a > 8)
+        r0, g0, b0 = bg
+        ink = 0
+        for off in range(0, stride, 3):
+            if abs(row[off] - r0) > 6 or abs(row[off + 1] - g0) > 6 or abs(row[off + 2] - b0) > 6:
+                ink += 1
+        return ink
+
+    scores = [(y, _row_ink(y)) for y in range(lo, hi + 1)]
+    clean_rows = [y for y, ink in scores if ink == 0]
+    if clean_rows:
+        # Pick the center of the widest contiguous zero-ink band nearest nominal_y
+        bands: List[Tuple[int, int]] = []
+        start = prev = clean_rows[0]
+        for y in clean_rows[1:]:
+            if y == prev + 1:
+                prev = y
+            else:
+                bands.append((start, prev))
+                start = prev = y
+        bands.append((start, prev))
+        best_band = min(bands, key=lambda b: (abs((b[0] + b[1]) / 2.0 - nominal_y), -(b[1] - b[0])))
+        return max(1, min((best_band[0] + best_band[1]) // 2, h - 1))
+
+    best_y, _ = min(scores, key=lambda item: (item[1], abs(item[0] - nominal_y)))
+    return max(1, min(best_y, h - 1))
+
+
 class _HindiTextFlowable(Flowable):
     """Renders pixel-perfect HarfBuzz-shaped Devanagari while preserving vector text."""
-    def __init__(self, img_flowable: Image, layer: Dict[str, Any]):
+    def __init__(self, img_flowable: Image, layer: Dict[str, Any], pil: Optional[PILImage.Image] = None):
         super().__init__()
         self.img = img_flowable
         self.layer = layer
+        self._pil = pil
         self._w = img_flowable.drawWidth
         self._h = img_flowable.drawHeight
 
@@ -308,6 +403,41 @@ class _HindiTextFlowable(Flowable):
         w, h = self.img.wrap(availWidth, availHeight)
         self._w, self._h = w, h
         return w, h
+
+    def split(self, availWidth, availHeight):
+        _, h_pt = self.wrap(availWidth, availHeight)
+        if h_pt <= availHeight or self._pil is None:
+            return []
+        lines = list(self.layer.get("lines") or [])
+        n = len(lines)
+        if n < 2 or availHeight <= 0 or self._pil.height < 2:
+            return []
+        scale = float(self.layer.get("scale") or (self._pil.height / h_pt if h_pt > 0 else HINDI_DPI / 72.0))
+        line_h_px = float(self.layer.get("line_h_px") or (self._pil.height / float(n)))
+        if line_h_px <= 0:
+            line_h_px = self._pil.height / float(n)
+        bg_rgb = self.layer.get("bg_rgb")
+        # Clamp k to [0, n - 1] so neither slice is ever empty across nested splits.
+        k = min(max(0, int((availHeight * scale) // line_h_px)), n - 1)
+        if k <= 0:
+            return []
+        split_y = _find_clean_split_y(self._pil, int(round(k * line_h_px)), line_h_px, bg_rgb=bg_rgb)
+        while k > 0 and (split_y / scale) > availHeight:
+            k -= 1
+            if k <= 0:
+                return []
+            split_y = _find_clean_split_y(self._pil, int(round(k * line_h_px)), line_h_px, bg_rgb=bg_rgb)
+
+        out: List[Flowable] = []
+        for band, sub_lines in (
+            (self._pil.crop((0, 0, self._pil.width, split_y)), lines[:k]),
+            (self._pil.crop((0, split_y, self._pil.width, self._pil.height)), lines[k:]),
+        ):
+            sub_h = band.height / scale
+            sub_img = Image(_encode_pil_png(band), width=self._w, height=sub_h)
+            sub_layer = dict(self.layer, lines=list(sub_lines), path=(self._w, sub_h))
+            out.append(_HindiTextFlowable(sub_img, sub_layer, pil=band))
+        return out
 
     def drawOn(self, canvas_obj, x, y, _sW=0):
         self.img.drawOn(canvas_obj, x, y, _sW)
@@ -413,25 +543,82 @@ def _render_hindi_hb_ft(
             w += sum(pos.x_advance for pos in positions) // 64
         return w
 
-    words = text.split()
-    lines = []
-    current = ""
-    for word in words:
-        test = current + " " + word if current else word
-        if measure_text(test) <= avail_w_px:
-            current = test
-        else:
-            if current:
-                lines.append(current)
-                current = word
+    def split_clusters(tok: str) -> List[str]:
+        clusters: List[str] = []
+        i = 0
+        while i < len(tok):
+            buf = tok[i]
+            i += 1
+            while i < len(tok):
+                ch = tok[i]
+                cat = unicodedata.category(ch)
+                if cat.startswith("M") or ch in ("\u200c", "\u200d"):
+                    buf += ch
+                    i += 1
+                elif buf.endswith(("\u094d", "\u200d")):
+                    buf += ch
+                    i += 1
+                else:
+                    break
+            clusters.append(buf)
+        return clusters or [tok]
+
+    def hard_wrap_token(tok: str) -> List[str]:
+        if avail_w_px <= 0 or measure_text(tok) <= avail_w_px:
+            return [tok]
+        pieces: List[str] = []
+        acc = ""
+        for cl in split_clusters(tok):
+            cand = acc + cl
+            if not acc or measure_text(cand) <= avail_w_px:
+                acc = cand
             else:
-                lines.append(word)
-                current = ""
-    if current:
-        lines.append(current)
+                pieces.append(acc)
+                acc = cl
+        if acc:
+            pieces.append(acc)
+        # Fallback if a single conjunct cluster still exceeds avail_w_px: split at codepoint/combining marks.
+        final_pieces: List[str] = []
+        for p in pieces:
+            if measure_text(p) <= avail_w_px or len(p) <= 1:
+                final_pieces.append(p)
+                continue
+            sub_acc = ""
+            for ch in p:
+                if not sub_acc or unicodedata.category(ch).startswith("M") or measure_text(sub_acc + ch) <= avail_w_px:
+                    sub_acc += ch
+                else:
+                    final_pieces.append(sub_acc)
+                    sub_acc = ch
+            if sub_acc:
+                final_pieces.append(sub_acc)
+        return final_pieces or [tok]
+
+    lines: List[str] = []
+    para_lines = text.splitlines() if "\n" in text else [text]
+    for para in para_lines:
+        words = para.split()
+        if not words:
+            continue
+        current = ""
+        for word in words:
+            test = current + " " + word if current else word
+            if measure_text(test) <= avail_w_px:
+                current = test
+            else:
+                if current:
+                    lines.append(current)
+                    current = ""
+                if measure_text(word) <= avail_w_px:
+                    current = word
+                else:
+                    broken = hard_wrap_token(word)
+                    lines.extend(broken[:-1])
+                    current = broken[-1]
+        if current:
+            lines.append(current)
     if not lines:
         lines = [text]
-
     # Mukta's hhea ascender/descender span ~1.7 em, which made every Hindi line
     # about twice as tall as its English partner.  Use em-based metrics instead:
     # upper matras/reph reach ~1.0 em above the baseline, lower matras ~0.4 em below.
@@ -485,7 +672,7 @@ def render_hindi_flowable(
     highlight: bool = False,
 ) -> Flowable:
     """Return a Flowable containing shaped Hindi with underlying selectable text."""
-    clean = _strip_html(text)
+    clean = _strip_html(text, preserve_newlines=True)
     if not clean:
         return Spacer(width_pt, 2 * pt)
 
@@ -503,6 +690,8 @@ def render_hindi_flowable(
         highlight_rgb=_rgb(HexColor(HIGHLIGHT_HEX)) if (highlight and PDF_HIGHLIGHT) else None,
         highlight_font_path=os.path.join(FONTS_DIR, "Mukta-Bold.ttf"),
     )
+    em_px = font_size_pt * dpi / 72.0
+    line_h_px = int(round(em_px * 1.35 * 1.12))
 
     buf = io.BytesIO()
     if HINDI_OPAQUE:
@@ -511,8 +700,10 @@ def render_hindi_flowable(
         flat = PILImage.new("RGB", img.size, bg_rgb)
         flat.paste(img, mask=img.split()[3])
         flat.save(buf, format="PNG", optimize=True)
+        pil_img = flat
     else:
         img.save(buf, format="PNG")
+        pil_img = img
     buf.seek(0)
 
     draw_w = width_pt
@@ -526,8 +717,11 @@ def render_hindi_flowable(
         "font_name": "Mukta-Bold" if is_bold else "Mukta",
         "align": align,
         "left_pad_mm": left_padding_mm,
+        "line_h_px": line_h_px,
+        "scale": scale,
+        "bg_rgb": bg_rgb,
     }
-    return _HindiTextFlowable(img_f, layer)
+    return _HindiTextFlowable(img_f, layer, pil=pil_img)
 
 
 # --- DYNAMIC IMPORTANT DAYS DATABASE (12 MONTHS) ---
@@ -1277,20 +1471,30 @@ class RoundedBox(Flowable):
     def split(self, availWidth, availHeight):
         if not self._sizes:
             self.wrap(availWidth, availHeight)
-        if self.height <= availHeight or len(self.children) < 2:
+        if self.height <= availHeight or not self.children:
             return []
+        mk = lambda kids: RoundedBox(kids, self.width, self.bg, self.border, self.radius, self.pad, self.gap)
+        if len(self.children) == 1:
+            parts = self.children[0].split(self._inner_w(), max(1.0, availHeight - 2 * self.pad))
+            return [mk([p]) for p in parts] if len(parts) >= 2 else []
         used, cut = 2 * self.pad, 0
         for i, (_, ch) in enumerate(self._sizes):
             if used + ch > availHeight:
                 break
             used += ch + self.gap
             cut = i + 1
-        if cut == 0 or cut >= len(self.children):
+        if cut == 0:
+            parts = self.children[0].split(self._inner_w(), max(1.0, availHeight - 2 * self.pad))
+            if len(parts) >= 2:
+                return [mk([parts[0]]), mk(list(parts[1:]) + list(self.children[1:]))]
             return []
-        mk = lambda kids: RoundedBox(kids, self.width, self.bg, self.border, self.radius, self.pad, self.gap)
+        if cut >= len(self.children):
+            return []
         return [mk(self.children[:cut]), mk(self.children[cut:])]
 
     def draw(self):
+        if not self._sizes:
+            self.wrap(self.width, PAGE_H)
         c = self.canv
         c.saveState()
         c.setFillColor(self.bg)
@@ -1303,7 +1507,6 @@ class RoundedBox(Flowable):
             y -= ch
             child.drawOn(c, self.pad, y)
             y -= self.gap
-
 
 
 # =========================================================================
@@ -1482,7 +1685,8 @@ def _news_in_pictures_story(units) -> List[Flowable]:
     cap_st = _caption_style(TA_LEFT)
 
     def _short(t: str, n: int) -> str:
-        return t if len(t) <= n else t[:n].rsplit(" ", 1)[0] + "…"
+        clipped = t if len(t) <= n else t[:n].rsplit(" ", 1)[0].rstrip(",;:-") + "…"
+        return _clean_teaser_ellipsis(clipped)
 
     # Determine optimal column layout
     n_total = len(cards_src)
@@ -1761,8 +1965,8 @@ def _toc_story(units, content: Dict[str, Any], date_display: str) -> List[Flowab
             out.append(text_flowable("आज की विषय-सूची (क्रमशः)  •  किसी भी विषय पर टैप करें", STYLES["cover_super"]))
             out.append(Spacer(PRINT_W, 5 * pt))
 
-        en = clip_words(_clean_text_for_display(it.get("headline_en", "")), 82)
-        hi = clip_words(_hi_or_blank(it.get("headline_hi", "")), 75)
+        en = _clean_teaser_ellipsis(clip_words(_clean_text_for_display(it.get("headline_en", "")), 82))
+        hi = _clean_teaser_ellipsis(clip_words(_hi_or_blank(it.get("headline_hi", "")), 75))
         cell: List[Flowable] = [Paragraph(_safe(en), st_en)]
         if hi:
             cell.append(text_flowable(hi, st_hi, width=txt_w, bg=COLORS["white"] if i % 2 else HexColor("#F3F7FC")))
@@ -1779,8 +1983,6 @@ def _toc_story(units, content: Dict[str, Any], date_display: str) -> List[Flowab
     TOC_LINK_KEYS.update(f"u{i}" for i in range(1, len(units) + 1))
     out.append(PageBreak())
     return out
-
-
 def _quick_bite_categories(content: Dict[str, Any]) -> List[Tuple[str, str]]:
     seen: List[Tuple[str, str]] = []
     for b in content.get("quick_bites") or []:
@@ -1826,7 +2028,7 @@ def _agri_corner_story(content: Dict[str, Any]) -> List[Flowable]:
             kids.extend(bi_line(g.get("en"), g.get("hi"), STYLES["static_fact_en"], STYLES["hi_body"],
                                 width=inner, bg=HexColor("#FFF7E0")))
         out.append(Spacer(PRINT_W, 4 * pt))
-        out.append(KeepTogether([RoundedBox(kids, bg=HexColor("#FFF7E0"), border=COLORS["gold_accent"], radius=10 * pt)]))
+        out.append(RoundedBox(kids, bg=HexColor("#FFF7E0"), border=COLORS["gold_accent"], radius=10 * pt))
     return out
 
 
@@ -2016,7 +2218,10 @@ def _bilingual_options(m: Dict[str, Any]) -> List[Tuple[str, str]]:
             if isinstance(o, dict):
                 out.append((_clean_text_for_display(o.get("en")), _hi_or_blank(o.get("hi"))))
                 continue
-            en, hi = _clean_text_for_display(o), (his[i] if i < len(his) else "")
+            raw_hi = his[i] if isinstance(his, (list, tuple)) and i < len(his) else ""
+            if isinstance(raw_hi, dict):
+                raw_hi = raw_hi.get("hi", "")
+            en, hi = _clean_text_for_display(o), _clean_text_for_display(raw_hi)
             if not hi and " / " in en:
                 left, right = en.split(" / ", 1)
                 if DEVANAGARI_RE.search(right):
@@ -2152,11 +2357,17 @@ def _pdf_page_count(path: str) -> int:
         import fitz  # PyMuPDF
         with fitz.open(path) as d:
             return d.page_count
-    except Exception:
+    except Exception as fitz_exc:
         try:
             from pypdf import PdfReader
             return len(PdfReader(path).pages)
-        except Exception:
+        except Exception as pypdf_exc:
+            logger.warning(
+                "Unable to count PDF pages for %s (fitz=%s; pypdf=%s); returning 0.",
+                path,
+                fitz_exc,
+                pypdf_exc,
+            )
             return 0
 
 
@@ -2201,11 +2412,28 @@ def _cover_photo_reader(path: str, box_w: float, box_h: float):
             return ImageReader(buf)
     except Exception:
         return None
+_TEASER_DANGLING_TAIL_RE = re.compile(
+    r"(?:^|[ \t]+)(?:के[ \t]+लिए|में|को|और|का|की|के|से|पर)[ \t]*$"
+)
+
+
+def _clean_teaser_ellipsis(t: str) -> str:
+    """Avoid terminating cover/TOC/gallery teasers right after a dangling postposition + ellipsis."""
+    if not t or not t.endswith("…"):
+        return t
+    body = t[:-1].rstrip(" ,;:-")
+    while body and _TEASER_DANGLING_TAIL_RE.search(body):
+        nxt = _TEASER_DANGLING_TAIL_RE.sub("", body).rstrip(" ,;:-")
+        if not nxt or nxt == body or len(nxt) < 15:
+            break
+        body = nxt
+    return body + "…"
 
 
 def _short_text(t: str, n: int) -> str:
     t = _clean_text_for_display(t)
-    return t if len(t) <= n else t[:n].rsplit(" ", 1)[0].rstrip(",;:-") + "…"
+    clipped = t if len(t) <= n else t[:n].rsplit(" ", 1)[0].rstrip(",;:-") + "…"
+    return _clean_teaser_ellipsis(clipped)
 
 
 class MagazineCover(Flowable):
@@ -2524,7 +2752,6 @@ def _generate_pdf_once(
 
     if output_path is None:
         output_path = os.path.join(OUTPUT_DIR, f"{job_id}.pdf")
-
     doc = SimpleDocTemplate(
         output_path,
         pagesize=A4,
@@ -2660,7 +2887,14 @@ def _generate_pdf_once(
 
             expl = _extract_explanation_points(it, m if (m.get("explanation_pairs") or first_in_unit) else {})
             if not first_in_unit and not m.get("explanation_pairs"):
-                expl = [(e, h) for e, h in [(_clean_text_for_display(m.get("explanation_en")), m.get("explanation_hi", ""))] if e]
+                expl = [
+                    (e, h)
+                    for e, h in [(
+                        _clean_text_for_display(m.get("explanation_en")),
+                        _hi_or_blank(m.get("explanation_hi", "")),
+                    )]
+                    if e or h
+                ]
             if expl:
                 head = text_flowable("Explanation | व्याख्या:", STYLES["block_head"])
                 first_pair = bi_line(*expl[0], STYLES["bullet_en"], STYLES["hi_body"], highlight=True)
@@ -2687,7 +2921,11 @@ def _generate_pdf_once(
                 ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
             ]))
             story.append(Spacer(PRINT_W, 3 * pt))
-            story.append(KeepTogether([sgk_table]))
+            _, _sgk_h = sgk_table.wrap(PRINT_W, PAGE_H)
+            if _sgk_h <= PAGE_H * 0.55:
+                story.append(KeepTogether([sgk_table]))
+            else:
+                story.append(sgk_table)
 
         # Evidence remains in pipeline data; public PDFs intentionally have no source URLs.
         story.append(Spacer(PRINT_W, 8 * pt))

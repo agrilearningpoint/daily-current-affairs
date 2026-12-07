@@ -40,8 +40,14 @@ class Agent:
 
         content_path = data_path(CONTENT_DIR, self.job_id)
         content = read_json(content_path)
-        items = [i for i in (content.get("items") or []) if isinstance(i, dict)]
-        reserves = [i for i in (content.get("reserve_items") or []) if isinstance(i, dict)]
+        stage12_pool = content.get("_stage12_pool")
+        if isinstance(stage12_pool, dict) and stage12_pool.get("items"):
+            items = [i for i in (stage12_pool.get("items") or []) if isinstance(i, dict)]
+            reserves = [i for i in (stage12_pool.get("reserve_items") or []) if isinstance(i, dict)]
+        else:
+            items = [i for i in (content.get("items") or []) if isinstance(i, dict)]
+            reserves = [i for i in (content.get("reserve_items") or []) if isinstance(i, dict)]
+            content["_stage12_pool"] = {"items": list(items), "reserve_items": list(reserves)}
         target = len(items)
         logging.info(f"[{self.name}] Generating MCQs for {target} items ({len(reserves)} reserve(s))...")
 

@@ -539,7 +539,12 @@ class MasterSupervisor:
 
     def _infer_qa_repair_target(self, qa: Dict[str, Any]) -> Optional[str]:
         issues = qa.get("issues") or []
-        codes = {str(i.get("code") or "") for i in issues}
+        error_codes = {
+            str(i.get("code") or "")
+            for i in issues
+            if str(i.get("severity") or "").lower() == "error"
+        }
+        codes = error_codes or {str(i.get("code") or "") for i in issues}
         if codes & {"stale_qa_report", "qa_hash_mismatch", "missing_qa_report"}:
             return "19_pdf_qa"
         if codes & {
