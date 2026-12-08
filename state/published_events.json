@@ -712,6 +712,16 @@
       "file": "daily_2026-12-07.pdf",
       "published_at": "2026-12-07T02:22:01.109039+00:00",
       "status": "success"
+    },
+    "6ed6e3b249e184737255638b": {
+      "job_id": "daily_2026-12-08",
+      "chat_id": "-1004485392227",
+      "message_id": 278,
+      "file_hash": "44c9679dc1c16d86",
+      "file_sha256": "44c9679dc1c16d8690c3becfb96cc74b5a285c919bee57fb81086f7b0c9ca403",
+      "file": "daily_2026-12-08.pdf",
+      "published_at": "2026-12-08T06:56:48.536994+00:00",
+      "status": "success"
     }
   }
 }
