@@ -3716,7 +3716,7 @@
     "checkpoint_run_id": "48002657895"
   },
   "daily_2026-12-09": {
-    "run_attempts": 1,
+    "run_attempts": 2,
     "job_id": "daily_2026-12-09",
     "job_type": "daily",
     "job_date": "2026-12-09",
@@ -3726,8 +3726,8 @@
       "end": "2026-12-09T06:00:00+05:30"
     },
     "github_run_id": "48234369580",
-    "status": "running",
-    "updated_at": "2026-12-09T05:14:36.631762+00:00",
+    "status": "success",
+    "updated_at": "2026-12-09T05:20:06.483265+00:00",
     "started_at": "2026-12-09T04:12:34.280231+00:00",
     "artifacts": {
       "data/raw/daily_2026-12-09.json": {
@@ -3752,10 +3752,26 @@
       },
       "data/content/daily_2026-12-09.json": {
         "stage": "12_content_editor",
-        "sha256": "ea2d47581c4cd0e368c88e8a4ac0aea5a60384c3a2b0677b46d082c57d043401"
+        "sha256": "c96ca95b731afa8234c0247abd5e137d6f4e4d06da500af7df381471226c7d31"
+      },
+      "data/mcq/daily_2026-12-09.json": {
+        "stage": "16_mcq_generator",
+        "sha256": "93aaa55b0311fb941ec14f8b6a5f58f5586739c23f9c487d87b15ba2441ce138"
+      },
+      "output/daily_2026-12-09.pdf": {
+        "stage": "18_pdf_design",
+        "sha256": "3b357727deeda764ab94e1d3a046ecc32cce01ebdef99d624a7ff4e10aec846d"
+      },
+      "logs/qa/daily_2026-12-09_qa.json": {
+        "stage": "19_pdf_qa",
+        "sha256": "a069a1d3c64cdd6bc07a365e8cf7c0a0c0fcc856f96bd20a00c0da6013c36e60"
+      },
+      "logs/qa/daily_2026-12-09_health.json": {
+        "stage": "24_final_health_audit",
+        "sha256": "156cf61733f39333a52759bb6643f30b3e07aca685a869bd84df9d3d1cc0209d"
       }
     },
-    "last_success_stage": "12_content_editor",
-    "checkpoint_run_id": "48226585569"
+    "last_success_stage": "24_final_health_audit",
+    "checkpoint_run_id": "48234369580"
   }
 }
