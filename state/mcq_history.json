@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-08T12:26:48.547222+05:30",
+  "updated": "2026-12-09T10:17:11.340387+05:30",
   "questions": {
     "whichministryorganisationisresponsibleforimplementingvisitof": {
       "count": 2,
@@ -8,96 +8,6 @@
       "type": "scheme-ministry",
       "q": "Which ministry / organisation is responsible for implementing \"Visit of H.E. Mr. Lars Lokke Rasmussen, Ministe",
       "published": true
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinmorningdigestpl": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Morning Digest: places next-generation navigation satell"
-    },
-    "whichministryorganisationisresponsibleforimplementing12throu": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "scheme-ministry",
-      "q": "Which ministry / organisation is responsible for implementing \"12th round of India-Armenia Foreign Office Cons"
-    },
-    "whatisthekeyfigurefinancialoutlayassociatedwithbeyondgullibi": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "static-number",
-      "q": "What is the key figure / financial outlay associated with: \"Beyond gullibility: On digital arrest scams\"?"
-    },
-    "whatisthekeyfigurefinancialoutlayassociatedwithjapansomronhe": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "static-number",
-      "q": "What is the key figure / financial outlay associated with: \"Japan’s Omron Healthcare opens first India manufac"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedin03launchedsucce": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"03 launched successfully; satellite placed in intended o"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinkarnatakahighco": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Karnataka High Court to nominate new head for to probe K"
-    },
-    "whatisthekeyfigurefinancialoutlayassociatedwithheavypollingi": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "static-number",
-      "q": "What is the key figure / financial outlay associated with: \"Heavy polling in second phase panchayat elections "
-    },
-    "whatisthekeyfigurefinancialoutlayassociatedwithdelhiblostore": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "static-number",
-      "q": "What is the key figure / financial outlay associated with: \"Delhi BLOs to record reasons for removing names of"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedincallsforprotect": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"calls for protecting Vembanad lake system\"?"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedindamagesroadswas": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"damages roads, washes away bridge in Bhutan\"?"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedin17issue15dayult": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"17 issue 15-day ultimatum to address ‘coterie culture’, "
-    },
-    "whatisthekeyfigurefinancialoutlayassociatedwithelectorsdelet": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "static-number",
-      "q": "What is the key figure / financial outlay associated with: \"electors deleted in Kolkata; West Bengal Congress "
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinhighcourtdirect": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"High Court directs to collect charges from autonomous co"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinmansetshouseabl": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Man sets house ablaze; firefighter injured in cylinder b"
-    },
-    "whatisthekeyfigurefinancialoutlayassociatedwithsevenpackaged": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "static-number",
-      "q": "What is the key figure / financial outlay associated with: \"Seven packaged drinking water units closed for vio"
     },
     "whichlocationhasbeennotifiedasindiasfirstorganicfisheriesclu": {
       "count": 1,
@@ -3360,8 +3270,8 @@
       "published": true
     },
     "onwhichdatewastheindiancouncilofagriculturalresearchicarestablished": {
-      "count": 9,
-      "last_seen": "2026-12-01",
+      "count": 11,
+      "last_seen": "2026-12-09",
       "type": "llm-schema",
       "q": "On which date was the Indian Council of Agricultural Research (ICAR) established?",
       "published": false
@@ -3641,8 +3551,8 @@
       "published": false
     },
     "whatisthetotalfinancialoutlayapprovedbythecabinetforthemobilephonemanufacturingscheme": {
-      "count": 1,
-      "last_seen": "2026-12-01",
+      "count": 2,
+      "last_seen": "2026-12-09",
       "type": "llm-schema",
       "q": "What is the total financial outlay approved by the Cabinet for the Mobile Phone Manufacturing Scheme?",
       "published": false
@@ -4518,11 +4428,11 @@
       "published": true
     },
     "whichorganisationisassociatedwiththenewsusdinrswapfacilitysparksunprecedentedforexinflowsbanksraiseusd73billionin11weeks": {
-      "count": 1,
-      "last_seen": "2026-12-04",
+      "count": 4,
+      "last_seen": "2026-12-09",
       "type": "org-pool",
       "q": "Which organisation is associated with the news \"USD-INR Swap Facility Sparks Unprecedented Forex Inflows, Bank",
-      "published": true
+      "published": false
     },
     "accordingtothepresentationmadebytheleaderofoppositioninloksabhawhatwasthetitlegiventothepresentationaddressingtheparliamentaryvotingnumbers": {
       "count": 1,
@@ -5416,6 +5326,230 @@
       "type": "llm-schema",
       "q": "Which Indian city served as the venue for the Asian Rowing Championships 2026 for the U-19 and U-23 age catego",
       "published": true
+    },
+    "whichstateunionterritoryisassociatedwiththefollowingdevelopmentunionmosjeministerdrvirendrakumarandheadofmissionofpolandinindiahedrpiotrantoni": {
+      "count": 2,
+      "last_seen": "2026-12-09",
+      "type": "place-state",
+      "q": "Which State / Union Territory is associated with the following development: \"Union MoSJE Minister Dr. Virendra",
+      "published": false
+    },
+    "towhichcountryhasindiaappointedanewhighcommissioneraspertherecentannouncement": {
+      "count": 1,
+      "last_seen": "2026-12-09",
+      "type": "llm-schema",
+      "q": "To which country has India appointed a new High Commissioner as per the recent announcement?",
+      "published": false
+    },
+    "whatistheapprovedfinancialoutlayforthepmedriveinitiativeoveratwoyearperiod": {
+      "count": 1,
+      "last_seen": "2026-12-09",
+      "type": "llm-schema",
+      "q": "What is the approved financial outlay for the PM E-DRIVE initiative over a two-year period?",
+      "published": false
+    },
+    "whatpercentagestakedoesupswingholdinuplsinternationalbusiness": {
+      "count": 2,
+      "last_seen": "2026-12-09",
+      "type": "llm-schema",
+      "q": "What percentage stake does Upswing hold in UPL's international business?",
+      "published": false
+    },
+    "whichstateunionterritoryisassociatedwiththefollowingdevelopmentindigenousantidroneandsensortechnologiesdevelopedbycsircsiocontributingtoindiasstrategic": {
+      "count": 2,
+      "last_seen": "2026-12-09",
+      "type": "place-state",
+      "q": "Which State / Union Territory is associated with the following development: \"Indigenous Anti-Drone and Sensor ",
+      "published": false
+    },
+    "inhowmanygovernmenthighersecondaryschoolsisthetnigniteentrepreneurshipprogrammescheduledtobelaunchedin202627": {
+      "count": 1,
+      "last_seen": "2026-12-09",
+      "type": "llm-schema",
+      "q": "In how many government higher secondary schools is the TN IGNITE entrepreneurship programme scheduled to be la",
+      "published": false
+    },
+    "accordingtothearticlewhichsegmentofincredholdingsloanportfolioaccountsforasignificantportionofitsassetsundermanagement": {
+      "count": 1,
+      "last_seen": "2026-12-09",
+      "type": "llm-schema",
+      "q": "According to the article, which segment of InCred Holdings' loan portfolio accounts for a significant portion ",
+      "published": false
+    },
+    "thereliefschemeisdesignedtoassistwhichcategoryofbusinesses": {
+      "count": 1,
+      "last_seen": "2026-12-09",
+      "type": "llm-schema",
+      "q": "The RELIEF scheme is designed to assist which category of businesses?",
+      "published": false
+    },
+    "whichstateunionterritoryisassociatedwiththefollowingdevelopmentnhrcindiaincollaborationwiththesupremecourtlegalservicescommitteestartsalegalaidcentreatits": {
+      "count": 1,
+      "last_seen": "2026-12-09",
+      "type": "place-state",
+      "q": "Which State / Union Territory is associated with the following development: \"NHRC, India in collaboration with",
+      "published": false
+    },
+    "whichindiandefenceforceorganizedtheu19u23asianrowingchampionships2026": {
+      "count": 1,
+      "last_seen": "2026-12-09",
+      "type": "llm-schema",
+      "q": "Which Indian defence force organized the U‑19 & U‑23 Asian Rowing Championships 2026?",
+      "published": false
+    },
+    "accordingtotherecentofficialstatementsregardingbilateralcommercethediscussionsonthefinerdetailsoftheupcomingtradepactareaimedatprotectingwhichspecificdomesticdomain": {
+      "count": 1,
+      "last_seen": "2026-12-09",
+      "type": "llm-schema",
+      "q": "According to the recent official statements regarding bilateral commerce, the discussions on the finer details",
+      "published": false
+    },
+    "whichministryisthenodalministryforthestrategicmouthataimstolinknortheastfarmerswiththeglobalfragranceflavoursandcosmeticssector": {
+      "count": 1,
+      "last_seen": "2026-12-09",
+      "type": "llm-schema",
+      "q": "Which ministry is the nodal ministry for the strategic MoU that aims to link Northeast farmers with the global",
+      "published": false
+    },
+    "whichindianministryisstatedinthenewsasbeingresponsibleforconductingindiasforeignrelations": {
+      "count": 1,
+      "last_seen": "2026-12-09",
+      "type": "llm-schema",
+      "q": "Which Indian ministry is stated in the news as being responsible for conducting India's foreign relations?",
+      "published": false
+    },
+    "whatisthetotalfinancialoutlayapprovedbythecabinetfortherailwaymultitrackingprojects": {
+      "count": 1,
+      "last_seen": "2026-12-09",
+      "type": "llm-schema",
+      "q": "What is the total financial outlay approved by the Cabinet for the railway multitracking projects?",
+      "published": false
+    },
+    "asperrecentnewswhatpercentagestakedidupswingholdinuplsinternationalcropprotectionbusinessbeforetherecentrestructuring": {
+      "count": 1,
+      "last_seen": "2026-12-09",
+      "type": "llm-schema",
+      "q": "As per recent news, what percentage stake did Upswing hold in UPL’s **international** crop protection business",
+      "published": false
+    },
+    "whichnationalcouncilistheparentorganizationoftheinstitutethatdevelopedtheindigenousantidroneandsensortechnologies": {
+      "count": 1,
+      "last_seen": "2026-12-09",
+      "type": "llm-schema",
+      "q": "Which national council is the parent organization of the institute that developed the indigenous anti‑drone an",
+      "published": false
+    },
+    "inhowmanygovernmenthighersecondaryschoolsintamilnaduisthetnigniteentrepreneurshipprogrammescheduledtobelaunchedin202627": {
+      "count": 1,
+      "last_seen": "2026-12-09",
+      "type": "llm-schema",
+      "q": "In how many government higher secondary schools in Tamil Nadu is the TN IGNITE entrepreneurship programme sche",
+      "published": false
+    },
+    "whatisthetotalnumberofcropvarietiesthatbarchascontributedafterdevelopingthelatestsevenvarieties": {
+      "count": 1,
+      "last_seen": "2026-12-09",
+      "type": "llm-schema",
+      "q": "What is the total number of crop varieties that BARC has contributed after developing the latest seven varieti",
+      "published": false
+    },
+    "whatkindofcentrewasinauguratedatthepremisesaspertherecentpibrelease": {
+      "count": 1,
+      "last_seen": "2026-12-09",
+      "type": "llm-schema",
+      "q": "What kind of centre was inaugurated at the premises as per the recent PIB release?",
+      "published": false
+    },
+    "whichorganizationhostedtheu19u23asianrowingchampionships2026inpune": {
+      "count": 1,
+      "last_seen": "2026-12-09",
+      "type": "llm-schema",
+      "q": "Which organization hosted the U-19 & U-23 Asian Rowing Championships 2026 in Pune?",
+      "published": false
+    },
+    "whichstateunionterritoryisassociatedwiththefollowingdevelopmentindianarmyflagsoffcyclingexpeditionacrosssevenhistoricfortsofaheadofvijaydiwas": {
+      "count": 1,
+      "last_seen": "2026-12-09",
+      "type": "place-state",
+      "q": "Which State / Union Territory is associated with the following development: \"Indian Army Flags Off Cycling Exp",
+      "published": false
+    },
+    "whichorganizationrecentlysignedamemorandumofunderstandingwiththedigitalindiabhashinidivisiontoadvancevoicefirstmultilingualartificialintelligenceintheinsurancesector": {
+      "count": 1,
+      "last_seen": "2026-12-09",
+      "type": "llm-schema",
+      "q": "Which organization recently signed a Memorandum of Understanding with the Digital India BHASHINI Division to a",
+      "published": false
+    },
+    "whatisthetotalfinancialoutlayapprovedbytheunioncabinetforthenewlyclearedinitiativeaimedatboostingproductionexportsanddomesticbrandsintheelectronicssector": {
+      "count": 1,
+      "last_seen": "2026-12-09",
+      "type": "llm-schema",
+      "q": "What is the total financial outlay approved by the Union Cabinet for the newly cleared initiative aimed at boo",
+      "published": false
+    },
+    "whichhistoricresidenceinnewdelhiservedasthevenuefortheunveilingofthecommemorativeplaquehonouringdrbrambedkar": {
+      "count": 1,
+      "last_seen": "2026-12-09",
+      "type": "llm-schema",
+      "q": "Which historic residence in New Delhi served as the venue for the unveiling of the commemorative plaque honour",
+      "published": false
+    },
+    "whatisthefinancialsupportamountsanctionedundertheagreementsignedbytdbdstwiththinkmetal": {
+      "count": 1,
+      "last_seen": "2026-12-09",
+      "type": "llm-schema",
+      "q": "What is the financial support amount sanctioned under the agreement signed by TDB-DST with ThinkMetal?",
+      "published": false
+    },
+    "onwhichinternationalobservanceoccasiondidtheunionagricultureministerappealtocultivatorsregardingthepreservationoflandfertility": {
+      "count": 1,
+      "last_seen": "2026-12-09",
+      "type": "llm-schema",
+      "q": "On which international observance occasion did the Union Agriculture Minister appeal to cultivators regarding ",
+      "published": false
+    },
+    "whichindianministryistaskedwithconductingindiasforeignrelations": {
+      "count": 1,
+      "last_seen": "2026-12-09",
+      "type": "llm-schema",
+      "q": "Which Indian ministry is tasked with conducting India's foreign relations?",
+      "published": false
+    },
+    "inwhichfiscalyeardidindiasexportsreacharecord8631billion": {
+      "count": 1,
+      "last_seen": "2026-12-09",
+      "type": "llm-schema",
+      "q": "In which fiscal year did India's exports reach a record $863.1 billion?",
+      "published": false
+    },
+    "whichstateunionterritoryisassociatedwiththefollowingdevelopmentwhatis452crentrepreneurshipprogrammeinitiativetoprovideseedfundingtoclass1112students": {
+      "count": 1,
+      "last_seen": "2026-12-09",
+      "type": "place-state",
+      "q": "Which State / Union Territory is associated with the following development: \"What is ₹4.52 cr entrepreneurship",
+      "published": false
+    },
+    "howmanytotalcropvarietieshastheinstitutiondevelopedsofarfollowingitslatestaddition": {
+      "count": 1,
+      "last_seen": "2026-12-09",
+      "type": "llm-schema",
+      "q": "How many total crop varieties has the institution developed so far, following its latest addition?",
+      "published": false
+    },
+    "whichgroupofstakeholdersistheprimarybeneficiaryofthenewlylaunchedreliefscheme": {
+      "count": 1,
+      "last_seen": "2026-12-09",
+      "type": "llm-schema",
+      "q": "Which group of stakeholders is the primary beneficiary of the newly launched RELIEF Scheme?",
+      "published": false
+    },
+    "whichtelevisionnetworkbroadcastedthelaunchcoverageofthenashamuktyuvaforviksitbharatsankalpabhiyanasmentionedinthenews": {
+      "count": 1,
+      "last_seen": "2026-12-09",
+      "type": "llm-schema",
+      "q": "Which television network broadcasted the launch coverage of the 'Nasha Mukt Yuva for Viksit Bharat Sankalp Abh",
+      "published": false
     }
   },
   "concepts": {
