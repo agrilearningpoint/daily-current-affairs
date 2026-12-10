@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-09T10:50:02.764126+05:30",
+  "updated": "2026-12-10T14:32:36.707449+05:30",
   "questions": {
     "whichministryorganisationisresponsibleforimplementingvisitof": {
       "count": 2,
@@ -8,96 +8,6 @@
       "type": "scheme-ministry",
       "q": "Which ministry / organisation is responsible for implementing \"Visit of H.E. Mr. Lars Lokke Rasmussen, Ministe",
       "published": true
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinmorningdigestpl": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Morning Digest: places next-generation navigation satell"
-    },
-    "whichministryorganisationisresponsibleforimplementing12throu": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "scheme-ministry",
-      "q": "Which ministry / organisation is responsible for implementing \"12th round of India-Armenia Foreign Office Cons"
-    },
-    "whatisthekeyfigurefinancialoutlayassociatedwithbeyondgullibi": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "static-number",
-      "q": "What is the key figure / financial outlay associated with: \"Beyond gullibility: On digital arrest scams\"?"
-    },
-    "whatisthekeyfigurefinancialoutlayassociatedwithjapansomronhe": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "static-number",
-      "q": "What is the key figure / financial outlay associated with: \"Japan’s Omron Healthcare opens first India manufac"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedin03launchedsucce": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"03 launched successfully; satellite placed in intended o"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinkarnatakahighco": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Karnataka High Court to nominate new head for to probe K"
-    },
-    "whatisthekeyfigurefinancialoutlayassociatedwithheavypollingi": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "static-number",
-      "q": "What is the key figure / financial outlay associated with: \"Heavy polling in second phase panchayat elections "
-    },
-    "whatisthekeyfigurefinancialoutlayassociatedwithdelhiblostore": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "static-number",
-      "q": "What is the key figure / financial outlay associated with: \"Delhi BLOs to record reasons for removing names of"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedincallsforprotect": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"calls for protecting Vembanad lake system\"?"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedindamagesroadswas": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"damages roads, washes away bridge in Bhutan\"?"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedin17issue15dayult": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"17 issue 15-day ultimatum to address ‘coterie culture’, "
-    },
-    "whatisthekeyfigurefinancialoutlayassociatedwithelectorsdelet": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "static-number",
-      "q": "What is the key figure / financial outlay associated with: \"electors deleted in Kolkata; West Bengal Congress "
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinhighcourtdirect": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"High Court directs to collect charges from autonomous co"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinmansetshouseabl": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Man sets house ablaze; firefighter injured in cylinder b"
-    },
-    "whatisthekeyfigurefinancialoutlayassociatedwithsevenpackaged": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "static-number",
-      "q": "What is the key figure / financial outlay associated with: \"Seven packaged drinking water units closed for vio"
     },
     "whichlocationhasbeennotifiedasindiasfirstorganicfisheriesclu": {
       "count": 1,
@@ -543,8 +453,8 @@
       "published": true
     },
     "whoannouncestheminimumsupportpricemspfornotifiedcropsinindia": {
-      "count": 3,
-      "last_seen": "2026-11-14",
+      "count": 4,
+      "last_seen": "2026-12-10",
       "type": "concept",
       "concept_id": "msp",
       "q": "Who announces the Minimum Support Price (MSP) for notified crops in India?",
@@ -3683,11 +3593,11 @@
       "published": false
     },
     "whichorganisationisassociatedwiththenewsicarsignmoutodevelopsafersustainablealternativestochemicalfumigation": {
-      "count": 9,
-      "last_seen": "2026-12-01",
+      "count": 10,
+      "last_seen": "2026-12-10",
       "type": "org-pool",
       "q": "Which organisation is associated with the news \"ICAR, sign MoU to develop safer, sustainable alternatives to c",
-      "published": false
+      "published": true
     },
     "whichauthoritygaveapprovalforthers62500croremobilephonemanufacturingscheme": {
       "count": 1,
@@ -5829,6 +5739,272 @@
       "type": "llm-schema",
       "q": "Which organization is responsible for the development of the seven new crop varieties mentioned in the news?",
       "published": true
+    },
+    "whichstatutorybodyisresponsibleforrecommendingtheminimumsupportpricemspforagriculturalcommoditiesinindia": {
+      "count": 1,
+      "last_seen": "2026-12-10",
+      "type": "llm-schema",
+      "q": "Which statutory body is responsible for recommending the Minimum Support Price (MSP) for agricultural commodit",
+      "published": true
+    },
+    "whichministryisresponsibleforthecentralsectorschemesapprovedforcontinuationduringthe16thfinancecommissioncycle": {
+      "count": 1,
+      "last_seen": "2026-12-10",
+      "type": "llm-schema",
+      "q": "Which ministry is responsible for the Central Sector Schemes approved for continuation during the 16th Finance",
+      "published": true
+    },
+    "accordingtotherecentcabinetapprovalwhichtwostatesarecoveredbythemultitrackingprojectthataddsapproximately59kmtotheindianrailwaysnetwork": {
+      "count": 1,
+      "last_seen": "2026-12-10",
+      "type": "llm-schema",
+      "q": "According to the recent Cabinet approval, which two states are covered by the multitracking project that adds ",
+      "published": true
+    },
+    "whichgovernmentdepartmentisorganizingthespecialprogrammetohonourtelecomsroleinliftingnearly50crorecitizensoutofpoverty": {
+      "count": 1,
+      "last_seen": "2026-12-10",
+      "type": "llm-schema",
+      "q": "Which government department is organizing the special programme to honour telecom’s role in lifting nearly 50 ",
+      "published": true
+    },
+    "whichinstitutionorentityiscentrallyfeaturedinfcisignmoutodevelopsafersustainablealternativestochemical": {
+      "count": 2,
+      "last_seen": "2026-12-10",
+      "type": "who-org",
+      "q": "Which institution or entity is centrally featured in \"FCI sign MoU to develop safer, sustainable alternatives ",
+      "published": true
+    },
+    "whatwasthepercentageincreaseinxauusdonthedayreportedinthearticle": {
+      "count": 1,
+      "last_seen": "2026-12-10",
+      "type": "llm-schema",
+      "q": "What was the percentage increase in XAU/USD on the day reported in the article?",
+      "published": true
+    },
+    "whichinstitutionorentityiscentrallyfeaturedinaatmanirbharbharatmodinksrs650crorecontractwithforprocurement": {
+      "count": 3,
+      "last_seen": "2026-12-10",
+      "type": "who-org",
+      "q": "Which institution or entity is centrally featured in \"Aatmanirbhar Bharat: MoD inks Rs 650 crore contract with",
+      "published": true
+    },
+    "whichfarmingapproachfocusesonsoilhealthrestorationbiodiversityenhancementandecosystemrecoveryasdiscussedinrecentagriculturaldiscourse": {
+      "count": 1,
+      "last_seen": "2026-12-10",
+      "type": "llm-schema",
+      "q": "Which farming approach focuses on soil health restoration, biodiversity enhancement, and ecosystem recovery as",
+      "published": true
+    },
+    "inwhichdistrictofpunjabdidthenationalhumanrightscommissiontakesuomotucognizanceregardingapregnantwomandeliveringababyoutsidealockedhealthfacility": {
+      "count": 1,
+      "last_seen": "2026-12-10",
+      "type": "llm-schema",
+      "q": "In which district of Punjab did the National Human Rights Commission take suo motu cognizance regarding a preg",
+      "published": true
+    },
+    "theresilienceandinnovationcentreinauguratedingurugramaimstostrengthenthemroecosystemforwhichspecificmissilesystem": {
+      "count": 1,
+      "last_seen": "2026-12-10",
+      "type": "llm-schema",
+      "q": "The Resilience and Innovation Centre inaugurated in Gurugram aims to strengthen the MRO ecosystem for which sp",
+      "published": true
+    },
+    "accordingtotherecentreportstotalshipmentsreachedarecordhighofusd863billionin202526primarilydrivenbyaboominwhichsector": {
+      "count": 1,
+      "last_seen": "2026-12-10",
+      "type": "llm-schema",
+      "q": "According to the recent reports, total shipments reached a record high of USD 863 billion in 2025-26 primarily",
+      "published": true
+    },
+    "whichcountryisassociatedwiththefollowingbilateralinternationaldevelopmentvicepresidentofindiameetspresidentofthesenateofdiscussesstrengtheningbilateraltiesand": {
+      "count": 1,
+      "last_seen": "2026-12-10",
+      "type": "place-country",
+      "q": "Which country is associated with the following bilateral/international development: \"Vice-President of India m",
+      "published": true
+    },
+    "whichbodydeliberatedonstrengtheningindiasneurotechnologyecosystem": {
+      "count": 1,
+      "last_seen": "2026-12-10",
+      "type": "llm-schema",
+      "q": "Which body deliberated on strengthening India's Neurotechnology ecosystem?",
+      "published": true
+    },
+    "duringthe2026paddyharvestingseasonwhichregionsreportedareductionofover90incumulativefarmfireincidentscomparedto2021": {
+      "count": 1,
+      "last_seen": "2026-12-10",
+      "type": "llm-schema",
+      "q": "During the 2026 paddy harvesting season, which region(s) reported a reduction of over 90% in cumulative farm f",
+      "published": true
+    },
+    "whichconstitutionalbodymakesrecommendationsonmattersrelatedtogoodsandservicestaxgstasreferredtointhecontextofrecentoutreachseminars": {
+      "count": 1,
+      "last_seen": "2026-12-10",
+      "type": "llm-schema",
+      "q": "Which constitutional body makes recommendations on matters related to Goods and Services Tax (GST) as referred",
+      "published": true
+    },
+    "whichbodyrecommendstheminimumsupportpricemspforagriculturalcommoditiesinindia": {
+      "count": 1,
+      "last_seen": "2026-12-10",
+      "type": "llm-schema",
+      "q": "Which body recommends the Minimum Support Price (MSP) for agricultural commodities in India?",
+      "published": true
+    },
+    "whichministryscentralsectorschemeswereapprovedforcontinuationduringthe16thfiveyearplancyclefy202627tofy203031": {
+      "count": 1,
+      "last_seen": "2026-12-10",
+      "type": "llm-schema",
+      "q": "Which ministry's Central Sector Schemes were approved for continuation during the 16th Five-Year Plan Cycle (F",
+      "published": true
+    },
+    "whichorganizationsnetworkwillbeextendedbyabout59kilometresasaresultofthecabinetsapprovalofthemultitrackingproject": {
+      "count": 1,
+      "last_seen": "2026-12-10",
+      "type": "llm-schema",
+      "q": "Which organization's network will be extended by about 59 kilometres as a result of the Cabinet's approval of ",
+      "published": true
+    },
+    "whichstateunionterritoryisassociatedwiththefollowingdevelopmentnationalrainfedareaauthoritynraaanddepartmentofagriculturefarmersempowermentgovernmentof": {
+      "count": 2,
+      "last_seen": "2026-12-10",
+      "type": "place-state",
+      "q": "Which State / Union Territory is associated with the following development: \"National Rainfed Area Authority (",
+      "published": true
+    },
+    "whichsetofcomponentsisbeingstrengthenedforsanitationworkersunderthenamasteschemeasperthemosjeannouncement": {
+      "count": 1,
+      "last_seen": "2026-12-10",
+      "type": "llm-schema",
+      "q": "Which set of components is being strengthened for sanitation workers under the NAMASTE Scheme as per the MoSJE",
+      "published": true
+    },
+    "accordingtothenegotiationswhatistheprojectedvalueofbilateraltradebetweenindiaandcanadabytheyear2030": {
+      "count": 1,
+      "last_seen": "2026-12-10",
+      "type": "llm-schema",
+      "q": "According to the negotiations, what is the projected value of bilateral trade between India and Canada by the ",
+      "published": true
+    },
+    "inthepricequotexauusdmentionedinthearticlewhatdoestheabbreviationxaustandfor": {
+      "count": 1,
+      "last_seen": "2026-12-10",
+      "type": "llm-schema",
+      "q": "In the price quote XAU/USD mentioned in the article, what does the abbreviation XAU stand for?",
+      "published": true
+    },
+    "whatisthenameofthefarmingapproachdiscussedinthearticlethatfocusesonrestoringsoilhealthandbiodiversity": {
+      "count": 1,
+      "last_seen": "2026-12-10",
+      "type": "llm-schema",
+      "q": "What is the name of the farming approach discussed in the article that focuses on restoring soil health and bi",
+      "published": true
+    },
+    "whichstateunionterritoryisassociatedwiththefollowingdevelopmentnhrcindiatakessuomotucognizanceofthereporteddeliveryofababybyapregnantwomanoutsidealocked": {
+      "count": 1,
+      "last_seen": "2026-12-10",
+      "type": "place-state",
+      "q": "Which State / Union Territory is associated with the following development: \"NHRC, India takes suo motu cogniz",
+      "published": true
+    },
+    "whichofthefollowingisthehighestlegislativebodyinromaniathatthevicepresidentofindiametduringtherecentbilateraldiscussions": {
+      "count": 1,
+      "last_seen": "2026-12-10",
+      "type": "llm-schema",
+      "q": "Which of the following is the highest legislative body in Romania that the Vice-President of India met during ",
+      "published": true
+    },
+    "whichstateunionterritoryisassociatedwiththefollowingdevelopmenteamdrsjaishankarsaddressatthe2ndaravallisummitonlokasangrahaindiaandremakingoftheworld": {
+      "count": 1,
+      "last_seen": "2026-12-10",
+      "type": "place-state",
+      "q": "Which State / Union Territory is associated with the following development: \"EAM Dr. S. Jaishankar’s address a",
+      "published": true
+    },
+    "whichbodyisreportedtohavedeliberatedonstrengtheningindiasneurotechnologyecosystem": {
+      "count": 1,
+      "last_seen": "2026-12-10",
+      "type": "llm-schema",
+      "q": "Which body is reported to have deliberated on strengthening India's Neurotechnology ecosystem?",
+      "published": true
+    },
+    "whatwasthereportedreductionincumulativepaddyfarmfireincidentsinpunjabharyanaanddelhincrcomparedto2021": {
+      "count": 1,
+      "last_seen": "2026-12-10",
+      "type": "llm-schema",
+      "q": "What was the reported reduction in cumulative paddy farm fire incidents in Punjab, Haryana and Delhi‑NCR compa",
+      "published": true
+    },
+    "whichinstitutionsmonetarypolicydecisionisinvestorsawaitingthatisinfluencingthexauusdprice": {
+      "count": 1,
+      "last_seen": "2026-12-10",
+      "type": "llm-schema",
+      "q": "Which institution’s monetary‑policy decision is investors awaiting, that is influencing the XAU/USD price?",
+      "published": true
+    },
+    "whichindiangovernmentbodyisresponsiblefortheconductofthecountrysforeignrelationsaspertherecentmeabriefing": {
+      "count": 1,
+      "last_seen": "2026-12-10",
+      "type": "llm-schema",
+      "q": "Which Indian government body is responsible for the conduct of the country's foreign relations as per the rece",
+      "published": true
+    },
+    "whichconstitutionalbodyhastakensuomotucognizanceofthebabydeliveryincidentoutsidealockedgovernmenthealthcentreinbarnalapunjab": {
+      "count": 1,
+      "last_seen": "2026-12-10",
+      "type": "llm-schema",
+      "q": "Which constitutional body has taken suo motu cognizance of the baby delivery incident outside a locked governm",
+      "published": true
+    },
+    "inwhichcitywastheresilienceandinnovationcentrevirtuallyinauguratedtostrengthenthemroecosystemformrsam": {
+      "count": 1,
+      "last_seen": "2026-12-10",
+      "type": "llm-schema",
+      "q": "In which city was the Resilience and Innovation Centre virtually inaugurated to strengthen the MRO ecosystem f",
+      "published": true
+    },
+    "whicheuropeannationssenateleaderrecentlyhelddiscussionswiththeindianvicepresidentregardingparliamentarycooperationandbilateralties": {
+      "count": 1,
+      "last_seen": "2026-12-10",
+      "type": "llm-schema",
+      "q": "Which European nation's Senate leader recently held discussions with the Indian Vice-President regarding parli",
+      "published": true
+    },
+    "whichministryisidentifiedinthenewsasresponsibleforconductingindiasforeignrelations": {
+      "count": 1,
+      "last_seen": "2026-12-10",
+      "type": "llm-schema",
+      "q": "Which ministry is identified in the news as responsible for conducting India's foreign relations?",
+      "published": true
+    },
+    "whichspecializedadvisorybodyrecentlydeliberatedonstrengtheningthenationsadvancedbraincomputerinterfaceandcognitivescienceframework": {
+      "count": 1,
+      "last_seen": "2026-12-10",
+      "type": "llm-schema",
+      "q": "Which specialized advisory body recently deliberated on strengthening the nation's advanced brain-computer int",
+      "published": true
+    },
+    "whichinitiativewasintroducedviatherecentreleaseconcerningcooperativeengagementforhistoricalandculturalassets": {
+      "count": 1,
+      "last_seen": "2026-12-10",
+      "type": "llm-schema",
+      "q": "Which initiative was introduced via the recent release concerning cooperative engagement for historical and cu",
+      "published": true
+    },
+    "whichinitiativehighlightsthejourneyfromsocietalmarginalizationtofinancialselfrelianceasfeaturedinrecentgovernmentreleases": {
+      "count": 1,
+      "last_seen": "2026-12-10",
+      "type": "llm-schema",
+      "q": "Which initiative highlights the journey from societal marginalization to financial self-reliance as featured i",
+      "published": true
+    },
+    "whichstateunionterritoryisassociatedwiththefollowingdevelopmentcgstorganisessecondsahajkarsamvaadoutreachseminarondecisionsofthe57thgstcouncilmeeting": {
+      "count": 1,
+      "last_seen": "2026-12-10",
+      "type": "place-state",
+      "q": "Which State / Union Territory is associated with the following development: \"CGST Organises Second ‘Sahaj Kar ",
+      "published": true
     }
   },
   "concepts": {
@@ -5839,8 +6015,8 @@
         "published": true
       },
       "v1": {
-        "count": 3,
-        "last_seen": "2026-11-14",
+        "count": 4,
+        "last_seen": "2026-12-10",
         "published": true
       },
       "v2": {
