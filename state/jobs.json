@@ -3893,7 +3893,7 @@
     "checkpoint_run_id": "48757622675"
   },
   "daily_2026-12-12": {
-    "run_attempts": 2,
+    "run_attempts": 3,
     "job_id": "daily_2026-12-12",
     "job_type": "daily",
     "job_date": "2026-12-12",
@@ -3903,8 +3903,8 @@
       "end": "2026-12-12T06:00:00+05:30"
     },
     "github_run_id": "48971156738",
-    "status": "running",
-    "updated_at": "2026-12-12T11:55:25.180112+00:00",
+    "status": "failed",
+    "updated_at": "2026-12-12T11:55:51.700387+00:00",
     "started_at": "2026-12-12T10:13:27.541977+00:00",
     "artifacts": {
       "data/raw/daily_2026-12-12.json": {
@@ -3941,8 +3941,8 @@
       }
     },
     "last_success_stage": "18_pdf_design",
-    "checkpoint_run_id": "48967683839",
-    "last_error": "19_pdf_qa: failed after 3 attempt(s): 23 (min page chars 1307)\nNear-empty pgs:  none\n\n--- Issues ---\n  [ERROR] [truncated_dangling_sentence] PDF contains truncated sentence ending mid-thought: 'रुपये' (घरेलू मूल्य वृद्धि को बढ़ावा देना के लिए 62,500 करोड़ रुपये…)\n  [ERROR] [isolated_hindi_matra] PDF contains isolated Devanagari combining vowel sign/matra\n  [ERROR] [unshaped_devanagari] Devanagari drawn as plain (unshaped) text on pages [2, 11] — route it through render_hindi_flowable/bi_line\n  [ERROR] [edition_story_shortfall] Edition has 11 stories for 15 selected (floor 13) — reserves could not replace dropped stories\n  [INFO] [few_photos] 2 real news photos (target 10)\n========================================================================\n\n2026-12-12 11:22:49 | ERROR    | agent.19_pdf_qa | ✘ PDF QA failed — DO NOT publish; 19_pdf_qa reported passed=False",
+    "checkpoint_run_id": "48971156738",
+    "last_error": "19_pdf_qa: failed after 3 attempt(s): 23 (min page chars 1307)\nNear-empty pgs:  none\n\n--- Issues ---\n  [ERROR] [truncated_dangling_sentence] PDF contains truncated sentence ending mid-thought: 'रुपये' (घरेलू मूल्य वृद्धि को बढ़ावा देना के लिए 62,500 करोड़ रुपये…)\n  [ERROR] [isolated_hindi_matra] PDF contains isolated Devanagari combining vowel sign/matra\n  [ERROR] [unshaped_devanagari] Devanagari drawn as plain (unshaped) text on pages [2, 11] — route it through render_hindi_flowable/bi_line\n  [ERROR] [edition_story_shortfall] Edition has 11 stories for 15 selected (floor 13) — reserves could not replace dropped stories\n  [INFO] [few_photos] 2 real news photos (target 10)\n========================================================================\n\n2026-12-12 11:55:47 | ERROR    | agent.19_pdf_qa | ✘ PDF QA failed — DO NOT publish; 19_pdf_qa reported passed=False",
     "failed_stage": "19_pdf_qa"
   }
 }
