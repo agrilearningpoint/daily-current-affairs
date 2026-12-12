@@ -977,6 +977,30 @@
       "verification_required_stage": "19_pdf_qa",
       "diagnostic_snapshot": "daily_2026-12-12_attempt_3.json",
       "action_taken": "Routed truncated/incomplete Hindi editorial defect back to 12_content_editor for sanitizer repair, reserve backfill, and fresh Stage 19 re-QA."
+    },
+    {
+      "job_id": "daily_2026-12-03",
+      "timestamp": "2026-12-12T13:19:59.731915+00:00",
+      "category": "pdf_generation_failure",
+      "status": "escalated_budget_exhausted",
+      "attempt": 3,
+      "action_taken": "Repair budget exhausted; halted automated retries and flagged admin alert."
+    },
+    {
+      "job_id": "weekly_2026-12-06",
+      "timestamp": "2026-12-12T13:19:59.734221+00:00",
+      "category": "github_actions_failure",
+      "status": "escalated_budget_exhausted",
+      "attempt": 3,
+      "action_taken": "Repair budget exhausted; halted automated retries and flagged admin alert."
+    },
+    {
+      "job_id": "daily_2026-12-12",
+      "timestamp": "2026-12-12T13:19:59.735991+00:00",
+      "category": "editorial_quality_failure",
+      "status": "escalated_budget_exhausted",
+      "attempt": 3,
+      "action_taken": "Repair budget exhausted; halted automated retries and flagged admin alert."
     }
   ],
   "budgets": {
