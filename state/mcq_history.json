@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-12T21:05:20.284046+05:30",
+  "updated": "2026-12-13T12:11:03.343988+05:30",
   "questions": {
     "whichministryorganisationisresponsibleforimplementingvisitof": {
       "count": 2,
@@ -8,186 +8,6 @@
       "type": "scheme-ministry",
       "q": "Which ministry / organisation is responsible for implementing \"Visit of H.E. Mr. Lars Lokke Rasmussen, Ministe",
       "published": true
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinmorningdigestpl": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Morning Digest: places next-generation navigation satell"
-    },
-    "whichministryorganisationisresponsibleforimplementing12throu": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "scheme-ministry",
-      "q": "Which ministry / organisation is responsible for implementing \"12th round of India-Armenia Foreign Office Cons"
-    },
-    "whatisthekeyfigurefinancialoutlayassociatedwithbeyondgullibi": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "static-number",
-      "q": "What is the key figure / financial outlay associated with: \"Beyond gullibility: On digital arrest scams\"?"
-    },
-    "whatisthekeyfigurefinancialoutlayassociatedwithjapansomronhe": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "static-number",
-      "q": "What is the key figure / financial outlay associated with: \"Japan’s Omron Healthcare opens first India manufac"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedin03launchedsucce": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"03 launched successfully; satellite placed in intended o"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinkarnatakahighco": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Karnataka High Court to nominate new head for to probe K"
-    },
-    "whatisthekeyfigurefinancialoutlayassociatedwithheavypollingi": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "static-number",
-      "q": "What is the key figure / financial outlay associated with: \"Heavy polling in second phase panchayat elections "
-    },
-    "whatisthekeyfigurefinancialoutlayassociatedwithdelhiblostore": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "static-number",
-      "q": "What is the key figure / financial outlay associated with: \"Delhi BLOs to record reasons for removing names of"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedincallsforprotect": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"calls for protecting Vembanad lake system\"?"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedindamagesroadswas": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"damages roads, washes away bridge in Bhutan\"?"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedin17issue15dayult": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"17 issue 15-day ultimatum to address ‘coterie culture’, "
-    },
-    "whatisthekeyfigurefinancialoutlayassociatedwithelectorsdelet": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "static-number",
-      "q": "What is the key figure / financial outlay associated with: \"electors deleted in Kolkata; West Bengal Congress "
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinhighcourtdirect": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"High Court directs to collect charges from autonomous co"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinmansetshouseabl": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Man sets house ablaze; firefighter injured in cylinder b"
-    },
-    "whatisthekeyfigurefinancialoutlayassociatedwithsevenpackaged": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "static-number",
-      "q": "What is the key figure / financial outlay associated with: \"Seven packaged drinking water units closed for vio"
-    },
-    "whichlocationhasbeennotifiedasindiasfirstorganicfisheriesclu": {
-      "count": 1,
-      "last_seen": "2026-11-03",
-      "type": "llm-schema",
-      "q": "Which location has been notified as India's first Organic Fisheries Cluster under the Pradhan Mantri Matsya Sa"
-    },
-    "whichorganisationisassociatedwiththenewsipofundraisingrises3": {
-      "count": 1,
-      "last_seen": "2026-11-03",
-      "type": "org-pool",
-      "q": "Which organisation is associated with the news \"IPO fundraising rises 30% to record ₹84,400 crore in H1FY27: R"
-    },
-    "whichcitywasselectedfortheestablishmentoftheskillindiaintern": {
-      "count": 1,
-      "last_seen": "2026-11-03",
-      "type": "llm-schema",
-      "q": "Which city was selected for the establishment of the Skill India International Centre following an MoU signed "
-    },
-    "howmanynextgenerationcorvettesfortheindiannavyaretobeprocure": {
-      "count": 1,
-      "last_seen": "2026-11-03",
-      "type": "llm-schema",
-      "q": "How many Next Generation Corvettes for the Indian Navy are to be procured under the contracts worth Rs 53,866."
-    },
-    "whohasbeenappointedasthenextambassadorofindiatotherepublicof": {
-      "count": 1,
-      "last_seen": "2026-11-03",
-      "type": "llm-schema",
-      "q": "Who has been appointed as the next Ambassador of India to the Republic of Senegal?"
-    },
-    "whichorganisationisassociatedwiththenewsmodinksrs4106croreco": {
-      "count": 1,
-      "last_seen": "2026-11-03",
-      "type": "org-pool",
-      "q": "Which organisation is associated with the news \"MoD inks Rs 4,106 crore contracts for GSAT-7C communication sa"
-    },
-    "whichorganisationisassociatedwiththenewsncscinterventionresu": {
-      "count": 1,
-      "last_seen": "2026-11-03",
-      "type": "org-pool",
-      "q": "Which organisation is associated with the news \"NCSC Intervention Results in Mandatory Reporting of SC Benefic"
-    },
-    "inwhichdistrictofbihardidthenhrcrecentlytakesuomotucognizanc": {
-      "count": 1,
-      "last_seen": "2026-11-03",
-      "type": "llm-schema",
-      "q": "In which district of Bihar did the NHRC recently take suo motu cognizance of a dilapidated Government Primary "
-    },
-    "whichauthorityhasbeenapprovedbythecabinetforsettingupaccordi": {
-      "count": 1,
-      "last_seen": "2026-11-03",
-      "type": "llm-schema",
-      "q": "Which authority has been approved by the Cabinet for setting up according to recent government updates?"
-    },
-    "accordingtotheofficialbulletinfromtheindiameteorologicaldepa": {
-      "count": 1,
-      "last_seen": "2026-11-03",
-      "type": "llm-schema",
-      "q": "According to the official bulletin from the India Meteorological Department, near which place did the landfall"
-    },
-    "wherewasthebharatrenewableenergysummitexpoinauguratedwhereth": {
-      "count": 1,
-      "last_seen": "2026-11-03",
-      "type": "llm-schema",
-      "q": "Where was the Bharat Renewable Energy Summit & Expo inaugurated, where the Prime Minister delivered an address"
-    },
-    "whicheventrecentlycalledforhigherproductivityinnovativebreed": {
-      "count": 1,
-      "last_seen": "2026-11-03",
-      "type": "llm-schema",
-      "q": "Which event recently called for higher productivity, innovative breeding and farmer-centric research?"
-    },
-    "inwhichvillageofthesouthernzaporizhzhiaregiondidtherussianst": {
-      "count": 1,
-      "last_seen": "2026-11-03",
-      "type": "llm-schema",
-      "q": "In which village of the southern Zaporizhzhia region did the Russian strikes on an aid centre and shelter occu"
-    },
-    "thenewsamitshahbackssiralleges3croreillegalinfiltratorsident": {
-      "count": 1,
-      "last_seen": "2026-11-03",
-      "type": "place-state",
-      "q": "The news \"Amit Shah backs SIR, alleges 3 crore ‘illegal infiltrators’ identified in 13 crore deleted voters\" i"
-    },
-    "whichsummitwasinauguratedbytheprimeministerin2026": {
-      "count": 1,
-      "last_seen": "2026-11-03",
-      "type": "llm-schema",
-      "q": "Which summit was inaugurated by the Prime Minister in 2026?"
     },
     "whichresearchinstitutescultivarsarefeaturedonthekisansarathi": {
       "count": 1,
@@ -3612,12 +3432,12 @@
       "published": false
     },
     "whichbodyregulatespaymentsystemsinindiaunderthepaymentandsettlementsystemsact2007": {
-      "count": 9,
-      "last_seen": "2026-12-01",
+      "count": 11,
+      "last_seen": "2026-12-13",
       "type": "concept",
       "concept_id": "upi",
       "q": "Which body regulates payment systems in India under the Payment and Settlement Systems Act, 2007?",
-      "published": false
+      "published": true
     },
     "underwhichlegislationwasindiascentralmonetaryauthorityestablishedin1935": {
       "count": 1,
@@ -6593,6 +6413,203 @@
       "type": "llm-schema",
       "q": "In which city did the Inland Waterways Authority of India (IWAI) host the stakeholder conference regarding the",
       "published": false
+    },
+    "themonetarypolicycommitteempcthatdecidesthepolicyreporatehashowmanymembers": {
+      "count": 3,
+      "last_seen": "2026-12-13",
+      "type": "concept",
+      "concept_id": "repo",
+      "q": "The Monetary Policy Committee (MPC) that decides the policy repo rate has how many members?",
+      "published": true
+    },
+    "whichlegislativeactestablishedthereservebankofindiain1935": {
+      "count": 1,
+      "last_seen": "2026-12-13",
+      "type": "llm-schema",
+      "q": "Which legislative act established the Reserve Bank of India in 1935?",
+      "published": true
+    },
+    "whichregulatorybodyisinvestigatingthealleged61740croreloantransfercaseinvolvingformeryesbankchiefranakapoorandbusinessmansudhirvalia": {
+      "count": 1,
+      "last_seen": "2026-12-13",
+      "type": "llm-schema",
+      "q": "Which regulatory body is investigating the alleged ₹617.40-crore loan transfer case involving former Yes Bank ",
+      "published": true
+    },
+    "whichofthefollowingbestdescribestheconceptdiscussedinthearticle": {
+      "count": 1,
+      "last_seen": "2026-12-13",
+      "type": "llm-schema",
+      "q": "Which of the following best describes the concept discussed in the article?",
+      "published": true
+    },
+    "whichauthorityissuedthenotificationthatrawsugarimportswillbedutyfreewithoutquantitativerestrictionsuntiljuly2027": {
+      "count": 1,
+      "last_seen": "2026-12-13",
+      "type": "llm-schema",
+      "q": "Which authority issued the notification that raw sugar imports will be duty‑free without quantitative restrict",
+      "published": true
+    },
+    "whichstateunionterritoryisassociatedwiththefollowingdevelopmentdigitalindiabhashinidivisionandnanajideshmukhkrishisanjivaniprojectsignmoutoenablemultilingual": {
+      "count": 2,
+      "last_seen": "2026-12-13",
+      "type": "place-state",
+      "q": "Which State / Union Territory is associated with the following development: \"Digital India BHASHINI Division a",
+      "published": true
+    },
+    "whichorganisationisassociatedwiththenewsaiibinksusd200millionloanagreementtopowerindiasgreentransition": {
+      "count": 2,
+      "last_seen": "2026-12-13",
+      "type": "org-pool",
+      "q": "Which organisation is associated with the news \"AIIB Inks USD 200 Million Loan Agreement to Power India's Gree",
+      "published": true
+    },
+    "whatistheamountofdirectcashassistancepromisedtoeacheligiblewomanunderthemukhyamantrikarmasheelatmanirbharmahilayojana": {
+      "count": 1,
+      "last_seen": "2026-12-13",
+      "type": "llm-schema",
+      "q": "What is the amount of direct cash assistance promised to each eligible woman under the Mukhyamantri Karmasheel",
+      "published": true
+    },
+    "whatisthetotaloutlayapprovedbytheunioncabinetforthesagarmala20project": {
+      "count": 1,
+      "last_seen": "2026-12-13",
+      "type": "llm-schema",
+      "q": "What is the total outlay approved by the Union Cabinet for the Sagarmala 2.0 project?",
+      "published": true
+    },
+    "whichinstitutionisthemonetaryauthoritythatdecidesthebenchmarkreporateinindia": {
+      "count": 1,
+      "last_seen": "2026-12-13",
+      "type": "llm-schema",
+      "q": "Which institution is the monetary authority that decides the benchmark repo rate in India?",
+      "published": true
+    },
+    "whichindianinvestigativeagencyisprobingthealleged61740croreloantransferlinkedtotheyamunaexpresswaytolling": {
+      "count": 1,
+      "last_seen": "2026-12-13",
+      "type": "llm-schema",
+      "q": "Which Indian investigative agency is probing the alleged ₹617.40‑crore loan transfer linked to the Yamuna Expr",
+      "published": true
+    },
+    "asperthelatestreportrooftopsolarsystemshavebeeninstalledinhowmanyhouseholdsunderthepmsuryagharmuftbijliyojana": {
+      "count": 1,
+      "last_seen": "2026-12-13",
+      "type": "llm-schema",
+      "q": "As per the latest report, rooftop solar systems have been installed in how many households under the PM Surya ",
+      "published": true
+    },
+    "whichbodyissuedthenotificationthatdeclaredtherawsugarimportpolicyasfree": {
+      "count": 1,
+      "last_seen": "2026-12-13",
+      "type": "llm-schema",
+      "q": "Which body issued the notification that declared the raw sugar import policy as “Free”?",
+      "published": true
+    },
+    "onwhichdatewasthenationalbankforagricultureandruraldevelopmentnabardestablished": {
+      "count": 1,
+      "last_seen": "2026-12-13",
+      "type": "llm-schema",
+      "q": "On which date was the National Bank for Agriculture and Rural Development (NABARD) established?",
+      "published": true
+    },
+    "whichministryisresponsibleforsettingindiasexporttargetof1trillionforthecurrentfinancialyear": {
+      "count": 1,
+      "last_seen": "2026-12-13",
+      "type": "llm-schema",
+      "q": "Which ministry is responsible for setting India's export target of $1 trillion for the current financial year?",
+      "published": true
+    },
+    "whichstateunionterritoryisassociatedwiththefollowingdevelopmentupcabinetapprovescmkamalscheme688mwdatacentreinlucknow": {
+      "count": 1,
+      "last_seen": "2026-12-13",
+      "type": "place-state",
+      "q": "Which State / Union Territory is associated with the following development: \"UP Cabinet approves CM Kamal sche",
+      "published": true
+    },
+    "whatisthetotalfinancialoutlayapprovedbytheunioncabinetforthesecondphaseofthesagarmalainitiativeaimedatboostingportledgrowth": {
+      "count": 1,
+      "last_seen": "2026-12-13",
+      "type": "llm-schema",
+      "q": "What is the total financial outlay approved by the Union Cabinet for the second phase of the Sagarmala initiat",
+      "published": true
+    },
+    "whichlegislationledtothecreationofindiascentralmonetaryauthorityon1april1935": {
+      "count": 1,
+      "last_seen": "2026-12-13",
+      "type": "llm-schema",
+      "q": "Which legislation led to the creation of India's central monetary authority on 1 April 1935?",
+      "published": true
+    },
+    "accordingtotheenforcementdirectoratesinvestigationthe61740croreyamunaexpresswaytollingloanwastransferredtowhichentity": {
+      "count": 1,
+      "last_seen": "2026-12-13",
+      "type": "llm-schema",
+      "q": "According to the Enforcement Directorate’s investigation, the ₹617.40‑crore Yamuna Expressway Tolling loan was",
+      "published": true
+    },
+    "whichorganizationisresponsiblefortheoperationofupi": {
+      "count": 1,
+      "last_seen": "2026-12-13",
+      "type": "llm-schema",
+      "q": "Which organization is responsible for the operation of UPI?",
+      "published": true
+    },
+    "whichunionministerannouncedtheinstallationofrooftopsolarsystemsunderthepmsuryagharmuftbijliyojana": {
+      "count": 1,
+      "last_seen": "2026-12-13",
+      "type": "llm-schema",
+      "q": "Which Union Minister announced the installation of rooftop solar systems under the PM Surya Ghar Muft Bijli Yo",
+      "published": true
+    },
+    "whichtermisusedtodescribeafarmingpracticethatfocusesonsoilhealthandbiodiversity": {
+      "count": 1,
+      "last_seen": "2026-12-13",
+      "type": "llm-schema",
+      "q": "Which term is used to describe a farming practice that focuses on soil health and biodiversity?",
+      "published": true
+    },
+    "whichministryextendedthedeadlineforthetariffratequotatrqdutyfreeimportsofrawsugarto31march2027": {
+      "count": 1,
+      "last_seen": "2026-12-13",
+      "type": "llm-schema",
+      "q": "Which ministry extended the deadline for the tariff‑rate‑quota (TRQ) duty‑free imports of raw sugar to 31 Marc",
+      "published": true
+    },
+    "whichagencyissuedtheofficialreleaseannouncingthemouformultilingualvoicefirstagriculturaladvisoryservices": {
+      "count": 1,
+      "last_seen": "2026-12-13",
+      "type": "llm-schema",
+      "q": "Which agency issued the official release announcing the MoU for multilingual, voice‑first agricultural advisor",
+      "published": true
+    },
+    "whichministryisassociatedwiththeunionministerwhoannouncedthe1trillionexporttargetforthecurrentfinancialyear": {
+      "count": 1,
+      "last_seen": "2026-12-13",
+      "type": "llm-schema",
+      "q": "Which ministry is associated with the Union Minister who announced the $1 trillion export target for the curre",
+      "published": true
+    },
+    "undertherecentlyapprovedcmkamalyojanawhatisthedirectfinancialassistanceprovidedtoeacheligiblewomanbeneficiaryinthefirstphase": {
+      "count": 1,
+      "last_seen": "2026-12-13",
+      "type": "llm-schema",
+      "q": "Under the recently approved ‘CM Kamal Yojana’, what is the direct financial assistance provided to each eligib",
+      "published": true
+    },
+    "whatistheamountallocatedbytheunioncabinetforthesagarmala20initiative": {
+      "count": 1,
+      "last_seen": "2026-12-13",
+      "type": "llm-schema",
+      "q": "What is the amount allocated by the Union Cabinet for the Sagarmala 2.0 initiative?",
+      "published": true
+    },
+    "कसशसनकयनहलहमअतररषटरयमहसगरजवववधतसरकषणसमझतकअनसमरथनकमजरदह": {
+      "count": 1,
+      "last_seen": "2026-12-13",
+      "type": "llm-schema",
+      "q": "किस शासी निकाय ने हाल ही में अंतरराष्ट्रीय महासागर जैव विविधता संरक्षण समझौते के अनुसमर्थन को मंजूरी दी है?",
+      "published": true
     }
   },
   "concepts": {
@@ -6632,9 +6649,9 @@
     },
     "upi": {
       "v2": {
-        "count": 10,
-        "last_seen": "2026-12-01",
-        "published": false
+        "count": 12,
+        "last_seen": "2026-12-13",
+        "published": true
       },
       "v1": {
         "count": 2,
@@ -6649,8 +6666,8 @@
     },
     "repo": {
       "v2": {
-        "count": 1,
-        "last_seen": "2026-11-19",
+        "count": 4,
+        "last_seen": "2026-12-13",
         "published": true
       },
       "v0": {
