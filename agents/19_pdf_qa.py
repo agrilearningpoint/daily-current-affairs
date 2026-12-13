@@ -733,7 +733,7 @@ def _check_truncated_dangling_sentences(text: str, report: QAReport) -> None:
                 has_num
                 and not has_end_punct
                 and (
-                    bool(re.match(r"^(?:\([A-D]\)|[A-D]\)|[•\-]|.*[:–—-])", ln))
+                    bool(re.search(r"^(?:\([A-E]\)|[A-E]\)|[•\-]|.*[:–—-])|/\s*[\u0900-\u097F]", ln))
                     or len(ln) <= 40
                 )
             )
