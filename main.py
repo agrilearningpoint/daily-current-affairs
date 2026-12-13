@@ -902,6 +902,24 @@ def watchdog(stuck_hours: float | None = None) -> int:
             failed.append(jid)
 
     candidates = sorted(set(stuck) | set(failed))
+    missing_expected: list[str] = []
+    if os.getenv("ALP_WATCHDOG_CHECK_MISSING", "0") == "1":
+        from zoneinfo import ZoneInfo
+        now_ist = now.astimezone(ZoneInfo("Asia/Kolkata"))
+        today_str = now_ist.date().isoformat()
+        expected_ids: list[str] = []
+        if (now_ist.hour, now_ist.minute) >= (7, 0):
+            expected_ids.append(f"daily_{today_str}")
+        if now_ist.weekday() == 6 and (now_ist.hour, now_ist.minute) >= (8, 30):
+            expected_ids.append(f"weekly_{today_str}")
+        if now_ist.day == 1 and (now_ist.hour, now_ist.minute) >= (9, 30):
+            expected_ids.append(f"monthly_{today_str}")
+        for ejid in expected_ids:
+            eentry = state.get(ejid)
+            if not eentry or eentry.get("status") not in {"success", "running", "awaiting_publish", "awaiting_stage"}:
+                if ejid not in candidates:
+                    missing_expected.append(ejid)
+                    candidates.append(ejid)
     manual = []
     try:
         from pipeline.publication import records_at
@@ -921,17 +939,21 @@ def watchdog(stuck_hours: float | None = None) -> int:
         actions = []
         resolved = []
         for job in candidates:
-            if job in already_published and state[job].get("failed_stage", "22_telegram_publisher") == "22_telegram_publisher":
+            entry_j = state.get(job) or {}
+            if job in already_published and entry_j.get("failed_stage", "22_telegram_publisher") == "22_telegram_publisher":
                 resolved.append({"job_id": job, "reason": "already_published (later revision refused)"})
                 continue
-            if job in acked or state[job].get("manual_ack") is True:
+            if job in acked or entry_j.get("manual_ack") is True:
                 resolved.append({"job_id": job, "reason": "acknowledged by operator"})
                 continue
-            attempts = int(state[job].get("run_attempts", 0))
-            if job in uncertain or attempts >= max_recovery or state[job].get("recovery_blocked"):
-                manual.append({"job_id": job, "reason": state[job].get("recovery_blocked") or ("publication outcome uncertain" if job in uncertain else "recovery budget exhausted")})
+            attempts = int(entry_j.get("run_attempts", 0))
+            if job in uncertain or attempts >= max_recovery or entry_j.get("recovery_blocked"):
+                manual.append({"job_id": job, "reason": entry_j.get("recovery_blocked") or ("publication outcome uncertain" if job in uncertain else "recovery budget exhausted")})
             else:
-                actions.append({"job_id": job, "action": "retry"})
+                act = {"job_id": job, "action": "retry"}
+                if job in missing_expected:
+                    act["reason"] = "missed scheduled edition window"
+                actions.append(act)
     except (TypeError, ValueError, OSError):
         write_json_atomic(ROOT / "recovery_plan.json", {"generated_at": now.isoformat(), "actions": [],
                                                       "error": "invalid recovery state, ledger, budget or run-attempt counter"})
@@ -941,6 +963,7 @@ def watchdog(stuck_hours: float | None = None) -> int:
         "generated_at": now.isoformat(),
         "stuck_running": stuck,
         "recent_failed_final": failed,
+        "missing_expected": missing_expected,
         "actions": actions,
         "manual_attention": manual,
         "resolved": resolved,
