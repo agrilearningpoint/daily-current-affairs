@@ -175,7 +175,7 @@ jobs:
           OPENAI_API_KEY_1: ${{ secrets.OPENAI_API_KEY_1 }}
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'auto' }}
           ALP_KEY_SCHEDULING: "least_used"
-          ALP_LLM: "auto"
+          ALP_LLM: ${{ vars.LLM_MODEL || 'auto' }}
           # "auto" = provider catalogue se live free model khud chuna jaata hai (pipeline/ai_router.py)
           ALP_MODEL_AUTO_DISCOVERY: "1"
           ALP_AI_CALL_INTERVAL: "1.5"
