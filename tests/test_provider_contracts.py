@@ -23,6 +23,7 @@ def test_setup_and_translation_use_the_same_provider_registry(monkeypatch):
              "POLLINATIONS_API_KEY", "SILICONFLOW_API_KEY"]
     for name in names:
         monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("ALP_MODEL_AUTO_DISCOVERY", "0")
     monkeypatch.setenv("LLM_API_URL", "https://provider.example/chat/completions")
     monkeypatch.setenv("LLM_API_KEY", "diagnostic-generic-not-a-credential")
     monkeypatch.setenv("OPENROUTER_API_KEY", "diagnostic-openrouter-not-a-credential")
