@@ -619,6 +619,7 @@ def _org_grounded(m: Dict[str, Any], ci: Dict[str, Any]) -> bool:
 def first_valid(cands: List[Dict[str, Any]], ci: Dict[str, Any], seen_q: set) -> Tuple[Optional[Dict[str, Any]], List[str]]:
     """First candidate that passes the fail-closed validator and is not a repeated question."""
     from pipeline.content import _qkey, validate_mcqs
+    from pipeline.mcq_examiner import examine_mcq
     from pipeline.mcq_quality import answer_in_headline, hindi_errors
     reasons: List[str] = []
     # Prefer questions the headline does not answer (static / body facts); stable order otherwise.
@@ -643,6 +644,10 @@ def first_valid(cands: List[Dict[str, Any]], ci: Dict[str, Any], seen_q: set) ->
                 continue
             if c.get("type") == "org-pool" and not _org_grounded(ok[0], ci):
                 reasons.append(f"{c.get('type')}: correct organisation not grounded in the story news text")
+                continue
+            verdict = examine_mcq(ok[0], ci, blind_verify=False)
+            if not verdict.get("passed", True):
+                reasons.append(f"{c.get('type')}: {', '.join(verdict.get('critical_errors', [])[:2])}")
                 continue
             return ok[0], reasons
         reasons.append(f"{c.get('type')}: {', '.join(rej[0].get('errors', [])[:3])}")

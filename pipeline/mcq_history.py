@@ -73,7 +73,8 @@ def state_dir() -> Path:
 
 
 def history_path() -> Path:
-    return state_dir() / "mcq_history.json"
+    override = (os.getenv("ALP_MCQ_HISTORY_PATH") or "").strip()
+    return Path(override) if override else (state_dir() / "mcq_history.json")
 
 
 def empty_history() -> Dict[str, Any]:

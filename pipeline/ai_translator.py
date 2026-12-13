@@ -292,6 +292,13 @@ def _build_prompt(text: str, task: str) -> Tuple[str, str]:
                "and 'Parent Ministry' as मूल मंत्रालय."
                "\n8. Preserve direction/polarity exactly: hike is not cut, approve is not reject, "
                "rise is not fall; render 'hot CPI/inflation' as उच्च मुद्रास्फीति, never word-for-word.")
+    if task == "period":
+        system += (
+            "\n9. Strict Devanagari output: write ALL names, places, institutions, and loanwords in "
+            "Devanagari script; keep ONLY standard ALL-CAPS acronyms (RBI, NABARD, ICAR, SEBI, GST, UPI, ISRO) "
+            "and Arabic digits (0-9, %) in Latin/Arabic form—never spell out English digits as Hindi words "
+            "or leave mixed-case English words."
+        )
     if task == "headline":
         user = "Translate this news headline to Hindi:\n\n" + text
     elif task == "key_points":
@@ -300,6 +307,8 @@ def _build_prompt(text: str, task: str) -> Tuple[str, str]:
         user = "Translate this exam question to Hindi (keep technical terms English):\n\n" + text
     elif task == "bilingual":
         user = text
+    elif task == "period":
+        user = "Translate this current affairs digest bullet cleanly into strict Devanagari Hindi:\n\n" + text
     else:
         user = "Translate this news text to Hindi:\n\n" + text
     return system, user
