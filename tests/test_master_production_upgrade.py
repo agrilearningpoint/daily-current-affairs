@@ -306,3 +306,73 @@ def test_watchdog_missing_edition_and_health_by_type(tmp_path, monkeypatch):
     # Whenever current IST clock is >= 07:00, missing today's daily job is flagged for retry
     assert rc in (0, 1)
     assert "missing_expected" in plan
+
+
+def test_tenure_date_span_not_flagged_as_conflicting_deadlines():
+    from pipeline.fact_consistency import detect_story_contradictions
+
+    item = {
+        "headline_en": "IAS officer Shyam Lal Poonia’s central deputation extended till Dec 2027",
+        "detailed_explanation_en": (
+            "The Appointments Committee of the Cabinet approved a one-year extension. "
+            "The extended tenure runs from 8 December 2026 through 7 December 2027—or until further orders."
+        ),
+    }
+    codes = {i["code"] for i in detect_story_contradictions(item)}
+    assert "unqualified_conflicting_dates" not in codes
+
+
+def test_period_builder_excludes_legacy_contradictory_items_and_mcqs():
+    from pipeline import period_builder as pb
+
+    editions = [{
+        "date": "2026-12-13",
+        "content": {
+            "items": [{
+                "event_id": "bad_sg",
+                "headline_en": "PM Surya Ghar Muft Bijli Yojana crosses 72 lakh installations",
+                "headline_hi": "पीएम सूर्य घर मुफ्त बिजली योजना 72 लाख घरों तक पहुँची",
+                "summary_en": "Ministry of Power implements rooftop solar under PM Surya Ghar.",
+                "summary_hi": "मंत्रालय ऊर्जा पीएम सूर्य घर योजना लागू करता है।",
+                "needs_review": False,
+                "verification_passed": True,
+            }, {
+                "event_id": "good_rbi",
+                "headline_en": "RBI retains repo rate at 5.25% in policy review",
+                "headline_hi": "आरबीआई ने नीतिगत समीक्षा में रेपो दर 5.25% पर स्थिर रखी",
+                "summary_en": "The RBI held the repo rate steady at 5.25% in its December policy review.",
+                "summary_hi": "आरबीआई ने दिसंबर नीतिगत समीक्षा में रेपो दर 5.25% पर स्थिर रखी।",
+                "needs_review": False,
+                "verification_passed": True,
+            }],
+        },
+        "mcqs": [],
+    }]
+    ranked, stats = pb.collect_verified(editions, ("2026-12-07", "2026-12-13"))
+    ids = [r["event_id"] for r in ranked]
+    assert "good_rbi" in ids
+    assert "bad_sg" not in ids
+    assert stats.get("contradiction_dropped", 0) == 1
+
+
+def test_stage19_allows_five_option_bilingual_rupee_line_and_catches_dangling():
+    import importlib.util
+    import sys
+
+    spec = importlib.util.spec_from_file_location("qa19_u", ROOT / "agents/19_pdf_qa.py")
+    qa19 = importlib.util.module_from_spec(spec)
+    sys.modules["qa19_u"] = qa19
+    spec.loader.exec_module(qa19)
+
+    r_ok = qa19.QAReport("sample.pdf")
+    qa19._check_truncated_dangling_sentences(
+        "E) ₹3 lakh per family per year / प्रति परिवार प्रति वर्ष 3 लाख रुपये\n"
+        "kh per family per year / प्रति परिवार प्रति वर्ष 3 लाख रुपये\n",
+        r_ok,
+    )
+    assert not any(i.code == "truncated_dangling_sentence" for i in r_ok.issues)
+
+    r_bad = qa19.QAReport("sample.pdf")
+    qa19._check_truncated_dangling_sentences("घरेलू मूल्य वृद्धि को बढ़ावा देने के लिए 62,500 करोड़ रुपये", r_bad)
+    assert any(i.code == "truncated_dangling_sentence" for i in r_bad.issues)
+

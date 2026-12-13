@@ -359,6 +359,7 @@ def collect_verified(editions: List[Dict[str, Any]], period: Optional[Tuple[str,
     stories and their prepared reserve stories), deduped at event level and ranked
     by exam score."""
     from pipeline.exam_relevance import drop_reason
+    from pipeline.fact_consistency import has_critical_contradictions
     from pipeline.freshness import period_stale_reason
     stats = {"days": len(editions), "items_seen": 0, "unverified_dropped": 0, "non_news_dropped": 0,
              "duplicates_dropped": 0, "stale_dropped": 0, "irrelevant_dropped": 0, "reserve_candidates": 0}
@@ -397,6 +398,10 @@ def collect_verified(editions: List[Dict[str, Any]], period: Optional[Tuple[str,
             if is_reserve:
                 it["from_reserve"] = True
                 stats["reserve_candidates"] += 1
+            if has_critical_contradictions(it)[0]:
+                stats["contradiction_dropped"] = stats.get("contradiction_dropped", 0) + 1
+                drops.append({"headline": it["headline_en"][:90], "reason": "factual contradiction"})
+                continue
             pool.append(it)
     stats["drop_log"] = drops[:60]
     return dedupe(pool, stats), stats
@@ -759,6 +764,7 @@ def _reserve_mcqs(verified: Dict[str, Dict[str, Any]], order: List[str], cross: 
                   want: int) -> List[Dict[str, Any]]:
     """Validated, hardened template questions for verified stories (selected stories first)."""
     from pipeline.content import _build_pools, _evidence_text, validate_mcqs
+    from pipeline.fact_consistency import has_critical_contradictions
     from pipeline.mcq_builder import candidates_for_item
     from pipeline.mcq_quality import harden_mcq
     items = list(verified.values())
@@ -780,7 +786,7 @@ def _reserve_mcqs(verified: Dict[str, Dict[str, Any]], order: List[str], cross: 
             if not _mcq_ok(c) or not validate_mcqs([c], [it])[0]:
                 continue
             h, _why = harden_mcq(c, _mcq_evidence(it), cross.get(eid, ""), it)
-            if h is not None:
+            if h is not None and not has_critical_contradictions(it, [h])[0]:
                 out.append(dict(h, event_id=eid, reserve=True))
     return out
 
@@ -788,6 +794,7 @@ def _reserve_mcqs(verified: Dict[str, Dict[str, Any]], order: List[str], cross: 
 def pick_mcqs(editions: List[Dict[str, Any]], verified_ids: set, story_ids: List[str],
               limit: int, verified: Optional[Dict[str, Dict[str, Any]]] = None) -> List[Dict[str, Any]]:
     """MCQs of verified events only: selected stories first (round-robin), then the rest."""
+    from pipeline.fact_consistency import has_critical_contradictions
     from pipeline.mcq_quality import harden_mcq
     by_event: Dict[str, List[Dict[str, Any]]] = {}
     unconfirmed: List[Dict[str, Any]] = []   # template MCQs whose key the story does not name
@@ -803,7 +810,7 @@ def pick_mcqs(editions: List[Dict[str, Any]], verified_ids: set, story_ids: List
                 # current officeholders.  A failed question is replaced by the next one.
                 it = verified.get(m.get("event_id")) or {}
                 m, why = harden_mcq(m, _mcq_evidence(it), cross.get(m.get("event_id"), ""), it)
-                if m is None:
+                if m is None or has_critical_contradictions(it, [m])[0]:
                     continue
             if _mcq_ok(m, story):
                 by_event.setdefault(m["event_id"], []).append(m)
@@ -929,6 +936,7 @@ def fact_line_ok(en: str) -> bool:
 def _line_dropped(en: str, day: str, period: Optional[Tuple[str, str]], blocked: List[re.Pattern]) -> str:
     """Why a revision line is not printed ("" = keep)."""
     from pipeline.exam_relevance import drop_reason
+    from pipeline.fact_consistency import has_critical_contradictions
     from pipeline.freshness import period_stale_reason
     if any(b.search(en) for b in blocked):
         return "blocklisted"
@@ -1986,6 +1994,23 @@ def build_period(job_type: str, job_date: str, editions: List[Dict[str, Any]],
     for s in stories:
         s["summary_pairs"] = _bilingual_pairs(s, hindi, qa)
         _attach_static_gk(s, first_mcq, seen_gk, filler, seen_orgs)
+    from pipeline.fact_consistency import has_critical_contradictions
+    mcqs_by_eid: Dict[str, List[Dict[str, Any]]] = {}
+    for m in mcqs:
+        mcqs_by_eid.setdefault(str(m.get("event_id") or ""), []).append(m)
+    clean_stories: List[Dict[str, Any]] = []
+    dropped_contradictory_eids = set()
+    for s in stories:
+        eid = str(s.get("event_id") or "")
+        if has_critical_contradictions(s, mcqs_by_eid.get(eid, []))[0]:
+            dropped_contradictory_eids.add(eid)
+        else:
+            clean_stories.append(s)
+    if dropped_contradictory_eids:
+        stories = clean_stories
+        mcqs = [m for m in mcqs if str(m.get("event_id") or "") not in dropped_contradictory_eids]
+        for idx, m in enumerate(mcqs, 1):
+            m["q_num"] = idx
     # A story left with no bilingual bullet would print headline-only: drop it (counted above).
     empty = [x for x in stories if not x.get("summary_pairs")]
     if empty:
