@@ -6,7 +6,8 @@ permissions:
 
 on:
   schedule:
-    - cron: '30 2 * * 0'   # Sunday 08:00 IST — weekly ONLY, built from the published daily editions (Mon–Sun)
+    - cron: '30 2 * * 0'   # Sunday 08:00 IST — weekly ONLY, built from the published daily editions (Mon-Sun)
+    - cron: '30 4 * * 0'   # Sunday 10:00 IST — idempotent catch-up if 08:00 IST cron was delayed or daily ran late
   workflow_dispatch:
     inputs:
       date:

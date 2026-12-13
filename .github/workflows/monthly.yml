@@ -7,6 +7,7 @@ permissions:
 on:
   schedule:
     - cron: '30 3 1 * *'   # 1st of month 09:00 IST — PREVIOUS complete month, built from the published daily editions
+    - cron: '30 5 1 * *'   # 1st of month 11:00 IST — idempotent catch-up if 09:00 IST cron was delayed or recovery ran late
   workflow_dispatch:
     inputs:
       date:

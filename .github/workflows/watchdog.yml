@@ -41,6 +41,7 @@ jobs:
           # Comma-separated job ids an operator has handled by hand (repo variable);
           # they stay in the plan but stop failing every 5-minute run.
           ALP_WATCHDOG_ACK: ${{ vars.WATCHDOG_ACK_JOBS }}
+          ALP_WATCHDOG_CHECK_MISSING: "1"
           TZ: Asia/Kolkata
         run: |
           git config user.name "AgriLearningPointBot"
