@@ -253,8 +253,16 @@ def _story_block(it: Dict[str, Any], num: int, total: int, compact: bool,
     tag = f"<b>{_safe(sec.upper())}</b>   •   STORY {num} OF {total}"
     if _date_tag(it):
         tag += f"   •   {_safe(_date_tag(it))}"
-    head_rows: List[List[Any]] = [[Paragraph(tag, STYLES["section_tag"])],
-                                  [Paragraph(f"<b>{_safe(en)}</b>", STYLES["topic_headline"])]]
+    head_rows: List[List[Any]] = [
+        [text_flowable(
+            f"{sec.upper()}   •   STORY {num} OF {total}" + (f"   •   {_date_tag(it)}" if _date_tag(it) else ""),
+            STYLES["section_tag"],
+            width=PRINT_W - 15,
+            bg=COLORS["badge_bg"],
+            markup=tag,
+        )],
+        [text_flowable(en, STYLES["topic_headline"], width=PRINT_W - 15, bg=COLORS["badge_bg"], markup=f"<b>{_safe(en)}</b>")],
+    ]
     hi_st = ParagraphStyle("PHeadHI", parent=STYLES["topic_headline"], fontSize=FS_CHAPTER - (1.5 if compact else 0.5))
     if hi:
         head_rows.append([text_flowable(hi, hi_st, width=PRINT_W - 15, bg=COLORS["badge_bg"])])
@@ -308,7 +316,7 @@ def _opt_flow(ltr: str, en: str, hi: str, width: float) -> Flowable:
     if hi and _canon(hi) != _canon(en):
         return text_flowable(f"{ltr}) {en} / {hi}", STYLES["option_text"], width=width, left_pad_mm=1.5)
     # Same left indent as the shaped bilingual lines (options without Hindi used to sit further left).
-    return Paragraph(f"<b>{ltr})</b> {_safe(en)}", _OPT_LATIN)
+    return text_flowable(f"{ltr}) {en}", _OPT_LATIN, width=width, markup=f"<b>{ltr})</b> {_safe(en)}")
 
 
 def _options_grid(opts: List[Tuple[str, str]]) -> Flowable:
@@ -346,7 +354,7 @@ def _mcq_parts(m: Dict[str, Any]) -> Optional[Tuple[str, str, Flowable]]:
 
 def _mcq_assemble(n: int, parts: Tuple[str, str, Flowable]) -> Flowable:
     q_en, q_hi, grid = parts
-    block: List[Flowable] = [Paragraph(f"<b>Q{n}.</b> {_safe(q_en)}", _QUES_EN_TIGHT)]
+    block: List[Flowable] = [text_flowable(f"Q{n}. {q_en}", _QUES_EN_TIGHT, markup=f"<b>Q{n}.</b> {_safe(q_en)}")]
     if q_hi:
         block += [Spacer(PRINT_W, 1 * pt), text_flowable(f"प्रश्न {n}: {q_hi}", _QUES_HI_TIGHT)]
     block += [Spacer(PRINT_W, 2 * pt), grid, Spacer(PRINT_W, 3 * pt),
@@ -420,7 +428,7 @@ def _quick_table(tbl: Dict[str, Any], key: str) -> List[Flowable]:
                               Paragraph("EVENT", head_st)]]
     for i, r in enumerate(rows_in):
         bg = COLORS["white"] if i % 2 == 0 else ROW_ALT
-        cell: List[Flowable] = [Paragraph(_safe(_clean_text_for_display(r.get("en"))), STYLES["index_cell"])]
+        cell: List[Flowable] = [text_flowable(_clean_text_for_display(r.get("en")), STYLES["index_cell"], width=inner, bg=bg)]
         hi = _hi_or_blank(r.get("hi"))
         if hi:
             cell.append(text_flowable(hi, STYLES["toc_hi"], width=inner, bg=bg))
@@ -482,7 +490,7 @@ def _index(kind: str, stories: List[Dict[str, Any]], sections: List[Tuple[str, s
             n = stories.index(s) + 1
             bg = COLORS["white"] if n % 2 else ROW_ALT
             row = _row_table([Paragraph(f"{n}", st_num),
-                              Paragraph(_safe(_clean_text_for_display(s.get("headline_en"))), st_en)],
+                              text_flowable(_clean_text_for_display(s.get("headline_en")), st_en, width=PRINT_W - num_w - 14, bg=bg)],
                              [num_w, PRINT_W - num_w], [
                 ("BACKGROUND", (0, 0), (0, 0), COLORS["primary"]), ("BACKGROUND", (1, 0), (1, 0), bg),
                 ("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("LINEBELOW", (0, 0), (-1, -1), 0.5, COLORS["border_light"]),

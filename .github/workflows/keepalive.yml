@@ -45,12 +45,15 @@ jobs:
           COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
           LL7_API_KEY: ${{ secrets.LL7_API_KEY }}
           HUGGINGFACE_API_KEY: ${{ secrets.HUGGINGFACE_API_KEY }}
+          POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
+          SILICONFLOW_API_KEY: ${{ secrets.SILICONFLOW_API_KEY }}
           NEWSDATA_API_KEY: ${{ secrets.NEWSDATA_API_KEY }}
           GNEWS_API_KEY: ${{ secrets.GNEWS_API_KEY }}
           SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
           JINA_API_KEY: ${{ secrets.JINA_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
           ADMIN_ID: ${{ secrets.ADMIN_ID }}
           ALP_MODEL_AUTO_DISCOVERY: "1"
           ALP_LLM: "auto"

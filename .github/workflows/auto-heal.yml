@@ -79,11 +79,14 @@ jobs:
           "
 
       - name: Run Unit Test Gate Before Persisting Recovery State
+        env:
+          DRY_RUN: "1"
+          ALP_MCQ_HISTORY: "0"
         run: python -m pytest tests/test_enterprise_suite.py tests/test_supervisor.py tests/test_production_stabilization_fixes.py -q
 
       - name: Commit Verified Recovery State
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add state/
+          git add state/healing_history.json state/jobs.json
           git diff --cached --quiet || (git commit -m "chore(auto-heal): apply verified rule-based recovery [skip ci]" && git push origin HEAD)

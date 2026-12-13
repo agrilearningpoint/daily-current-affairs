@@ -207,6 +207,9 @@ def clip_dangling(
     idx = max(t.rfind(". "), t.rfind("। "))
     if idx >= 0.6 * len(t):
         return t[:idx + 1].strip()
+    if _NUMERIC_RUPEE_TAIL_RE.search(t):
+        end_mark = "।" if re.search(r"[\u0900-\u097F]", t) else "."
+        return t + end_mark
     return t + "…"
 
 

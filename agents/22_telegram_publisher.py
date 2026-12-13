@@ -614,7 +614,7 @@ def publish_pdf(pdf_path: Path, ledger: Dict[str, Any]) -> bool:
 # --------------------------------------------------------------------------- #
 # Main
 # --------------------------------------------------------------------------- #
-def main() -> int:
+def _main_locked() -> int:
     if not DRY_RUN:
         if not TELEGRAM_BOT_TOKEN:
             logger.error("TELEGRAM_BOT_TOKEN not set")
@@ -678,6 +678,14 @@ def main() -> int:
 
     # Exit 0 if at least one succeeded (or nothing to do)
     return 0 if success > 0 and failed == 0 else 1
+
+
+def main() -> int:
+    from pipeline.persistence import file_lock
+
+    lock_path = REPO_ROOT / "state" / "locks" / "telegram-publication.lock"
+    with file_lock(lock_path):
+        return _main_locked()
 
 
 if __name__ == "__main__":

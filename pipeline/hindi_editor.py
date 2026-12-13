@@ -48,8 +48,11 @@ _MATRA_NUKTA_RULES: List[Tuple[re.Pattern, str]] = [
     (re.compile(r"([\u0902\u0901])([\u093E-\u094C])"), r"\2\1"),
     # Fix stray virama/halant right before punctuation or space
     (re.compile(r"\u094D(?=[ \t,।.!?]|$)"), ""),
-    # Remove isolated combining matra right after whitespace
-    (re.compile(r"(?<=\s)[\u093E-\u094C\u0955-\u0957\u0962\u0963]+(?=\s|$)"), ""),
+    # Glue accidental space between a consonant and its vowel matra/halant, or base and anusvara/nukta ("मे ं" -> "में")
+    (re.compile(r"(?<=[\u0915-\u0939\u0958-\u095F])[ \t]+(?=[\u093E-\u094D\u0955-\u0957\u0962\u0963])"), ""),
+    (re.compile(r"(?<=[\u0904-\u094C\u0958-\u0961\u0972-\u097F])[ \t]+(?=[\u0901-\u0903\u093C])"), ""),
+    # Remove any remaining isolated combining matra/virama/anusvara right after whitespace (preserve ^् for truncated-start detection)
+    (re.compile(r"(?<=\s)[\u093C\u093E-\u094D\u0955-\u0957\u0962\u0963\u0901-\u0903]+"), ""),
     # Zero-width characters accidentally embedded mid-word
     (re.compile(r"[\u200B\uFEFF]"), ""),
     # Duplicate danda

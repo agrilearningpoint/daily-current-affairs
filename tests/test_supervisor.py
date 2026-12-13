@@ -383,10 +383,14 @@ def test_stage16_retry_restores_full_stage12_pool_instead_of_shrinking(tmp_path,
     import sys
     from pipeline import state as pstate
 
+    monkeypatch.setattr(pstate, "ROOT", tmp_path)
     monkeypatch.setattr(pstate, "CONTENT_DIR", tmp_path / "data/content")
     monkeypatch.setattr(pstate, "MCQ_DIR", tmp_path / "data/mcq")
+    monkeypatch.setenv("ALP_MCQ_HISTORY_PATH", str(tmp_path / "state/mcq_history.json"))
+    monkeypatch.setenv("ALP_MEMORY_PATH", str(tmp_path / "state/importance_memory.json"))
     (tmp_path / "data/content").mkdir(parents=True)
     (tmp_path / "data/mcq").mkdir(parents=True)
+    (tmp_path / "state/locks").mkdir(parents=True)
 
     job_id = "daily_2026-12-02"
 

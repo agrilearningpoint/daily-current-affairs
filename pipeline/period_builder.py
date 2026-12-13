@@ -860,8 +860,10 @@ def pick_mcqs(editions: List[Dict[str, Any]], verified_ids: set, story_ids: List
         if len(out) >= limit:
             break
         take(m)
-    named = lambda m: verified is not None and _mcq_ok(m, _story_text(verified.get(m.get("event_id"))))
-    for m in sorted(weak, key=lambda m: not named(m)):     # the story names the key first
+    def _named(m):
+        return verified is not None and _mcq_ok(m, _story_text(verified.get(m.get("event_id"))))
+
+    for m in sorted(weak, key=lambda m: not _named(m)):     # the story names the key first
         if len(out) >= min(limit, _MCQ_FLOOR):
             break
         take(m, allow_weak=True)
@@ -1111,7 +1113,7 @@ def _strip_credit(text: str) -> str:
             if _CREDIT_TOKEN_RE.match(two) and " " in two:
                 i += 2
                 continue
-            if toks[i] and _CREDIT_TOKEN_RE.match(toks[i]) and not (toks[i] in _OPENERS):
+            if toks[i] and _CREDIT_TOKEN_RE.match(toks[i]) and toks[i] not in _OPENERS:
                 i += 1
                 continue
             break
@@ -1391,8 +1393,9 @@ def _period_translators():
     """(word, line) translators for the period stage (budgeted; (None, None) offline/pytest)."""
     try:
         from pipeline.hindi_postfix import budgeted_translators
-        return budgeted_translators(max_calls=int(os.getenv("ALP_PERIOD_TRANSLATE_CALLS", "90")),
-                                    budget_s=float(os.getenv("ALP_PERIOD_TRANSLATE_BUDGET_S", "240")))
+        return budgeted_translators(max_calls=int(os.getenv("ALP_PERIOD_TRANSLATE_CALLS", "140")),
+                                    budget_s=float(os.getenv("ALP_PERIOD_TRANSLATE_BUDGET_S", "480")),
+                                    task="period")
     except Exception:
         return None, None
 

@@ -80,6 +80,9 @@ EN_TO_HI: Dict[str, str] = {
     "Election Commission of India": "भारत निर्वाचन आयोग",
     "Supreme Court of India": "भारत का सर्वोच्च न्यायालय",
     "Supreme Court": "सर्वोच्च न्यायालय",
+    "High Court": "उच्च न्यायालय",
+    "Lok Sabha": "लोक सभा",
+    "Rajya Sabha": "राज्य सभा",
     "Mishra Dhatu Nigam Limited": "मिश्र धातु निगम लिमिटेड",
     "Mishra Dhatu Nigam": "मिश्र धातु निगम",
     "Bhabha Atomic Research Centre": "भाभा परमाणु अनुसंधान केंद्र",
@@ -427,7 +430,13 @@ def _fix_mixed(en: str, hi: str, translator: Optional[Callable[[str], str]]) -> 
 
 
 def _numbers(s: str) -> set:
-    return set(re.findall(r"\d+(?:[.,]\d+)*", (s or "").translate(_DEVA_DIGITS).replace(",", "")))
+    vals = set()
+    for n in re.findall(r"\d+(?:[.,]\d+)*", (s or "").translate(_DEVA_DIGITS).replace(",", "")):
+        v = n.rstrip(".")
+        if "." in v:
+            v = v.rstrip("0").rstrip(".") or "0"
+        vals.add(v)
+    return vals
 
 
 def strict_problems(en: str, hi: str) -> List[str]:
@@ -617,7 +626,7 @@ def fix_edition(content: Dict[str, Any], mcq_data: Any = None, *,
     return stats
 
 
-def budgeted_translators(max_calls: int = 20, budget_s: float = 45.0
+def budgeted_translators(max_calls: int = 20, budget_s: float = 45.0, task: str = "general"
                          ) -> Tuple[Optional[Callable[[str], str]], Optional[Callable[[str], str]]]:
     """(word, line) translators over pipeline.ai_translator with a shared call/time budget.
     (None, None) under pytest or when the translator is unavailable."""
@@ -635,7 +644,7 @@ def budgeted_translators(max_calls: int = 20, budget_s: float = 45.0
         if box["n"] >= max_calls or time.monotonic() - box["t0"] > budget_s:
             return ""
         box["n"] += 1
-        res = translate_content(text, task="general")
+        res = translate_content(text, task=task)
         return res.get("translated_hi", "") if res.get("passed") else ""
 
     return _tr, _tr

@@ -53,7 +53,48 @@ class Agent:
             
             rejected = len(mcqs) - len(validated_mcqs)
             logging.info(f"[{self.name}] Validation: {len(validated_mcqs)}/{len(mcqs)} passed ({rejected} rejected)")
-            
+
+            # Replace any story whose MCQ was rejected from remaining verified reserves
+            # BEFORE checking minimum MCQ counts so a salvageable rejection doesn't crash Stage 17.
+            with_mcq = {str(m.get("event_id")) for m in validated_mcqs if m.get("event_id")}
+            kept = [i for i in items if str(i.get("event_id")) in with_mcq] if with_mcq else []
+            if rejected_mcqs and len(kept) < len(items):
+                from pipeline.content import (_build_pools, _evidence_text, _qkey,
+                                              refresh_content_summaries, renumber_mcqs)
+                from pipeline.mcq_builder import candidates_for_item, first_valid
+
+                reserves = [i for i in (content.get("reserve_items") or []) if isinstance(i, dict)]
+                used_eids = {str(i.get("event_id")) for i in kept if i.get("event_id")}
+                seen_q = {_qkey(m.get("question_en")) for m in validated_mcqs if m.get("question_en")}
+                pools = _build_pools(kept + reserves)
+                promoted_n = 0
+                remaining_reserves = []
+                for idx_r, res in enumerate(reserves):
+                    if len(kept) >= len(items):
+                        remaining_reserves.extend(reserves[idx_r:])
+                        break
+                    reid = str(res.get("event_id") or "")
+                    if reid and reid in used_eids:
+                        continue
+                    cands = candidates_for_item(res, _evidence_text(res), pools, kept + reserves)
+                    m_res, _ = first_valid(cands, res, seen_q)
+                    if m_res is not None:
+                        seen_q.add(_qkey(m_res.get("question_en")))
+                        if reid:
+                            used_eids.add(reid)
+                        kept.append(res)
+                        validated_mcqs.append(m_res)
+                        promoted_n += 1
+                    else:
+                        remaining_reserves.append(res)
+                if promoted_n:
+                    renumber_mcqs(validated_mcqs)
+                    logging.info(f"[{self.name}] promoted {promoted_n} reserve stor(y/ies) after Stage 17 rejection")
+                content["items"] = kept
+                content["reserve_items"] = remaining_reserves
+                refresh_content_summaries(content)
+                write_json_atomic(data_path(CONTENT_DIR, self.job_id), content)
+
             # CRITICAL: If validation returns 0 MCQs, this is a FAILURE
             if len(validated_mcqs) == 0:
                 error_msg = f"MCQ validation returned 0 valid MCQs out of {len(mcqs)} provided"
@@ -87,15 +128,14 @@ class Agent:
         # Save ONLY validated MCQs
         write_json_atomic(data_path(MCQ_DIR, self.job_id), validated_mcqs)
 
-        # Keep content and MCQs consistent: a story whose MCQ was rejected here
-        # would be skipped by the PDF renderer, so remove it from the edition
-        # (stage 16 already backfilled from reserves; this is a safety net).
+        # Keep content and MCQs aligned (if no reserve promotion happened above).
         with_mcq = {str(m.get("event_id")) for m in validated_mcqs if m.get("event_id")}
+        current_items = content.get("items", items)
         if with_mcq:
-            kept = [i for i in items if str(i.get("event_id")) in with_mcq]
-            if len(kept) < len(items):
+            kept = [i for i in current_items if str(i.get("event_id")) in with_mcq]
+            if len(kept) < len(current_items):
                 from pipeline.content import refresh_content_summaries
-                logging.warning(f"[{self.name}] removing {len(items) - len(kept)} stor(y/ies) left without a valid MCQ")
+                logging.warning(f"[{self.name}] removing {len(current_items) - len(kept)} stor(y/ies) left without a valid MCQ")
                 content["items"] = kept
                 refresh_content_summaries(content)
                 write_json_atomic(data_path(CONTENT_DIR, self.job_id), content)

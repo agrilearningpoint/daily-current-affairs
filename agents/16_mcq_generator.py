@@ -51,9 +51,14 @@ class Agent:
         target = len(items)
         logging.info(f"[{self.name}] Generating MCQs for {target} items ({len(reserves)} reserve(s))...")
 
+        from pipeline.mcq_examiner import examine_mcq
+
         def _check(m, item):
             ok, rej = validate_mcqs([m], [item])
-            return [] if ok else list(rej[0].get("errors") or ["rejected"])
+            if not ok:
+                return list(rej[0].get("errors") or ["rejected"])
+            verdict = examine_mcq(m, item, blind_verify=False)
+            return list(verdict.get("critical_errors") or []) if not verdict.get("passed", True) else []
 
         use_llm = llm_mode_enabled()
 
