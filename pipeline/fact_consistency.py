@@ -86,6 +86,16 @@ _MONTH_YEAR_RE = re.compile(
     r"(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+20\d{2})\b",
     re.I,
 )
+_DATE_SPAN_RE = re.compile(
+    r"\b(?:from|between|effective)\s+(?:\d{1,2}\s+)?(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+(?:\d{1,2},?\s*)?20\d{2}"
+    r"\s+(?:to|through|till|until|and|–|-|—)\s+"
+    r"(?:\d{1,2}\s+)?(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+(?:\d{1,2},?\s*)?20\d{2}\b",
+    re.I,
+)
+_DEADLINE_TOPIC_RE = re.compile(
+    r"\b(?:deadline|trq|tariff-?rate|last\s+date|cut-?off|import\s+period|imports?|quota[- ]free|valid\s+(?:till|until)|due\s+date|until\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec))\b",
+    re.I,
+)
 _DATE_ROLE_DEADLINE_RE = re.compile(r"\b(?:trq|deadline|registration|certificate|last\s+date|cut-?off)\b", re.I)
 _DATE_ROLE_WINDOW_RE = re.compile(r"\b(?:until|till|permitted\s+import|import\s+period|window|without\s+(?:volume|quantitative)\s+curbs|quota[- ]free)\b", re.I)
 _FORECAST_HEAD_RE = re.compile(r"\b(?:likely\s+to|may\s+\w+|expected\s+to|projects?|forecasts?|estimates?|could\s+\w+)\b", re.I)
@@ -217,12 +227,15 @@ def detect_story_contradictions(
             })
 
     # 3. Conflicting deadlines / target dates (e.g. March 31, 2027 vs July 2027 without distinct role labels)
+    # Strip explicit tenure/validity ranges ("from 8 December 2026 through 7 December 2027") so
+    # clean start-to-end date spans do not falsely trigger deadline ambiguity.
+    deadline_blob = _DATE_SPAN_RE.sub(" ", blob)
     dates_found = []
-    for tok in _MONTH_YEAR_RE.findall(blob):
+    for tok in _MONTH_YEAR_RE.findall(deadline_blob):
         nt = _norm_date_token(tok)
         if nt not in dates_found:
             dates_found.append(nt)
-    if len(dates_found) >= 2:
+    if len(dates_found) >= 2 and _DEADLINE_TOPIC_RE.search(blob):
         has_deadline_role = bool(_DATE_ROLE_DEADLINE_RE.search(blob))
         has_window_role = bool(_DATE_ROLE_WINDOW_RE.search(blob))
         # Different target dates in headline/MCQs without both roles explained -> ambiguity warning/error
