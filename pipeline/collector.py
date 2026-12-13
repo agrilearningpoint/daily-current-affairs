@@ -175,13 +175,67 @@ CATEGORY_ALIASES = {
     "agriculture_core": "Agriculture", "agriculture": "Agriculture", "agri": "Agriculture",
     "banking_finance": "Banking & Finance", "finance": "Banking & Finance",
     "economy_data": "Economy", "economy": "Economy", "govt_national": "National",
-    "international": "International", "science": "Science & Technology",
+    "international": "International", "science": "Science & Technology", "science_space": "Science & Technology",
     "environment": "Environment", "discovery": "National", "aggregator": "National",
     "health": "Science & Technology", "energy": "Environment", "education": "National",
     "defence": "National", "rural": "Agriculture", "cooperation": "Agriculture",
     "awards": "Awards & Honours", "appointments": "Awards & Honours", "sports": "Sports",
-    "important_days": "Important Days",
+    "important_days": "Important Days", "polity": "National", "judiciary": "National",
 }
+
+# 22-topic competitive-exam subcategory mapping (preserves 10 primary categories for downstream compatibility).
+SUBCATEGORY_RULES: list[tuple[str, re.Pattern]] = [
+    ("Space, ISRO and Important Missions", re.compile(r"\b(?:isro|pslv|gslv|lvm3|gaganyaan|chandrayaan|aditya-?l1|satellite|orbit|nasa|spacecraft)\b", re.I)),
+    ("Defence and Security", re.compile(r"\b(?:drdo|defen[cs]e|missile|iaf|navy|army|corvette|submarine|fighter\s+jet|exercise|coast\s+guard|security\s+forces)\b", re.I)),
+    ("Governance, Judiciary and Important Legal Developments", re.compile(r"\b(?:supreme\s+court|high\s+court|chief\s+justice|bench|verdict|judgment|tribunal|constitution\s+bench|writ|bail|court)\b", re.I)),
+    ("Indian Polity and Constitution", re.compile(r"\b(?:parliament|lok\s+sabha|rajya\s+sabha|bill|act|amendment|election\s+commission|president|governor|ordinance|article\s+\d+|committee)\b", re.I)),
+    ("Reports, Rankings and Indices", re.compile(r"\b(?:report|index|ranking|ranked|survey|statistics|mospi|hdr|gdp\s+growth|ease\s+of\s+doing|global\s+innovation|score)\b", re.I)),
+    ("Appointments and Resignations", re.compile(r"\b(?:appointed|appoints|sworn\s+in|assumes\s+charge|takes\s+charge|elected|resigns?|retired|ambassador|chairperson|governor\s+of\s+rbi)\b", re.I)),
+    ("Animal Husbandry, Fisheries and Food Processing", re.compile(r"\b(?:animal\s+husbandry|livestock|dairy|milk|fisheries|aquaculture|shrimp|poultry|veterinary|food\s+processing|fssai|mofpi)\b", re.I)),
+    ("Rural Development and Panchayati Raj", re.compile(r"\b(?:rural\s+development|panchayat|gram\s+sabha|mgnrega|lakhpati\s+didi|shg|self[-\s]help|village|co-?operative)\b", re.I)),
+    ("Education, Employment and Skill Development", re.compile(r"\b(?:education|university|ugc|aicte|nep|skill\s+india|employment|rozgar|recruitment|internship|scholarship|iit|iim)\b", re.I)),
+    ("Infrastructure, Transport and Energy", re.compile(r"\b(?:highway|expressway|railway|metro|port|sagarmala|airport|aviation|data\s+cent(?:er|re)|grid|power|solar|thermal|green\s+hydrogen|ev)\b", re.I)),
+    ("State Current Affairs", re.compile(r"\b(?:uttar\s+pradesh|up\s+cabinet|maharashtra|karnataka|tamil\s+nadu|gujarat|rajasthan|bihar|odisha|madhya\s+pradesh|assam|kerala|punjab|haryana|delhi)\b", re.I)),
+    ("Important Government and International Organisations", re.compile(r"\b(?:nabard|rbi|sebi|irdai|pfrda|npci|niti\s+aayog|aiib|adb|world\s+bank|imf|who|unesco|fao|wto|undp|ilo)\b", re.I)),
+]
+
+_PRIMARY_TO_SUBCATEGORY: dict[str, str] = {
+    "National": "National Current Affairs",
+    "International": "International Current Affairs",
+    "Economy": "Economy, Banking and Finance",
+    "Banking & Finance": "Economy, Banking and Finance",
+    "Government Schemes": "Government Schemes and Programmes",
+    "Science & Technology": "Science and Technology",
+    "Environment": "Environment, Climate and Biodiversity",
+    "Agriculture": "Agriculture and Farmers' Welfare",
+    "Awards & Honours": "Awards and Honours",
+    "Sports": "Sports",
+    "Important Days": "Important Days and Themes",
+}
+
+
+def infer_subcategory(text: str, category: str = "") -> str:
+    """Resolve granular 22-topic exam subcategory while preserving canonical primary category."""
+    blob = str(text or "")
+    for subcat, rx in SUBCATEGORY_RULES:
+        if rx.search(blob):
+            return subcat
+    return _PRIMARY_TO_SUBCATEGORY.get(category or infer_category(blob), "National Current Affairs")
+
+
+def exam_tags_for(text: str, category: str = "") -> list[str]:
+    """Tag relevant competitive exam families (UPSC/PCS, SSC/Railway, Banking, Agri/NABARD, UPSSSC)."""
+    blob = f" {text or ''} {category or ''} ".lower()
+    tags = {"UPSC/State PCS", "SSC/Railway"}
+    if any(k in blob for k in ("rbi", "sebi", "bank", "repo", "npci", "upi", "irdai", "pfrda", "loan", "credit", "gdp", "inflation", "aiib", "imf")):
+        tags.add("Banking/Insurance")
+    if any(k in blob for k in ("agri", "farmer", "kisan", "crop", "msp", "icar", "nabard", "dairy", "fisheries", "soil", "sugar", "food", "rural", "fci")):
+        tags.add("NABARD/FCI/AFO/AGTA/ICAR")
+    if any(k in blob for k in ("uttar pradesh", "up ", "lucknow", "gram panchayat", "lekhpal", "upsssc")):
+        tags.add("UPSSSC/UPPSC")
+    if any(k in blob for k in ("drdo", "isro", "army", "navy", "air force", "missile", "exercise", "security")):
+        tags.add("Defence/CDS")
+    return sorted(tags)
 
 
 @dataclass(frozen=True)
@@ -383,6 +437,8 @@ def classify_category_with_confidence(text: str, source_category: str = "") -> d
         conf = round(min(0.98, 0.55 + 0.12 * top_score + 0.08 * margin), 2)
     return {
         "category": cat,
+        "subcategory": infer_subcategory(text, category=cat),
+        "exam_tags": exam_tags_for(text, category=cat),
         "confidence": conf,
         "uncertain": uncertain,
         "needs_review": uncertain,

@@ -97,7 +97,29 @@ SCHEME_RE = re.compile(r"\b(?:scheme|yojana|abhiyaa?n|mission|programme|pm-[a-z]
 BIG_TICKET_RE = re.compile(
     r"\b(?:cabinet\s+approves?|khet\s+bachaa?o|international\s+maize\s+conference|omss|open\s+market\s+sale|"
     r"semicon(?:ductor)?\s+(?:2\.0|mission|india)|india\s+semiconductor\s+mission|msp\s+for|kharif\s+msp|rabi\s+msp|"
-    r"repo\s+rate|monetary\s+policy|union\s+budget|economic\s+survey|gdp\s+(?:growth|data|estimate))\b", re.I)
+    r"repo\s+rate|monetary\s+policy|union\s+budget|economic\s+survey|gdp\s+(?:growth|data|estimate)|"
+    r"constitution\s+bench|isro\s+(?:launches?|mission)|global\s+\w+\s+index|treaty\s+ratification)\b", re.I)
+
+# Balanced all-exam ecosystem signals (UPSC/PCS, SSC, Banking, Defence/Space, Polity/Judiciary, State CA)
+POLITY_JUDICIARY_RE = re.compile(
+    r"\b(?:supreme\s+court|high\s+court|constitution\s+bench|parliament|lok\s+sabha|rajya\s+sabha|"
+    r"bill\s+passed|constitutional\s+amendment|election\s+commission|niti\s+aayog|law\s+commission|"
+    r"finance\s+commission|cag|attorney\s+general)\b", re.I)
+SCIENCE_DEFENCE_RE = re.compile(
+    r"\b(?:isro|drdo|barc|csir|chandrayaan|gaganyaan|aditya|pslv|gslv|lvm3|satellite|missile|"
+    r"bilateral\s+exercise|naval\s+exercise|submarine|corvette|ai\s+mission|quantum\s+mission|semiconductor)\b", re.I)
+REPORT_APPOINTMENT_RE = re.compile(
+    r"\b(?:index|ranking|world\s+bank|imf|undp|unesco|who|fao|wto|appointed\s+as|sworn\s+in|"
+    r"padma|bharat\s+ratna|sahitya\s+akademi|nobel|world\s+day|international\s+day|national\s+day)\b", re.I)
+INFRA_ENV_RE = re.compile(
+    r"\b(?:biodiversity|ramsar|tiger\s+reserve|climate\s+(?:summit|treaty)|high\s+seas\s+treaty|"
+    r"sagarmala|bharatmala|green\s+hydrogen|solar\s+mission|pm\s+surya\s+ghar|vande\s+bharat|"
+    r"corridor|renewable\s+energy|up\s+cabinet|state\s+cabinet)\b", re.I)
+LOCAL_TRIVIA_RE = re.compile(
+    r"\b(?:shriram\s+properties|prestige\s+estates|independent\s+director\s+on\s+(?:its\s+)?board|"
+    r"quarterly\s+net\s+profit|ipo\s+subscription|shareholders?\s+approve|dividends?\s+declared|"
+    r"bollywood|celebrity|box\s+office|tv\s+serial|viral\s+video|instagram\s+reel|traffic\s+snarl|"
+    r"chain\s+snatch|theft\s+case)\b", re.I)
 _OFFICIAL_HOSTS_RE = re.compile(r"(?:pib\.gov\.in|rbi\.org\.in|agricoop|icar\.(?:gov|org)\.in|nabard\.org|"
                                 r"pmindia\.gov\.in|cabsec|ddnews\.gov\.in|newsonair)", re.I)
 BOOST_CAP = 40
@@ -143,6 +165,8 @@ def drop_reason(item: Dict[str, Any]) -> str:
         return "opinion piece"
     if not official and CRIME_RE.search(head):
         return "crime"
+    if LOCAL_TRIVIA_RE.search(head):
+        return "corporate/trivia noise without competitive-exam relevance"
     if FOREIGN_CONFLICT_RE.search(head) and not _INDIA_RE.search(head):
         return "foreign conflict without India angle"
     return ""
@@ -171,20 +195,49 @@ def boost(item: Dict[str, Any]) -> int:
         pts += 15
     if agri_terms(head):
         pts += 10
+    if POLITY_JUDICIARY_RE.search(both):
+        pts += 15
+    if SCIENCE_DEFENCE_RE.search(both):
+        pts += 15
+    if REPORT_APPOINTMENT_RE.search(both):
+        pts += 12
+    if INFRA_ENV_RE.search(both):
+        pts += 12
     if _OFFICIAL_HOSTS_RE.search(_url(item)):
         pts += 5
     return min(BOOST_CAP, pts)
 
 
 def is_boosted(item: Dict[str, Any]) -> bool:
-    """The exam's core: Cabinet, agriculture ministry / ICAR, RBI agri credit, schemes."""
+    """The exam's core: Cabinet, Polity/Judiciary, Science/Defence, Banking/Economy, Schemes, Agriculture."""
     head, body = _text(item, 400)
     both = f"{head} {body}"
     if drop_reason(item):
         return False
     return bool(CABINET_RE.search(both) or AGRI_MINISTRY_RE.search(both) or BIG_TICKET_RE.search(both)
+                or POLITY_JUDICIARY_RE.search(both) or SCIENCE_DEFENCE_RE.search(both)
+                or REPORT_APPOINTMENT_RE.search(both) or INFRA_ENV_RE.search(both)
                 or (BANK_AGRI_RE.search(head) and agri_terms(both))
                 or SCHEME_RE.search(head) or agri_terms(head))
+
+
+def exam_coverage_breakdown(item: Dict[str, Any]) -> Dict[str, Any]:
+    """Transparent scoring breakdown explaining exam-value across all competitive exam streams."""
+    head, body = _text(item, 400)
+    both = f"{head} {body}"
+    return {
+        "base_importance": float(item.get("importance_score") or 0),
+        "all_exam_boost": boost(item),
+        "exam_score": exam_score(item),
+        "drop_reason": drop_reason(item),
+        "is_official": bool(_OFFICIAL_HOSTS_RE.search(_url(item)) or CABINET_RE.search(both)),
+        "streams": {
+            "upsc_pcs": bool(CABINET_RE.search(both) or POLITY_JUDICIARY_RE.search(both) or INFRA_ENV_RE.search(both) or SCHEME_RE.search(both)),
+            "banking_insurance": bool(BANK_AGRI_RE.search(both) or re.search(r"\b(?:sebi|irdai|pfrda|npci|upi|gdp|repo)\b", both, re.I)),
+            "ssc_railway": bool(REPORT_APPOINTMENT_RE.search(both) or SCIENCE_DEFENCE_RE.search(both) or SCHEME_RE.search(both)),
+            "agriculture_specialist": bool(AGRI_MINISTRY_RE.search(both) or agri_terms(both) > 0),
+        },
+    }
 
 
 def exam_score(item: Dict[str, Any]) -> float:

@@ -22,15 +22,34 @@ from typing import Any, Dict, List, Optional
 logger = logging.getLogger("pipeline.pdf_visual_qa")
 
 
+def _build_contact_sheet(page_images: List[Any], out_path: Path, cols: int = 4) -> Optional[str]:
+    """Assemble compact grid contact sheet of all rendered pages for visual QA audit."""
+    if not page_images:
+        return None
+    from PIL import Image
+
+    tw, th = 220, 310
+    rows = -(-len(page_images) // cols)
+    sheet = Image.new("RGB", (cols * tw, rows * th), (245, 247, 250))
+    for i, im in enumerate(page_images):
+        thumb = im.resize((tw - 8, th - 8))
+        r, c = divmod(i, cols)
+        sheet.paste(thumb, (c * tw + 4, r * th + 4))
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(out_path, "PNG", optimize=True)
+    return str(out_path)
+
+
 def inspect_pdf_visuals(
     pdf_path: Path | str,
     *,
     dpi: int = 110,
     preview_dir: Optional[Path] = None,
-    max_pages: int = 60,
+    max_pages: int = 200,
     edge_px: int = 4,
+    contact_sheet: bool = True,
 ) -> Dict[str, Any]:
-    """Render PDF pages and run pixel-level visual QA checks.
+    """Render all PDF pages and run pixel-level visual QA checks.
 
     Returns dict:
         {
@@ -39,7 +58,9 @@ def inspect_pdf_visuals(
           "pages_rendered": int,
           "blank_visual_pages": List[int],
           "edge_clip_pages": List[int],
+          "footer_overlap_pages": List[int],
           "preview_paths": List[str],
+          "contact_sheet_path": Optional[str],
           "issues": List[Dict[str, Any]],
         }
     """
@@ -50,7 +71,9 @@ def inspect_pdf_visuals(
         "pages_rendered": 0,
         "blank_visual_pages": [],
         "edge_clip_pages": [],
+        "footer_overlap_pages": [],
         "preview_paths": [],
+        "contact_sheet_path": None,
         "issues": [],
     }
     if not pdf_path.is_file():
@@ -80,6 +103,7 @@ def inspect_pdf_visuals(
             preview_dir.mkdir(parents=True, exist_ok=True)
 
         preview_indices = {0, 1, min(total - 1, 2), total - 1} if total > 0 else set()
+        rendered_thumbs: List[Any] = []
 
         for idx in range(total):
             page = doc[idx]
@@ -87,6 +111,8 @@ def inspect_pdf_visuals(
             img = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
             gray = img.convert("L")
             out["pages_rendered"] += 1
+            if preview_dir is not None and contact_sheet:
+                rendered_thumbs.append(img.copy())
 
             # Save key preview PNGs
             if preview_dir is not None and idx in preview_indices:
@@ -99,7 +125,7 @@ def inspect_pdf_visuals(
             if stat.mean[0] > 253.5 and stat.stddev[0] < 4.5:
                 out["blank_visual_pages"].append(idx + 1)
 
-            # 2. Horizontal body edge clip check (skip cover page idx=0 and top/bottom running header/footer bands ~8%)
+            # 2. Horizontal body edge clip & footer collision checks (skip cover page idx=0)
             if idx > 0 and pix.width > 20 and pix.height > 80:
                 y_top = max(1, int(pix.height * 0.08))
                 y_bot = min(pix.height - 1, int(pix.height * 0.92))
@@ -107,23 +133,39 @@ def inspect_pdf_visuals(
                 right_body = gray.crop((pix.width - edge_px, y_top, pix.width, y_bot))
                 if ImageStat.Stat(left_body).extrema[0][0] < 60 or ImageStat.Stat(right_body).extrema[0][0] < 60:
                     out["edge_clip_pages"].append(idx + 1)
+                # Seam right above footer bar (~93.5%-95.2% of page height) must remain clean gutter
+                seam_top = max(y_bot, int(pix.height * 0.935))
+                seam_bot = min(pix.height - 1, int(pix.height * 0.952))
+                if seam_bot > seam_top:
+                    seam = gray.crop((int(pix.width * 0.08), seam_top, int(pix.width * 0.92), seam_bot))
+                    if ImageStat.Stat(seam).extrema[0][0] < 40 and ImageStat.Stat(seam).stddev[0] > 30:
+                        out["footer_overlap_pages"].append(idx + 1)
+
+        if preview_dir is not None and contact_sheet and rendered_thumbs:
+            out["contact_sheet_path"] = _build_contact_sheet(rendered_thumbs, Path(preview_dir) / "contact_sheet.png")
 
         if out["blank_visual_pages"]:
             out["issues"].append({
-                "severity": "warning",
+                "severity": "error",
                 "code": "visual_blank_pages",
                 "message": f"Visual render shows blank page(s): {out['blank_visual_pages'][:5]}",
                 "pages": out["blank_visual_pages"],
             })
         if out["edge_clip_pages"]:
             out["issues"].append({
-                "severity": "warning",
+                "severity": "error",
                 "code": "visual_edge_clipping",
                 "message": f"Dark text/ink touches horizontal margin on page(s): {out['edge_clip_pages'][:5]}",
                 "pages": out["edge_clip_pages"],
             })
-        # Critical failure only if multiple pages rendered visually blank
-        if len(out["blank_visual_pages"]) >= 2:
+        if out["footer_overlap_pages"]:
+            out["issues"].append({
+                "severity": "warning",
+                "code": "visual_footer_overlap",
+                "message": f"Body ink approaches footer seam on page(s): {out['footer_overlap_pages'][:5]}",
+                "pages": out["footer_overlap_pages"],
+            })
+        if out["blank_visual_pages"] or out["edge_clip_pages"]:
             out["passed"] = False
 
     except Exception as exc:
