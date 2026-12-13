@@ -634,7 +634,10 @@ def _build_once(content: Dict[str, Any], mcqs: List[Dict[str, Any]], output_path
 
     doc = SimpleDocTemplate(output_path, pagesize=A4, leftMargin=30 * pt, rightMargin=30 * pt,
                             topMargin=62 * pt, bottomMargin=44 * pt,
-                            title=title, author="Agri Learning Point")
+                            title=title, author="Agri Learning Point — By Satyam Sir & Team",
+                            subject=f"{kind.title()} Bilingual Current Affairs (All Competitive Exams) — {date_display or title}",
+                            creator="Agri Learning Point Publishing Engine",
+                            keywords=["Current Affairs", kind.title(), "UPSC", "PCS", "SSC", "Banking", "Agriculture", "Hindi", "English"])
     saved_label, saved_date = G.HEADER_LABEL, G.CURRENT_COVER_DATE
     G.HEADER_LABEL = f"AGRI LEARNING POINT  |  {kind.upper()} CURRENT AFFAIRS"
     G.CURRENT_COVER_DATE = date_display.upper()

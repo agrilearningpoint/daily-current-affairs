@@ -2528,11 +2528,11 @@ class MagazineCover(Flowable):
         c.setFillColor(COVER_NAVY); c.setFont(FONT_BOLD, FS_CHAPTER)
         c.drawRightString(W - M, H - 66, self.date_display.strip())
         c.setStrokeColor(COVER_NAVY); c.setLineWidth(2.2); c.line(M, H - 78, W - M, H - 78)
-        c.setStrokeColor(COVER_RED); c.setLineWidth(0.8); c.line(M, H - 82, W - M, H - 82)
+        c.setStrokeColor(COLORS["gold_accent"]); c.setLineWidth(0.9); c.line(M, H - 82, W - M, H - 82)
         c.setFillColor(COVER_MUTED); c.setFont(FONT_SEMI, FS_FOOTER)
-        c.drawString(M, H - 96, "Agriculture & Competitive Exam Preparation  •  BY SATYAM SIR & TEAM")
+        c.drawString(M, H - 96, "All Competitive Exams  •  BY SATYAM SIR & TEAM")
         n_q = sum(len(ms) for _it, ms in units)
-        c.drawRightString(W - M, H - 96, f"UPSSSC AGTA • IBPS AFO • ICAR  •  {len(units)} stories  •  {n_q} MCQs")
+        c.drawRightString(W - M, H - 96, f"UPSC • PCS • SSC • Banking • Agri  •  {len(units)} stories  •  {n_q} MCQs")
 
         # ---- Hero (top story) -----------------------------------------------
         hero_idx = 0
@@ -2792,6 +2792,11 @@ def _generate_pdf_once(
         rightMargin=30 * pt,
         topMargin=62 * pt,     # clears the 50pt running-header band (index title was clipped)
         bottomMargin=44 * pt,  # clears the 34pt footer band
+        title=f"Agri Learning Point — Current Affairs ({date_display})",
+        author="Agri Learning Point — By Satyam Sir & Team",
+        subject=f"Daily Bilingual Current Affairs (All Competitive Exams) — {date_display}",
+        creator="Agri Learning Point Publishing Engine",
+        keywords=["Current Affairs", "UPSC", "State PCS", "SSC", "Banking", "Railway", "NABARD", "AGTA", "AFO", "Hindi", "English"],
     )
 
     story: List[Flowable] = []
@@ -2841,18 +2846,32 @@ def _generate_pdf_once(
             story.append(CondPageBreak(220 * pt))
 
         cat = str(it.get("category", "National")).upper()
+        subcat = _clean_text_for_display(it.get("subcategory") or "")
+        cat_accent_map = {
+            "AGRICULTURE": HexColor("#1B5E20"),
+            "BANKING & FINANCE": HexColor("#1E3A8A"),
+            "ECONOMY": HexColor("#0F766E"),
+            "GOVERNMENT SCHEMES": HexColor("#92400E"),
+            "INTERNATIONAL": HexColor("#4C1D95"),
+            "SCIENCE & TECHNOLOGY": HexColor("#0369A1"),
+            "ENVIRONMENT": HexColor("#15803D"),
+            "AWARDS & HONOURS": HexColor("#B45309"),
+            "SPORTS": HexColor("#991B1B"),
+        }
+        cat_accent = cat_accent_map.get(cat, COLORS["badge_text"])
         headline_en = _clean_text_for_display(it.get("headline_en", ""))
         static_pairs = _extract_static_gk_pairs(it, unit_mcqs[0], seen_edition_facts=seen_edition_gk)
 
-        # Unit header: small category tag, then the story headline at chapter size.
+        # Unit header: small category tag (with subcategory if informative), then headline.
+        tag_label = f"{cat}   •   {subcat.upper()}" if (subcat and subcat.lower() != cat.lower()) else cat
         pill_w = PRINT_W - 15 * pt
         pill = Table([
             [text_flowable(
-                f"{cat}   •   STORY {u_idx + 1} OF {len(units)}",
+                f"{tag_label}   •   STORY {u_idx + 1} OF {len(units)}",
                 STYLES["section_tag"],
                 width=pill_w,
                 bg=COLORS["badge_bg"],
-                markup=f"<b>{_safe(cat)}</b>   •   STORY {u_idx + 1} OF {len(units)}",
+                markup=f"<b>{_safe(tag_label)}</b>   •   STORY {u_idx + 1} OF {len(units)}",
             )],
             [text_flowable(
                 headline_en,
@@ -2864,7 +2883,7 @@ def _generate_pdf_once(
         ], colWidths=[PRINT_W])
         pill.setStyle(TableStyle([
             ("BACKGROUND", (0, 0), (-1, -1), COLORS["badge_bg"]),
-            ("LINEBEFORE", (0, 0), (0, -1), 3, COLORS["badge_text"]),
+            ("LINEBEFORE", (0, 0), (0, -1), 3.5, cat_accent),
             ("TOPPADDING", (0, 0), (-1, -1), 3),
             ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
             ("LEFTPADDING", (0, 0), (-1, -1), 9),
@@ -2896,7 +2915,8 @@ def _generate_pdf_once(
                     header_elements.append(text_flowable(src_line, STYLES["caption"], markup=f"<i>{_safe(src_line)}</i>"))
                 header_elements.append(Spacer(PRINT_W, 4 * pt))
                 header_elements += _unit_photo_block(it)
-                story.extend(header_elements)
+            else:
+                header_elements = []
 
             # Keep only Question + options + answer together (prevents 500pt orphan block)
             ques_block: List[Flowable] = []
@@ -2925,7 +2945,19 @@ def _generate_pdf_once(
                 ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
             ]))
             ques_block.append(ans)
-            story.append(KeepTogether(ques_block))
+            if first_in_unit and header_elements:
+                # Never orphan a story headline at the bottom of a page without its first question.
+                try:
+                    comb_h = sum(f.wrap(PRINT_W, PAGE_H)[1] for f in (header_elements + ques_block))
+                except Exception:
+                    comb_h = PAGE_H
+                if comb_h <= PAGE_H * 0.78:
+                    story.append(KeepTogether(header_elements + ques_block))
+                else:
+                    story.append(KeepTogether(header_elements))
+                    story.append(KeepTogether(ques_block))
+            else:
+                story.append(KeepTogether(ques_block))
             story.append(Spacer(PRINT_W, 6 * pt))
             answer_key.append((q_idx, correct_ltr, it))
 
