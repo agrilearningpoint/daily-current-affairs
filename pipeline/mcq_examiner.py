@@ -166,6 +166,17 @@ def examine_mcq(
     crit.extend(c1 + c2 + c3)
     warn.extend(w1 + w2 + w3)
 
+    if ci:
+        try:
+            from pipeline.fact_consistency import detect_story_contradictions
+            for fi in detect_story_contradictions(ci, [m]):
+                if fi.get("severity") == "error":
+                    crit.append(f"examiner: {fi.get('message')}")
+                else:
+                    warn.append(f"examiner: {fi.get('message')}")
+        except Exception:
+            pass
+
     if blind_verify and not crit:
         chosen = _ai_blind_audit(m, ci)
         if chosen and chosen != str(m.get("correct") or ""):

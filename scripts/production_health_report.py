@@ -305,9 +305,27 @@ def collect_production_health(root: Path = ROOT) -> Dict[str, Any]:
         if len(v) > 1 and len(set(v)) == len(v)
     }
 
+    last_by_type: Dict[str, Any] = {}
+    pin_data = _read_json(root / "state" / "pin_verification.json", {}) or {}
+    pin_recs = pin_data.get("records", {}) if isinstance(pin_data, dict) else {}
+    pinned_jobs = {
+        str(v.get("job_id") or "")
+        for v in (pin_recs.values() if isinstance(pin_recs, dict) else ())
+        if isinstance(v, dict) and str(v.get("status") or "").lower() == "verified"
+    }
+    for wt in ("daily", "weekly", "monthly"):
+        succ = [j for j in sorted(jobs_map) if _job_type(j, jobs_map[j]) == wt and str(jobs_map[j].get("status") or "").lower() == "success"]
+        last_jid = succ[-1] if succ else None
+        last_by_type[wt] = {
+            "last_successful_edition": last_jid,
+            "telegram_verified": last_jid in pub_by_job_hashes if last_jid else False,
+            "pin_verified": last_jid in pinned_jobs if last_jid else False,
+        }
+
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "workflows": workflows_out,
+        "edition_health_by_type": last_by_type,
         "failure_by_stage": dict(failure_by_stage),
         "unresolved_jobs": unresolved_jobs,
         "auto_heal": {

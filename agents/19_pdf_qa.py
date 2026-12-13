@@ -43,7 +43,7 @@ import sys
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
@@ -1228,6 +1228,73 @@ def check_repeated_lines(report: QAReport, doc: "fitz.Document", min_len: int = 
     return reps
 
 
+def check_orphan_headings(report: QAReport, doc: "fitz.Document") -> None:
+    """Detect section/story headings stranded at the very bottom of a page."""
+    orphan_pages: List[int] = []
+    heading_re = re.compile(r"(?:STORY\s+\d+\s+OF\s+\d+|Explanation\s*\|\s*व्याख्या|Static\s+GK\s*\()", re.I)
+    try:
+        for idx, page in enumerate(doc, 1):
+            if idx == 1:
+                continue
+            height = float(page.rect.height)
+            blocks = page.get_text("blocks")
+            body = [b for b in blocks if len(b) >= 5 and 50 <= b[1] and b[3] <= height - 45 and str(b[4]).strip()]
+            if not body:
+                continue
+            body.sort(key=lambda b: b[1])
+            last = body[-1]
+            if last[1] > height * 0.84 and heading_re.search(str(last[4])):
+                orphan_pages.append(idx)
+    except Exception:
+        return
+    if orphan_pages:
+        report.add("warning", "orphan_heading",
+                   f"Section/story heading near page bottom on page(s): {orphan_pages[:5]}",
+                   pages=orphan_pages)
+
+
+def check_pdf_metadata(report: QAReport, pdf_path: Path) -> None:
+    """Verify PDF embeds standard publication metadata (Title / Author)."""
+    try:
+        doc = open_pdf_document(pdf_path)
+    except Exception:
+        return
+    try:
+        meta = getattr(doc, "metadata", None) or {}
+        if isinstance(meta, dict) and not (meta.get("title") or "").strip():
+            report.add("info", "missing_pdf_metadata", "PDF metadata title is empty")
+    finally:
+        try:
+            doc.close()
+        except Exception:
+            pass
+
+
+def check_story_contradictions(
+    report: QAReport,
+    items: Sequence[Dict[str, Any]],
+    mcqs: Optional[Sequence[Dict[str, Any]]] = None,
+) -> None:
+    """Fail closed when mandatory factual contradictions exist across story & MCQs."""
+    try:
+        from pipeline.fact_consistency import detect_story_contradictions
+    except Exception:
+        return
+    by_eid: Dict[str, List[Dict[str, Any]]] = {}
+    for m in mcqs or ():
+        if isinstance(m, dict):
+            by_eid.setdefault(str(m.get("event_id") or ""), []).append(m)
+    for it in items or ():
+        if not isinstance(it, dict):
+            continue
+        eid = str(it.get("event_id") or "")
+        for issue in detect_story_contradictions(it, by_eid.get(eid, [])):
+            sev = "error" if issue.get("severity") == "error" else "warning"
+            report.add(sev, "factual_contradiction",
+                       f"[{eid or 'story'}] {issue.get('message')}",
+                       detail_code=issue.get("code"))
+
+
 def run_qa(pdf_path: Path | str, min_mcq_count: int = MIN_MCQ_COUNT,
            item_count: Optional[int] = None,
            selected_items: Optional[List[Dict[str, Any]]] = None,
@@ -1262,6 +1329,7 @@ def run_qa(pdf_path: Path | str, min_mcq_count: int = MIN_MCQ_COUNT,
         check_mcqs(report, text, min_mcq_count)
         check_urls(report, text)
         check_visual_overflow(report, doc)
+        check_orphan_headings(report, doc)
         if job_type in ("weekly", "monthly"):
             check_repeated_lines(report, doc)
         if selected_items:
@@ -1423,6 +1491,9 @@ def main() -> int:
 
     if content_path is not None and isinstance(locals().get("content"), dict):
         check_hindi_edition_quality(report, locals().get("content"), mcq_list_for_audit or None)
+
+    check_story_contradictions(report, edition_items, mcq_list_for_audit or None)
+    check_pdf_metadata(report, pdf)
 
     # Save report + signed release gate approval
     report_file = ctx.qa_report_path()

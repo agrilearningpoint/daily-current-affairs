@@ -34,7 +34,7 @@ QB_MAX = int(os.getenv("ALP_QUICK_BITES_MAX", "40"))
 AGRI_MAX = int(os.getenv("ALP_AGRI_CORNER_MAX", "6"))
 MIN_RELEVANCE = float(os.getenv("ALP_QUICK_BITES_MIN_RELEVANCE", "20"))
 BATCH_SIZE = int(os.getenv("ALP_AUTO_SECTIONS_BATCH", "10"))
-EN_MAX_CHARS = 230
+EN_MAX_CHARS = 165
 
 # Exam categories (order = order of the bands in the PDF).
 CATEGORIES: List[Tuple[str, str]] = [
@@ -199,10 +199,13 @@ def two_line_text(item: Dict[str, Any], limit: int = EN_MAX_CHARS) -> str:
     summary = _norm(item.get("raw_facts") or item.get("summary") or "")
     summary = summary.split(" | Also reported:")[0]
     head_words = {w for w in _tokens(head) if len(w) >= 4}
+    head_tok = _tokens(head)
     for sent in _sentences(summary)[:3]:
-        if len(sent) < 40 or _JUNK_SENT_RE.search(sent) or _jaccard(sent, head) > 0.55:
+        sent_tok = _tokens(sent)
+        containment = (len(head_tok & sent_tok) / len(head_tok)) if head_tok else 0.0
+        if len(sent) < 40 or _JUNK_SENT_RE.search(sent) or _jaccard(sent, head) >= 0.42 or containment >= 0.65:
             continue
-        if head_words and not (head_words & _tokens(sent)):
+        if head_words and not (head_words & sent_tok):
             break  # a sentence from another paragraph/story (spliced "Velu for the party's ..." line)
         if len(out) + 1 + len(sent) <= limit and sent.endswith((".", "!", "?")):
             out = f"{out} {sent}"
@@ -511,16 +514,24 @@ def build_sections(content: Dict[str, Any], candidates: Sequence[Dict[str, Any]]
     # ---- Agriculture Corner ------------------------------------------------
     agri_pool = [it for it in pool if is_agri(it)]
     agri_new = _pick(agri_pool, unit_heads, AGRI_MAX, rare=rare)
+    # Never copy an entire main story verbatim into Agriculture Corner; only when
+    # distinct non-unit agri news is scarce (<2), include a concise cross-reference
+    # highlighting the specialist exam fact rather than duplicating headline prose.
     agri_unit_rows = []
-    for u in units:
-        if is_agri(u) and len(agri_unit_rows) + len(agri_new) < AGRI_MAX + 2:
-            en = clean_headline(u.get("headline_en"))
-            hi = re.sub(r"^\s*(?:>>|>)\s*", "", _norm(u.get("headline_hi")))
-            ol = next((o for o in content.get("one_liners") or [] if isinstance(o, dict)
-                       and o.get("event_id") == u.get("event_id")), None)
-            if en and hi and re.search(r"[\u0900-\u097F]", hi):
-                agri_unit_rows.append({"en": en.rstrip(".") + ".", "hi": hi.rstrip("।. ") + "।",
-                                       "event_id": u.get("event_id"), "from_unit": True})
+    if len(agri_new) < 2:
+        for idx_u, u in enumerate(units, 1):
+            if is_agri(u) and len(agri_unit_rows) + len(agri_new) < AGRI_MAX:
+                ref_en = _norm(u.get("exam_fact_en") or "")
+                ref_hi = re.sub(r"^\s*(?:>>|>)\s*", "", _norm(u.get("exam_fact_hi") or ""))
+                if not ref_en or _jaccard(ref_en, clean_headline(u.get("headline_en"))) >= 0.7:
+                    continue
+                if ref_en and ref_hi and re.search(r"[\u0900-\u097F]", ref_hi):
+                    agri_unit_rows.append({
+                        "en": f"[Q{idx_u} Specialist Fact] {ref_en.rstrip('.')}." if not ref_en.startswith("[") else ref_en,
+                        "hi": f"[Q{idx_u} विशेष तथ्य] {ref_hi.rstrip('।. ')}।" if not ref_hi.startswith("[") else ref_hi,
+                        "event_id": u.get("event_id"),
+                        "from_unit": True,
+                    })
 
     # ---- Quick Bites pool (non-agri, relevance floor) -----------------------
     qb_pool = [it for it in pool if not is_agri(it) and _relevance(it) >= MIN_RELEVANCE]
@@ -575,8 +586,11 @@ def build_sections(content: Dict[str, Any], candidates: Sequence[Dict[str, Any]]
         content["agri_corner"] = {"items": agri_items, "static_gk": agri_static_gk(texts)}
     else:
         content.pop("agri_corner", None)
+    dedup_stats = dedupe_sections_against_main(content)
+    bites = content.get("quick_bites") or []
+    agri_items = (content.get("agri_corner") or {}).get("items") or []
     stats.update(quick_bites=len(bites), agri_items=len(agri_items), translation_requested=len(lines),
-                 translated=len(hi_map), dropped_no_hindi=dropped,
+                 translated=len(hi_map), dropped_no_hindi=dropped, cross_section_dedup=dedup_stats,
                  seconds=round(time.monotonic() - t0, 1),
                  categories={c: sum(1 for b in bites if b["category_en"] == c) for c, _h in CATEGORIES})
     if 0 < len(bites) < QB_MIN:
@@ -634,4 +648,60 @@ def generate_distinct_one_liner(story: Dict[str, Any]) -> Tuple[str, str]:
             return (condensed, hi[:140])
 
     return (clean_h[:135], str(story.get("headline_hi") or "").lstrip("> ")[:140])
+
+
+def dedupe_sections_against_main(content: Dict[str, Any]) -> Dict[str, int]:
+    """Ensure cross-section uniqueness across Main Stories, Agri Corner, Quick Bites, and One-Liners."""
+    main_heads = [clean_headline(it.get("headline_en")) for it in (content.get("items") or []) if isinstance(it, dict)]
+    main_ids = {str(it.get("event_id") or "") for it in (content.get("items") or []) if isinstance(it, dict) and it.get("event_id")}
+    dropped = {"agri_corner": 0, "quick_bites": 0, "one_liners": 0}
+
+    ac = content.get("agri_corner") or {}
+    if isinstance(ac, dict) and isinstance(ac.get("items"), list):
+        kept_ac = []
+        seen_ac = list(main_heads)
+        for row in ac["items"]:
+            if not isinstance(row, dict):
+                continue
+            txt = clean_headline(row.get("en"))
+            if not row.get("from_unit") and any(same_event(txt, mh) for mh in seen_ac):
+                dropped["agri_corner"] += 1
+                continue
+            seen_ac.append(txt)
+            kept_ac.append(row)
+        ac["items"] = kept_ac
+
+    bites = content.get("quick_bites")
+    if isinstance(bites, list):
+        kept_qb = []
+        seen_qb = list(main_heads) + [clean_headline(a.get("en")) for a in (ac.get("items") or []) if isinstance(a, dict)]
+        for row in bites:
+            if not isinstance(row, dict):
+                continue
+            eid = str(row.get("event_id") or "")
+            txt = clean_headline(row.get("en"))
+            if (eid and eid in main_ids) or any(same_event(txt, sh) for sh in seen_qb):
+                dropped["quick_bites"] += 1
+                continue
+            seen_qb.append(txt)
+            kept_qb.append(row)
+        if kept_qb:
+            content["quick_bites"] = kept_qb
+        else:
+            content.pop("quick_bites", None)
+
+    ol = content.get("one_liners")
+    if isinstance(ol, list):
+        kept_ol = []
+        seen_ol: List[str] = []
+        for row in ol:
+            txt = clean_headline(row.get("en") if isinstance(row, dict) else row)
+            if txt and any(same_event(txt, sh) for sh in seen_ol):
+                dropped["one_liners"] += 1
+                continue
+            if txt:
+                seen_ol.append(txt)
+            kept_ol.append(row)
+        content["one_liners"] = kept_ol
+    return dropped
 

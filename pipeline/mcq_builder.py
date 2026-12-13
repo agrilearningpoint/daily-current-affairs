@@ -309,9 +309,19 @@ def org_pool_mcq(ci: Dict[str, Any], evidence: str) -> Optional[Dict[str, Any]]:
             if not hit:
                 continue
             correct = (hit, hi)
+            # Do not strip one organisation out of a multi-party headline (e.g.
+            # "NABARD and AIIB Inks USD 200M Loan" -> "and AIIB Inks...").
+            other_org_acronyms = [
+                tok for tok in re.findall(r"\b[A-Z]{2,8}\b", headline)
+                if tok not in {hit, short, "USD", "INR", "FY", "PM", "CM", "UP", "GDP", "MSP", "TRQ", "MW", "GW"}
+            ]
+            if re.search(rf"(?<![A-Za-z])(?:{re.escape(hit)}|{re.escape(full)})\b\s*(?:and|&|with)\s+[A-Z]", headline, re.I) or (
+                other_org_acronyms and re.search(rf"\b(?:and|&|with)\s+(?:{re.escape(hit)}|{re.escape(full)})\b", headline, re.I)
+            ):
+                continue
             stem_en = _strip_term(headline, {hit, full, short})
             stem_hi = _strip_term(headline_hi, {short, hi.split("(")[0].strip()})
-            if len(stem_en) < 12 or hit.lower() in stem_en.lower():
+            if len(stem_en) < 12 or hit.lower() in stem_en.lower() or re.match(r"^(?:and|&|with)\b", stem_en, re.I):
                 continue
             use_acr = bool(short) and hit == short
             others = []

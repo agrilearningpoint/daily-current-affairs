@@ -942,13 +942,24 @@ def _build_entry(it, stats):
     orgs = [e for e in _extract_entities(raw_facts + " " + title_en) if len(e) > 3][:4]
     nums = _clean_nums(raw_facts + " " + title_en)[:5]
 
-    return {
+    what_en = kps_en[0] if kps_en else title_en
+    what_hi = key_points_hi[0] if key_points_hi else headline_hi
+    why_en = kps_en[1] if len(kps_en) > 1 else ""
+    why_hi = key_points_hi[1] if len(key_points_hi) > 1 else ""
+
+    entry = {
         "event_id": event_id,
         "category": it.get("category") or "National",
+        "subcategory": it.get("subcategory") or "",
+        "exam_tags": list(it.get("exam_tags") or []),
         "headline_en": HEADLINE_PREFIX + title_en,
         "headline_hi": (HEADLINE_PREFIX + headline_hi) if headline_hi else "",
-        "summary_en": kps_en[0] if kps_en else title_en,
-        "summary_hi": key_points_hi[0] if key_points_hi else headline_hi,
+        "summary_en": what_en,
+        "summary_hi": what_hi,
+        "what_happened_en": what_en,
+        "what_happened_hi": what_hi,
+        "why_important_en": why_en,
+        "why_important_hi": why_hi,
         "detailed_explanation_en": det_en,
         "detailed_explanation_hi": det_hi,
         "key_points_en": kps_en,
@@ -957,10 +968,21 @@ def _build_entry(it, stats):
         "static_gk_pairs": sf.get("_static_gk_pairs", []),
         "exam_fact_en": ef,
         "exam_fact_hi": exam_fact_hi,
+        "exam_relevance_en": ef,
+        "exam_relevance_hi": exam_fact_hi,
         "organizations": orgs,
         "important_numbers": nums,
+        "source_name": it.get("source_name", ""),
+        "source_url": it.get("source_url", ""),
+        "published_at": it.get("pub_time_ist") or it.get("published_at") or "",
+        "event_date": (str(it.get("pub_time_ist") or it.get("published_at") or ""))[:10],
         "source": {"name": it.get("source_name", ""), "url": it.get("source_url", ""),
                    "tier": it.get("source_tier", ""), "date": it.get("pub_time_ist")},
+        "source_level": it.get("source_level"),
+        "is_verified": it.get("is_verified"),
+        "provenance_verified": it.get("provenance_verified"),
+        "verification_mode": it.get("verification_mode"),
+        "verification_confidence": it.get("verification_confidence"),
         "importance_score": it.get("importance_score", 0),
         "image_path": it.get("image_path", ""),
         "image_url": it.get("image_url", ""),
@@ -971,6 +993,12 @@ def _build_entry(it, stats):
         "needs_review": bool(flags) or not (it.get("is_verified") is True and it.get("provenance_verified") is True and it.get("verification_mode") == "live"),
         "verification_passed": it.get("is_verified") is True and it.get("provenance_verified") is True and it.get("verification_mode") == "live",
     }
+    try:
+        from pipeline.fact_consistency import enrich_provenance_and_contradictions
+        enrich_provenance_and_contradictions(entry)
+    except Exception:
+        pass
+    return entry
 
 
 def build_content(items, job_meta):

@@ -69,14 +69,17 @@ NEWS (headline): {headline}
 NEWS (text): {text}
 
 Rules:
-- question: one clear question; it must NOT contain the answer. Do NOT ask for a word or number that is in the
-  headline, and do not copy the headline's key noun into the question. Prefer a static/conceptual fact about the
-  scheme or body (who recommends/implements/regulates it) or a detail from the NEWS text that the headline lacks.
+- question: one clear competitive-exam question; it must NOT contain the answer. Do NOT ask for a word or number
+  that is in the headline, and do not copy the headline's key noun into the question. Vary the format across
+  stories: conceptual questions, statement-based ("Consider the following statements..."), matched/unmatched pairs,
+  nodal-ministry/implementing-agency, assertion-reason, or deep policy/static-GK connections.
   NEVER write phrase-recognition questions (e.g. "Which component is explicitly mentioned in the PIB release...",
   "Which phrase appeared in the release..."). Test substantive facts: outlays, figures, growth rates, implementing
-  ministries, policies, schemes, or scientific significance.
+  ministries (verify carefully — e.g. PM Surya Ghar belongs to MNRE, not Ministry of Power), deadlines vs valid
+  import/implementation periods, targets vs population, policies, schemes, or scientific significance.
   NEVER write news-agency or media-identification questions (e.g. "Which news agency reported the launch...").
-  Test the scheme, outlay, nodal ministry, target beneficiary, or policy significance instead.
+  When a headline names two partner organisations (e.g. "NABARD and AIIB"), do NOT ask "which organisation is
+  associated with..." while dropping one of them.
   For domestic Indian governance/ministerial news, NEVER ask "which country is involved?" with India as an option.
 - distractors: real, related entities of the same kind (other real ministries, bodies, States, schemes). Never
   invent person names. Never give a person a post (minister, governor, chairman...) unless VERIFIED OFFICEHOLDERS
