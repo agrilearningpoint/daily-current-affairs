@@ -1,10 +1,17 @@
 {
-  "generated_at": "2026-12-13T00:36:06.438566+00:00",
+  "generated_at": "2026-12-13T12:38:40.231048+00:00",
   "stuck_running": [],
   "recent_failed_final": [
-    "daily_2026-12-12"
+    "daily_2026-12-12",
+    "weekly_2026-12-13"
   ],
-  "actions": [],
+  "missing_expected": [],
+  "actions": [
+    {
+      "job_id": "weekly_2026-12-13",
+      "action": "retry"
+    }
+  ],
   "manual_attention": [
     {
       "job_id": "daily_2026-12-12",
