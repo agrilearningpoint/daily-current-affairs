@@ -391,7 +391,7 @@ def _record_failure(ledger: Dict[str, Any], key: str,
 # --------------------------------------------------------------------------- #
 # Main
 # --------------------------------------------------------------------------- #
-def main() -> int:
+def _main_locked() -> int:
     if not DRY_RUN:
         if not TELEGRAM_BOT_TOKEN:
             logger.error("TELEGRAM_BOT_TOKEN not set")
@@ -428,6 +428,14 @@ def main() -> int:
         return 0
     logger.error("[FAIL] Pin verification failed.")
     return 1
+
+
+def main() -> int:
+    from pipeline.persistence import file_lock
+
+    lock_path = REPO_ROOT / "state" / "locks" / "telegram-publication.lock"
+    with file_lock(lock_path):
+        return _main_locked()
 
 
 if __name__ == "__main__":
