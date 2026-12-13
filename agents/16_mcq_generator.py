@@ -138,9 +138,14 @@ class Agent:
             if promoted:
                 logging.info(f"[{self.name}] promoted {promoted} reserve stor(y/ies) to keep {len(final_items)}/{target}")
 
-            # Sparse editions: PDF QA expects min(10, 2 x stories) questions, so give
-            # stories a second validated question (different template) round-robin.
-            want = min(10, 2 * len(final_items))
+            # Rich/all-exam editions: PDF QA requires at least min(10, 2 x stories) MCQs,
+            # and daily targets ~25-40 genuinely distinct verified questions when story
+            # evidence supports a second template/concept question without filler.
+            try:
+                mcq_goal = int(os.getenv("ALP_TARGET_MCQS_DAILY", "25") or 25)
+            except ValueError:
+                mcq_goal = 25
+            want = min(2 * len(final_items), max(min(10, 2 * len(final_items)), mcq_goal))
             if len(mcqs) < want:
                 extra = []
                 for ci in final_items:

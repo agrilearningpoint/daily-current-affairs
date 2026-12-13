@@ -96,15 +96,15 @@ class Agent:
         import logging, os, re
         from pipeline.state import SCORED_DIR, data_path, read_json, write_json_atomic
         items = read_json(data_path(SCORED_DIR, self.job_id), {"items": []})["items"]
-        BOOST = {"Agriculture": 25, "Banking & Finance": 25, "Government Schemes": 20, "Economy": 15,
-                 "Awards & Honours": 15, "Important Days": 12,
-                 "International": 12, "Science & Technology": 12, "Environment": 12, "Sports": 8, "National": 8}
+        BOOST = {"Agriculture": 20, "Banking & Finance": 20, "Government Schemes": 20, "Economy": 18,
+                 "Awards & Honours": 16, "Important Days": 14,
+                 "International": 16, "Science & Technology": 18, "Environment": 16, "Sports": 12, "National": 14}
         DEMOTE = re.compile(r"crime|murder|rape|accident|traffic|celebrity|bollywood|gossip|match-fixing|political party rally", re.I)
         from pipeline.official_sources import is_must_include
         try:
-            from pipeline.collector import infer_category, refine_category, classify_category_with_confidence
+            from pipeline.collector import infer_category, refine_category, classify_category_with_confidence, infer_subcategory, exam_tags_for
         except Exception:  # pragma: no cover
-            infer_category = refine_category = classify_category_with_confidence = None
+            infer_category = refine_category = classify_category_with_confidence = infer_subcategory = exam_tags_for = None
         for it in items:
             # Feeds registered as discovery/aggregator carry no subject category, so
             # they missed every category boost and the selection round-robin.
@@ -118,6 +118,8 @@ class Agent:
             if classify_category_with_confidence:
                 cls = classify_category_with_confidence(txt, source_category=str(it.get("category") or ""))
                 it["category_confidence"] = cls["confidence"]
+                it["subcategory"] = cls.get("subcategory") or (infer_subcategory(txt, it.get("category", "")) if infer_subcategory else "")
+                it["exam_tags"] = cls.get("exam_tags") or (exam_tags_for(txt, it.get("category", "")) if exam_tags_for else [])
                 if cls["uncertain"]:
                     it["category_uncertain"] = True
                     it["category_review_reason"] = cls["reason"]

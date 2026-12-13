@@ -571,8 +571,18 @@ def publish_pdf(pdf_path: Path, ledger: Dict[str, Any]) -> bool:
         msg_id = result.get("message_id")
         if type(msg_id) is not int or msg_id <= 0:
             raise requests.RequestException("sendDocument returned no valid message_id")
+        job_entry_rec: Dict[str, Any] = {}
+        try:
+            from main import load_jobs_state
+            job_entry_rec = load_jobs_state(strict=False).get(job_id, {}) or {}
+        except Exception:
+            job_entry_rec = {}
         ledger["records"][key] = {
             "job_id": job_id,
+            "job_type": os.getenv("ALP_JOB_TYPE") or job_entry_rec.get("job_type") or job_id.split("_", 1)[0],
+            "reporting_period": job_entry_rec.get("window") or {},
+            "artifact_path": f"output/{pdf_path.name}",
+            "github_run_id": os.getenv("GITHUB_RUN_ID") or job_entry_rec.get("github_run_id") or "",
             "chat_id": TELEGRAM_CHAT_ID,
             "message_id": msg_id,
             "file_hash": fh,
