@@ -262,7 +262,20 @@ def _strip_html(text: Any, *, preserve_newlines: bool = False) -> str:
     else:
         s = re.sub(r"\s+", " ", s).strip()
     s = sanitize_glyphs(s)
-    return s
+    # Prevent whitespace between a Devanagari consonant/base and a combining mark
+    # (e.g. HTML tag stripping "मे<b>ं</b>" -> "मे ं") and strip any mid-sentence orphan marks.
+    s = re.sub(
+        r"(?<=[\u0915-\u0939\u0958-\u095F])[ \t]+(?=[\u093E-\u094D\u0955-\u0957\u0962\u0963])",
+        "",
+        s,
+    )
+    s = re.sub(
+        r"(?<=[\u0904-\u094C\u0958-\u0961\u0972-\u097F])[ \t]+(?=[\u0901-\u0903\u093C])",
+        "",
+        s,
+    )
+    s = re.sub(r"(?:^|(?<=\s))[\u093C\u093E-\u094D\u0955-\u0957\u0962\u0963\u0901-\u0903]+", "", s)
+    return re.sub(r"[ \t]{2,}", " ", s).strip()
 
 
 def _clean_text_for_display(t: Any) -> str:
@@ -1701,15 +1714,16 @@ def _news_in_pictures_story(units) -> List[Flowable]:
         try:
             en = _short(_clean_text_for_display(it.get("headline_en", "")), 88)
             hi = _short(_hi_or_blank(it.get("headline_hi", "")), 80)
+            cat_tag = f"{str(it.get('category', 'National')).upper()}  •  Q{n}  ›"
             kids: List[Flowable] = [NewsPhoto(_real_photo_path(it), inner, photo_h, align="center", box_w=inner),
                                     Spacer(inner, 3 * pt),
-                                    Paragraph(f"{_safe(str(it.get('category', 'National')).upper())}  •  Q{n}  ›", tag_st),
-                                    Paragraph(_safe(en), head_st)]
+                                    text_flowable(cat_tag, tag_st, width=inner),
+                                    text_flowable(en, head_st, width=inner)]
             if hi:
                 kids.append(text_flowable(hi, hi_st, width=inner))
             credit = _photo_credit(it)
             if credit:
-                kids.append(Paragraph(f"<i>{_safe(credit)}</i>", cap_st))
+                kids.append(text_flowable(credit, cap_st, width=inner, markup=f"<i>{_safe(credit)}</i>"))
             cards.append([LinkTo(Stack(kids, gap=1.5 * pt), f"u{n}", full_width=True)])
         except Exception:
             continue
@@ -1967,9 +1981,10 @@ def _toc_story(units, content: Dict[str, Any], date_display: str) -> List[Flowab
 
         en = _clean_teaser_ellipsis(clip_words(_clean_text_for_display(it.get("headline_en", "")), 82))
         hi = _clean_teaser_ellipsis(clip_words(_hi_or_blank(it.get("headline_hi", "")), 75))
-        cell: List[Flowable] = [Paragraph(_safe(en), st_en)]
+        row_bg = COLORS["white"] if i % 2 else HexColor("#F3F7FC")
+        cell: List[Flowable] = [text_flowable(en, st_en, width=txt_w, bg=row_bg)]
         if hi:
-            cell.append(text_flowable(hi, st_hi, width=txt_w, bg=COLORS["white"] if i % 2 else HexColor("#F3F7FC")))
+            cell.append(text_flowable(hi, st_hi, width=txt_w, bg=row_bg))
         row = _row_table([Paragraph(f"Q{i}", st_num), cell], [num_w, PRINT_W - num_w], [
             ("BACKGROUND", (0, 0), (0, 0), COLORS["primary"]),
             ("BACKGROUND", (1, 0), (1, 0), COLORS["white"] if i % 2 else HexColor("#F3F7FC")),
@@ -2015,7 +2030,14 @@ def _agri_corner_story(content: Dict[str, Any]) -> List[Flowable]:
     num_st = ParagraphStyle("AgriEN", parent=STYLES["bullet_en"])
     for n, x in enumerate(items, 1):
         en = _clean_text_for_display(x.get("en"))
-        kids: List[Flowable] = [Paragraph(f'<font name="{FONT_BOLD}" color="#1B5E20">{n}.</font> {highlight_markup(en)}', num_st)]
+        kids: List[Flowable] = [text_flowable(
+            f"{n}. {en}",
+            num_st,
+            width=inner,
+            bg=AGRI_BG,
+            markup=f'<font name="{FONT_BOLD}" color="#1B5E20">{n}.</font> {highlight_markup(en)}',
+            highlight=True,
+        )]
         hi = _hi_or_blank(x.get("hi"))
         if hi:
             kids.append(text_flowable(hi, STYLES["hi_body"], width=inner, bg=AGRI_BG, left_pad_mm=2.5, highlight=True))
@@ -2073,7 +2095,7 @@ def _quick_bites_story(content: Dict[str, Any]) -> List[Flowable]:
             num += 1
             bg = zebra[num % 2]
             en = _clean_text_for_display(b.get("en"))
-            cell: List[Flowable] = [Paragraph(highlight_markup(en), txt_st)]
+            cell: List[Flowable] = [text_flowable(en, txt_st, width=txt_w, bg=bg, highlight=True)]
             hi = _hi_or_blank(b.get("hi"))
             if hi:
                 cell.append(text_flowable(hi, txt_st, width=txt_w, bg=bg, highlight=True))
@@ -2415,15 +2437,23 @@ def _cover_photo_reader(path: str, box_w: float, box_h: float):
 _TEASER_DANGLING_TAIL_RE = re.compile(
     r"(?:^|[ \t]+)(?:के[ \t]+लिए|में|को|और|का|की|के|से|पर)[ \t]*$"
 )
+_TEASER_RUPEE_TAIL_RE = re.compile(
+    r"(?:^|[ \t]+)(?:(?:लगभग|करीब)[ \t]+)?(?:[\d,]+(?:\.\d+)?[ \t]*(?:सौ|हजार|हज़ार|लाख|करोड़|अरब|खरब|मिलियन|बिलियन|ट्रिलियन)?[ \t]*)?रुपये?[ \t]*$"
+)
 
 
 def _clean_teaser_ellipsis(t: str) -> str:
-    """Avoid terminating cover/TOC/gallery teasers right after a dangling postposition + ellipsis."""
+    """Avoid terminating cover/TOC/gallery teasers right after a dangling postposition/rupee stub + ellipsis."""
     if not t or not t.endswith("…"):
         return t
     body = t[:-1].rstrip(" ,;:-")
-    while body and _TEASER_DANGLING_TAIL_RE.search(body):
-        nxt = _TEASER_DANGLING_TAIL_RE.sub("", body).rstrip(" ,;:-")
+    while body:
+        if _TEASER_DANGLING_TAIL_RE.search(body):
+            nxt = _TEASER_DANGLING_TAIL_RE.sub("", body).rstrip(" ,;:-")
+        elif _TEASER_RUPEE_TAIL_RE.search(body):
+            nxt = _TEASER_RUPEE_TAIL_RE.sub("", body).rstrip(" ,;:-")
+        else:
+            break
         if not nxt or nxt == body or len(nxt) < 15:
             break
         body = nxt
@@ -2547,7 +2577,7 @@ class MagazineCover(Flowable):
                                fontSize=FS_CHAPTER, fontName=FONT_SEMI)
         pad = 14
         tw = inner_w - 2 * pad
-        p_en = Paragraph(f"<b>{_safe(en)}</b>", head_st)
+        p_en = text_flowable(en, head_st, width=tw, bg=COVER_NAVY, markup=f"<b>{_safe(en)}</b>")
         _w, h_en = p_en.wrapOn(c, tw, 200)
         f_hi = text_flowable(hi, hi_st, width=tw, bg=COVER_NAVY) if hi else None
         h_hi = f_hi.wrapOn(c, tw, 200)[1] if f_hi else 0
@@ -2597,7 +2627,7 @@ class MagazineCover(Flowable):
             hi_t = _short_text(_hi_or_blank(it.get("headline_hi", "")), 88)
             num_x = M + 13
             tw2 = inner_w - 36
-            p = Paragraph(_safe(en_t), tease_en)
+            p = text_flowable(en_t, tease_en, width=tw2)
             _w, h1 = p.wrapOn(c, tw2, 100)
             fh = text_flowable(hi_t, tease_hi, width=tw2) if hi_t else None
             h2 = fh.wrapOn(c, tw2, 100)[1] if fh else 0
@@ -2815,9 +2845,23 @@ def _generate_pdf_once(
         static_pairs = _extract_static_gk_pairs(it, unit_mcqs[0], seen_edition_facts=seen_edition_gk)
 
         # Unit header: small category tag, then the story headline at chapter size.
-        pill = Table([[Paragraph(f"<b>{_safe(cat)}</b>   •   STORY {u_idx + 1} OF {len(units)}", STYLES["section_tag"])],
-                      [Paragraph(f"<b>{_safe(headline_en)}</b>", STYLES["topic_headline"])]],
-                     colWidths=[PRINT_W])
+        pill_w = PRINT_W - 15 * pt
+        pill = Table([
+            [text_flowable(
+                f"{cat}   •   STORY {u_idx + 1} OF {len(units)}",
+                STYLES["section_tag"],
+                width=pill_w,
+                bg=COLORS["badge_bg"],
+                markup=f"<b>{_safe(cat)}</b>   •   STORY {u_idx + 1} OF {len(units)}",
+            )],
+            [text_flowable(
+                headline_en,
+                STYLES["topic_headline"],
+                width=pill_w,
+                bg=COLORS["badge_bg"],
+                markup=f"<b>{_safe(headline_en)}</b>",
+            )],
+        ], colWidths=[PRINT_W])
         pill.setStyle(TableStyle([
             ("BACKGROUND", (0, 0), (-1, -1), COLORS["badge_bg"]),
             ("LINEBEFORE", (0, 0), (0, -1), 3, COLORS["badge_text"]),
@@ -2849,7 +2893,7 @@ def _generate_pdf_once(
                 header_elements: List[Flowable] = [unit_anchor, pill]
                 if src_line:
                     header_elements.append(Spacer(PRINT_W, 2 * pt))
-                    header_elements.append(Paragraph(f"<i>{_safe(src_line)}</i>", STYLES["caption"]))
+                    header_elements.append(text_flowable(src_line, STYLES["caption"], markup=f"<i>{_safe(src_line)}</i>"))
                 header_elements.append(Spacer(PRINT_W, 4 * pt))
                 header_elements += _unit_photo_block(it)
                 story.extend(header_elements)
@@ -2985,12 +3029,23 @@ def _generate_pdf_once(
             Paragraph("EXAM TOPIC / HEADLINE", STYLES["index_col_head"]),
             Paragraph("CATEGORY", STYLES["index_col_head"]),
         ]]
-        for q_idx, ans_l, it in answer_key:
+        for row_idx, (q_idx, ans_l, it) in enumerate(answer_key):
+            row_bg = COLORS["white"] if row_idx % 2 == 0 else COLORS["card_bg"]
             key_rows.append([
                 Paragraph(f"Q{q_idx}", STYLES["key_cell"]),
                 Paragraph(f"<b>Option {ans_l}</b>", STYLES["key_cell_bold"]),
-                Paragraph(_safe(clip_words(_clean_text_for_display(it.get("headline_en", "")), 85)), STYLES["index_cell"]),
-                Paragraph(_safe(str(it.get("category", "General")).upper()), STYLES["key_cell"]),
+                text_flowable(
+                    clip_words(_clean_text_for_display(it.get("headline_en", "")), 85),
+                    STYLES["index_cell"],
+                    width=308 * pt,
+                    bg=row_bg,
+                ),
+                text_flowable(
+                    str(it.get("category", "General")).upper(),
+                    STYLES["key_cell"],
+                    width=90 * pt,
+                    bg=row_bg,
+                ),
             ])
         key_table = Table(key_rows, colWidths=[36 * pt, 65 * pt, 320 * pt, 102 * pt], repeatRows=1)
         key_table.setStyle(TableStyle([
