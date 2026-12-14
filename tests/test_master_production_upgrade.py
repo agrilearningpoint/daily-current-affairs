@@ -232,7 +232,7 @@ def test_pdf_metadata_cover_all_page_visual_qa_and_qa_contradictions(tmp_path):
     doc = qa.open_pdf_document(out_pdf)
     try:
         text = qa.extract_text(doc)
-        assert "All Competitive Exams" in text
+        assert "UNIVERSAL EXAM EDITION" in text or "All Competitive Exams" in text
         meta = getattr(doc, "metadata", {}) or {}
         assert "Agri Learning Point" in (meta.get("author") or "")
         assert "13 December 2026" in (meta.get("title") or "")
@@ -375,4 +375,132 @@ def test_stage19_allows_five_option_bilingual_rupee_line_and_catches_dangling():
     r_bad = qa19.QAReport("sample.pdf")
     qa19._check_truncated_dangling_sentences("घरेलू मूल्य वृद्धि को बढ़ावा देने के लिए 62,500 करोड़ रुपये", r_bad)
     assert any(i.code == "truncated_dangling_sentence" for i in r_bad.issues)
+
+
+def test_supervisor_routes_period_factual_contradictions_to_period_editor():
+    from pipeline.supervisor import MasterSupervisor
+
+    qa_payload = {"issues": [{"severity": "error", "code": "factual_contradiction"}]}
+    sup_w = MasterSupervisor.__new__(MasterSupervisor)
+    sup_w.job_id = "weekly_2026-12-13"
+    assert sup_w._infer_qa_repair_target(qa_payload) == "20_weekly_editor"
+
+    sup_m = MasterSupervisor.__new__(MasterSupervisor)
+    sup_m.job_id = "monthly_2026-12-01"
+    assert sup_m._infer_qa_repair_target(qa_payload) == "21_monthly_editor"
+
+    sup_d = MasterSupervisor.__new__(MasterSupervisor)
+    sup_d.job_id = "daily_2026-12-13"
+    assert sup_d._infer_qa_repair_target(qa_payload) == "16_mcq_generator"
+
+    for wf in (".github/workflows/weekly.yml", ".github/workflows/monthly.yml"):
+        raw = (ROOT / wf).read_text(encoding="utf-8")
+        assert "reset:" in raw and "--reset" in raw
+
+
+def test_agent_inventory_and_loop_prevention_locks():
+    import config.workflow as wf_cfg
+    from pipeline import self_improvement as si
+
+    assert si.SELF_MODIFY_PROMPTS is False
+    with pytest.raises(RuntimeError, match="blocked"):
+        si.assert_no_self_modification(ROOT / "main.py")
+
+    retired = wf_cfg.AGENT_INVENTORY["retired_from_autonomous_loop"]
+    assert "03_news_collection" in retired
+    assert "25_auto_healer" in retired
+    auto_heal_yml = (ROOT / ".github" / "workflows" / "auto-heal.yml").read_text(encoding="utf-8")
+    assert "workflow_run:" not in auto_heal_yml
+    watchdog_yml = (ROOT / ".github" / "workflows" / "watchdog.yml").read_text(encoding="utf-8")
+    assert "*/5 * * * *" not in watchdog_yml
+
+
+def test_selection_funnel_report_max_20_and_universal_ranking(tmp_path, monkeypatch):
+    import importlib.util
+    from pipeline import state
+    from pipeline.story_registry import CanonicalStoryRegistry
+
+    scored_dir = tmp_path / "data" / "scored"
+    selected_dir = tmp_path / "data" / "selected"
+    monkeypatch.setattr(state, "SCORED_DIR", scored_dir)
+    monkeypatch.setattr(state, "SELECTED_DIR", selected_dir)
+
+    orgs = [
+        "ISRO", "SEBI", "ICAR", "DRDO", "NPCI", "NHAI", "SIDBI", "EXIM Bank",
+        "Election Commission", "Supreme Court", "NITI Aayog", "CBI", "TRAI",
+        "IRDAI", "PFRDA", "NABARD", "APEDA", "FSSAI", "CBSE", "AICTE",
+        "IMD", "ISFR", "CAG", "NTPC", "UIDAI", "BSF",
+    ]
+    topics = [
+        "satellite oceanography launch", "green bond disclosure framework", "drought-tolerant wheat cultivar",
+        "hypersonic propulsion trial", "UPI cross-border settlement corridor", "expressway tolling modernization",
+        "MSME credit guarantee expansion", "export trade finance facility", "electoral roll digitization portal",
+        "constitutional bench federal ruling", "state innovation readiness index", "economic cyber forensic wing",
+        "telecom spectrum auction framework", "health insurance grievance charter", "pension portability gateway",
+        "rural warehouse infrastructure fund", "organic spice export certification", "fortified food labeling rules",
+        "board competency assessment reform", "engineering AI lab fellowship", "monsoon doppler radar grid",
+        "forest canopy satellite audit", "public procurement audit standard", "solar thermal storage project",
+        "offline identity verification SDK", "coastal border surveillance grid",
+    ]
+    items = [{
+        "event_id": f"ev_{i}",
+        "headline_en": f"{orgs[i]} announces {topics[i]} with ₹{100 + i * 17} crore outlay",
+        "headline_hi": f"{orgs[i]} ने ₹{100 + i * 17} करोड़ योजना की घोषणा की",
+        "category": ["Banking & Finance", "Polity & Governance", "Science & Technology", "Agriculture", "National"][i % 5],
+        "importance_score": 80 - i,
+        "student_relevance": 90 - i,
+        "source_tier": "tier1",
+    } for i in range(26)]
+    job_id = "daily_2026-12-14"
+    state.write_json_atomic(state.data_path(scored_dir, job_id), {"items": items})
+
+    spec = importlib.util.spec_from_file_location("a10_u", ROOT / "agents/10_final_news_selection.py")
+    a10 = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(a10)
+    monkeypatch.setenv("ALP_ALLOW_REPEATS", "1")
+    ctx = {}
+    a10.Agent(job_id, "daily", ctx).run()
+    assert 15 <= ctx["selected_count"] <= 20
+
+    funnel = json.loads((tmp_path / "logs" / "selection" / f"{job_id}_funnel_report.json").read_text(encoding="utf-8"))
+    assert funnel["candidates_in"] == 26
+    assert funnel["selected_count"] == ctx["selected_count"]
+
+    reg = CanonicalStoryRegistry([
+        {"event_id": "nat1", "category": "National", "headline_en": "Cabinet approves 100 crore semiconductor mission", "headline_hi": "कैबिनेट मंजूरी", "source_tier": "tier1", "importance_score": 95},
+        {"event_id": "ag1", "category": "Agriculture", "headline_en": "Minor district seed fair held", "headline_hi": "बीज मेला", "source_tier": "tier2", "importance_score": 45},
+    ])
+    ranked_ids = [s.story_id for s in reg.get_stories()]
+    assert ranked_ids[0] == "nat1"
+
+
+def test_deep_green_gold_branding_and_watchdog_cooldown(tmp_path, monkeypatch):
+    from datetime import datetime, timezone
+    import main as main_mod
+    from config.branding import BRAND_PALETTE, BRANDING_CONFIG
+
+    assert BRAND_PALETTE["primary"].upper() == "#0B4F35"
+    assert BRAND_PALETTE["gold_accent"].upper() == "#D97706"
+    assert "UNIVERSAL EXAM EDITION" in BRANDING_CONFIG["tagline"]
+
+    (tmp_path / "state" / "locks").mkdir(parents=True)
+    jobs_path = tmp_path / "state" / "jobs.json"
+    jobs_path.write_text(json.dumps({
+        "daily_2026-12-14": {
+            "job_type": "daily",
+            "status": "failed",
+            "updated_at": datetime.now(timezone.utc).isoformat(),
+            "run_attempts": 1,
+        }
+    }), encoding="utf-8")
+    monkeypatch.setattr(main_mod, "ROOT", tmp_path)
+    monkeypatch.setattr(main_mod, "JOBS_STATE_PATH", jobs_path)
+    monkeypatch.setenv("ALP_WATCHDOG_CHECK_MISSING", "0")
+    monkeypatch.setenv("ALP_WATCHDOG_RETRY_COOLDOWN_MINUTES", "30")
+    assert main_mod.watchdog() == 0
+    plan = json.loads((tmp_path / "recovery_plan.json").read_text(encoding="utf-8"))
+    assert plan["actions"] == []
+    assert any("cooldown" in r["reason"] for r in plan["resolved"])
+
+
 
