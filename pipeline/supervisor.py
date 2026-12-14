@@ -545,14 +545,18 @@ class MasterSupervisor:
             if str(i.get("severity") or "").lower() == "error"
         }
         codes = error_codes or {str(i.get("code") or "") for i in issues}
+        target: Optional[str] = None
         if codes & {"stale_qa_report", "qa_hash_mismatch", "missing_qa_report"}:
-            return "19_pdf_qa"
-        if codes & {
+            target = "19_pdf_qa"
+        elif codes & {
             "broken_mcq_template", "duplicate_questions", "insufficient_mcqs", "missing_answers",
             "mcq_stem_monotony", "agency_recognition_mcq", "dangling_preposition_in_mcq",
             "phrase_recognition_mcq", "ccpa_acronym_collision", "generic_country_static_gk",
             "explanation_dateline_leakage", "answer_key_mismatch", "wrong_mcq_answer",
             "mcq_repeat_from_earlier_edition",
+            # Factual contradictions originate in story/MCQ generation rather than PDF rendering.
+            "factual_contradiction", "unqualified_conflicting_dates", "conflicting_policy_rates",
+            "incorrect_nodal_ministry", "unrelated_static_gk_attached", "hindi_scale_mismatch",
             # 2026-11-30: `edition_story_shortfall` fell through to the default
             # 18_pdf_design route, so every repair cycle re-rendered the *same*
             # 12 items and re-failed identically — a loop that could never fix
@@ -560,28 +564,27 @@ class MasterSupervisor:
             # (no groundable MCQ), and stage 16 owns the reserve pool.
             "edition_story_shortfall",
         }:
-            return "16_mcq_generator"
-        if codes & {
+            target = "16_mcq_generator"
+        elif codes & {
             "untitled_content", "insufficient_hindi", "missing_hindi_dry_run",
             "html_leakage", "paywall_ui_leakage", "boilerplate_filler",
             "story_missing_from_pdf", "title_only_stories", "truncated_dangling_sentence",
             "untranslated_or_english_filler", "clipped_headline", "critical_hindi_defect",
             "missing_content_hi", "corrupt_hindi_unicode", "incomplete_hindi_sentence",
         }:
-            return "12_content_editor"
-        if codes & {"static_gk_filler_defect", "broken_hindi_grammar"}:
-            return "17c_static_gk_validator"
-        if codes & {
-            "stories_missing_from_pdf", "insufficient_substantive_pages",
-            "too_few_pages", "too_many_pages", "too_little_text", "file_missing",
-            "file_too_small", "cannot_open", "no_devanagari_font", "unshaped_devanagari",
-            "broken_devanagari_matras", "unsupported_symbols", "no_fonts",
-            "near_empty_pages", "blank_pages", "text_overflow", "excessive_pages",
-            "visual_edge_clipping", "visual_blank_pages", "isolated_hindi_matra",
-            "corrupt_pdf", "empty_pdf",
-        }:
-            return "18_pdf_design"
-        return "18_pdf_design"
+            target = "12_content_editor"
+        elif codes & {"static_gk_filler_defect", "broken_hindi_grammar"}:
+            target = "17c_static_gk_validator"
+        else:
+            target = "18_pdf_design"
+
+        if target in {"16_mcq_generator", "12_content_editor", "17c_static_gk_validator"}:
+            job_id = str(getattr(self, "job_id", "") or "")
+            if job_id.startswith("weekly_"):
+                return "20_weekly_editor"
+            if job_id.startswith("monthly_"):
+                return "21_monthly_editor"
+        return target
 
     def preserve_failure_snapshot(self, stage: str, reasons: Iterable[str]) -> Optional[Path]:
         """Archive failed diagnostic state and QA summary before repair overwrites artifacts."""

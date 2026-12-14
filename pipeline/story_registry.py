@@ -67,25 +67,26 @@ class CanonicalStoryRegistry:
         self._build_registry()
 
     def _rank_stories(self, items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-        """Editorial ranking: Prioritizes Agriculture & High-yield National/Science milestones."""
+        """Universal exam-balanced editorial ranking across all major competitive categories."""
         def score_story(it: Dict[str, Any]) -> Tuple[int, float]:
             cat = str(it.get("category", "")).lower()
             text = f"{it.get('headline_en', '')} {it.get('summary_en', '')}".lower()
-            
-            # Tier 1: Substantive Agriculture & Farmer policy/schemes/milestones
-            is_agri = cat == "agriculture" or bool(AGRI_EXAM_PATTERNS.search(text))
-            # Check for major quantitative milestone (exports, advance estimates, vaccines)
-            has_major_data = bool(re.search(r"\b(?:\d+%\s+growth|advance\s+estimates|1\s+crore\s+doses|indigenous\s+vaccine)\b", text))
-            
-            tier = 3
-            if is_agri and has_major_data:
-                tier = 0  # Absolute top priority
-            elif is_agri:
-                tier = 1  # Standard agriculture priority
-            elif cat in ("government schemes", "national") and has_major_data:
-                tier = 2  # Major national policy
-            
-            importance = float(it.get("importance_score") or 0.0)
+
+            has_major_data = bool(re.search(
+                r"\b(?:\d+%\s+growth|repo\s+rate|advance\s+estimates|crore|billion|cabinet|supreme\s+court|isro|rbi)\b",
+                text,
+            ))
+            src_tier = str(it.get("source_tier") or (it.get("source") or {}).get("tier") or "").lower()
+            tier = 2
+            if src_tier == "tier1" and has_major_data:
+                tier = 0  # Verified official major policy / institutional release
+            elif cat in (
+                "national", "government schemes", "economy", "banking & finance",
+                "polity & governance", "international", "science & technology", "agriculture",
+            ) and has_major_data:
+                tier = 1
+
+            importance = float(it.get("student_relevance") or it.get("importance_score") or 0.0)
             return (tier, -importance)
 
         return sorted(items, key=score_story)
