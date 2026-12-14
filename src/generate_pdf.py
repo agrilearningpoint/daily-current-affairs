@@ -987,7 +987,7 @@ class ExamGeniusCanvas(canvas.Canvas):
         self.setLineWidth(1.25)
         self.line(0, h - 43 * pt, w, h - 43 * pt)
         header_y = h - 28 * pt
-        self.setFont(FONT_BOLD, FS_TABLE)
+        self.setFont(FONT_BOLD, FS_CHROME)
         self.setFillColor(HexColor("#103F7B"))
         self.drawString(left_m, header_y, HEADER_LABEL)
 
@@ -1064,25 +1064,26 @@ class ExamGeniusCanvas(canvas.Canvas):
 
 
 # --- STYLESHEET SETUP ---
-# Final rendered type sizes (pt).  Ranges agreed for the mobile-first edition:
-#   main title 24-28 | module heading 17-19 | chapter heading 14-15 | body 11-11.5
-#   table text 9.5-10.5 | footer 8-9.
+# Final rendered type sizes (pt). Scaled 1.5x for mobile-first readability on A4:
+#   main title 24-28 | module heading 25.5-28.5 | chapter heading 21-22.5 | body 16.5-17.25
+#   table text 14.25-16.0 | footer & single-line chrome 8.0-10.5.
 # tests/test_pdf_v5_layout.py asserts every style lands in its range.
 FS_MAIN_TITLE = 27.0   # cover masthead "CURRENT AFFAIRS"
-FS_MODULE = 18.0       # section titles: MCQ topics, Agriculture Corner, Quick Bites, News in Pictures, One-liners
-FS_CHAPTER = 14.5      # each story / question headline
-FS_QUESTION = 14.0     # question stem (chapter range)
-FS_BODY = 11.25        # explanations, options, one-liners, boxes
-FS_TABLE = 10.0        # Static GK tables, contents rows, gallery cards, labels
-FS_QUICK_BITE = 10.5   # quick-bite table rows
+FS_MODULE = 27.0       # section titles: MCQ topics, Agriculture Corner, Quick Bites, News in Pictures, One-liners
+FS_CHAPTER = 21.75     # each story / question headline (14.5 * 1.5)
+FS_QUESTION = 21.0     # question stem (14.0 * 1.5, chapter range)
+FS_BODY = 16.88        # explanations, options, one-liners, boxes (11.25 * 1.5)
+FS_TABLE = 15.0        # Static GK tables, contents rows, gallery cards, labels (10.0 * 1.5)
+FS_QUICK_BITE = 15.75  # quick-bite table rows (10.5 * 1.5)
+FS_CHROME = 10.0       # fixed-width single-line chrome (running header, cover badges/pills)
 FS_FOOTER = 8.5        # running footer, captions
 TYPE_RANGES = {        # role -> (min, max) final size
-    "main_title": (24.0, 28.0), "module": (17.0, 19.0), "chapter": (14.0, 15.0),
-    "body": (11.0, 11.5), "table": (9.5, 10.5), "footer": (8.0, 9.0),
+    "main_title": (24.0, 28.0), "module": (25.5, 28.5), "chapter": (21.0, 22.5),
+    "body": (16.5, 17.25), "table": (14.25, 16.0), "footer": (8.0, 10.5),
 }
 # Mukta's x-height is ~12% smaller than Poppins', so a Devanagari line may be
 # set up to this much larger than its English partner to look the same size.
-HINDI_VISUAL_ALLOWANCE_PT = 1.0
+HINDI_VISUAL_ALLOWANCE_PT = 2.0
 
 
 def _lead(size: float, k: float = 1.38) -> float:
@@ -1703,7 +1704,7 @@ def _news_in_pictures_story(units) -> List[Flowable]:
 
     # Determine optimal column layout
     n_total = len(cards_src)
-    use_2col = (n_total <= 4) or (n_total in (7, 8))
+    use_2col = True
     default_ncol = 2 if use_2col else 3
     col_w = (PRINT_W - (8 * pt) * (default_ncol - 1)) / float(default_ncol)
     inner = col_w - 10 * pt
@@ -1963,14 +1964,14 @@ def _toc_story(units, content: Dict[str, Any], date_display: str) -> List[Flowab
     out.append(Paragraph("<b>TODAY'S CONTENTS</b>", STYLES["oneliner_title"]))
     out.append(text_flowable("आज की विषय-सूची  •  किसी भी विषय पर टैप करें", STYLES["cover_super"]))
     out.append(Spacer(PRINT_W, 5 * pt))
-    num_w = 38 * pt
+    num_w = 46 * pt
     txt_w = PRINT_W - num_w - 14 * pt
     st_en, st_hi, st_num = STYLES["toc_en"], STYLES["toc_hi"], STYLES["toc_num"]
 
     n_units = len(units)
-    is_split = n_units > 16
+    is_split = n_units > 9
     split_at = (n_units + 1) // 2 if is_split else n_units
-    row_min_h = 24 * pt if n_units <= 16 else MIN_TAP_PT
+    row_min_h = MIN_TAP_PT
 
     for i, (it, _ms) in enumerate(units, 1):
         if is_split and i == split_at + 1:
@@ -2076,7 +2077,7 @@ def _quick_bites_story(content: Dict[str, Any]) -> List[Flowable]:
         if k not in groups:
             order.append(k)
         groups.setdefault(k, []).append(b)
-    num_w = 30 * pt
+    num_w = 38 * pt
     txt_w = PRINT_W - num_w - 14 * pt
     zebra = (COLORS["white"], HexColor("#F3F7FC"))
     for ci, k in enumerate(order):
@@ -2509,10 +2510,10 @@ class MagazineCover(Flowable):
         c.setFillColor(COVER_RED); c.rect(0, H - 7, W, 7, stroke=0, fill=1)
 
         # ---- Masthead ----------------------------------------------------
-        c.setFillColor(COVER_RED); c.setFont(FONT_BOLD, FS_TABLE)
+        c.setFillColor(COVER_RED); c.setFont(FONT_BOLD, FS_CHROME)
         c.drawString(M, H - 30, "AGRI LEARNING POINT")
         c.setFillColor(COVER_NAVY); c.setFont(FONT_BOLD, 8.5)
-        c.drawString(M + c.stringWidth("AGRI LEARNING POINT", FONT_BOLD, FS_TABLE) + 8, H - 30, "•  BY SATYAM SIR & TEAM")
+        c.drawString(M + c.stringWidth("AGRI LEARNING POINT", FONT_BOLD, FS_CHROME) + 8, H - 30, "•  BY SATYAM SIR & TEAM")
         c.setFillColor(COVER_MUTED); c.setFont(FONT_SEMI, FS_FOOTER)
         c.drawRightString(W - M, H - 30, "DAILY EDITION  •  BILINGUAL (HINDI + ENGLISH)")
         c.setFillColor(COVER_NAVY); c.setFont(FONT_BOLD, FS_MAIN_TITLE)
@@ -2525,7 +2526,7 @@ class MagazineCover(Flowable):
             weekday = "DAILY"
         c.setFillColor(COVER_RED); c.setFont(FONT_BOLD, FS_FOOTER)
         c.drawRightString(W - M, H - 48, weekday)
-        c.setFillColor(COVER_NAVY); c.setFont(FONT_BOLD, FS_CHAPTER)
+        c.setFillColor(COVER_NAVY); c.setFont(FONT_BOLD, 15.5)
         c.drawRightString(W - M, H - 66, self.date_display.strip())
         c.setStrokeColor(COVER_NAVY); c.setLineWidth(2.4); c.line(M, H - 78, W - M, H - 78)
         c.setStrokeColor(HexColor("#EAB308")); c.setLineWidth(1.2); c.line(M, H - 82, W - M, H - 82)
@@ -2572,9 +2573,9 @@ class MagazineCover(Flowable):
         en = _short_text(hero_it.get("headline_en", "") if units else "Today's exam-focused current affairs", 130)
         hi = _short_text(_hi_or_blank(hero_it.get("headline_hi", "")) if units else "", 120)
         head_st = ParagraphStyle("CoverHero", parent=STYLES["oneliner_title"], textColor=COLORS["white"],
-                                 alignment=TA_LEFT, fontSize=FS_MODULE, leading=_lead(FS_MODULE, 1.25))
+                                 alignment=TA_LEFT, fontSize=FS_QUESTION, leading=_lead(FS_QUESTION, 1.2))
         hi_st = ParagraphStyle("CoverHeroHI", parent=STYLES["hi_body"], textColor=HexColor("#ECFDF5"),
-                               fontSize=FS_CHAPTER, fontName=FONT_SEMI)
+                               fontSize=FS_BODY, fontName=FONT_SEMI)
         pad = 14
         tw = inner_w - 2 * pad
         p_en = text_flowable(en, head_st, width=tw, bg=COVER_NAVY, markup=f"<b>{_safe(en)}</b>")
@@ -2608,16 +2609,16 @@ class MagazineCover(Flowable):
 
         # ---- Cover lines (teasers) ----------------------------------------------
         y = hero_bottom - 14
-        c.setFillColor(COVER_RED); c.setFont(FONT_BOLD, FS_TABLE)
+        c.setFillColor(COVER_RED); c.setFont(FONT_BOLD, FS_CHROME)
         c.drawString(M, y - 10, "ALSO IN THIS EDITION")
-        lab_w = c.stringWidth("ALSO IN THIS EDITION", FONT_BOLD, FS_TABLE)
+        lab_w = c.stringWidth("ALSO IN THIS EDITION", FONT_BOLD, FS_CHROME)
         c.setStrokeColor(HexColor("#E2E8F0")); c.setLineWidth(0.8)
         c.line(M + lab_w + 10, y - 7, W - M, y - 7)
         y -= 20
         floor_y = 158 if self.sections else 120
         max_lines = 5 if reader is None else 4
         tease_en = ParagraphStyle("CoverTeaseEN", parent=STYLES["topic_headline"], textColor=COVER_INK,
-                                  fontName=FONT_SEMI, fontSize=FS_CHAPTER, leading=_lead(FS_CHAPTER, 1.25))
+                                  fontName=FONT_SEMI, fontSize=FS_BODY, leading=_lead(FS_BODY, 1.25))
         tease_hi = ParagraphStyle("CoverTeaseHI", parent=STYLES["hi_body"], textColor=COVER_MUTED)
         shown = 0
         for i, (it, _ms) in enumerate(units):
@@ -2635,7 +2636,7 @@ class MagazineCover(Flowable):
             if y - block < floor_y:
                 break
             c.setFillColor(COVER_NAVY); c.circle(num_x, y - 10, 10, stroke=0, fill=1)
-            c.setFillColor(COLORS["white"]); c.setFont(FONT_BOLD, FS_TABLE)
+            c.setFillColor(COLORS["white"]); c.setFont(FONT_BOLD, FS_CHROME)
             c.drawCentredString(num_x, y - 13.5, str(shown + 2))  # hero = 1, teasers 2, 3, 4 (not story index 1, 3, 4)
             p.drawOn(c, M + 34, y - h1)
             if fh:
@@ -2648,12 +2649,12 @@ class MagazineCover(Flowable):
         if self.sections:
             sy = 112
             c.setFillColor(HexColor("#F1F5F9")); c.roundRect(M, sy, inner_w, 38, 8, stroke=0, fill=1)
-            c.setFillColor(COVER_RED); c.setFont(FONT_BOLD, FS_TABLE)
+            c.setFillColor(COVER_RED); c.setFont(FONT_BOLD, FS_CHROME)
             c.drawString(M + 10, sy + 15, "INSIDE")
-            x = M + 10 + c.stringWidth("INSIDE", FONT_BOLD, FS_TABLE) + 10
-            c.setFont(FONT_SEMI, FS_TABLE)
+            x = M + 10 + c.stringWidth("INSIDE", FONT_BOLD, FS_CHROME) + 10
+            c.setFont(FONT_SEMI, FS_CHROME)
             for label, key in self.sections:
-                pw = c.stringWidth(label, FONT_SEMI, FS_TABLE) + 16
+                pw = c.stringWidth(label, FONT_SEMI, FS_CHROME) + 16
                 if x + pw > W - M - 6:
                     break
                 c.setFillColor(COVER_NAVY); c.roundRect(x, sy + 7, pw, 24, 12, stroke=0, fill=1)
@@ -2664,8 +2665,8 @@ class MagazineCover(Flowable):
         # ---- Channels + footer band ---------------------------------------------
         pills = (("YouTube: Agri Learning Point", LINK_YOUTUBE), ("Telegram: @agrilearningpoint", LINK_TELEGRAM),
                  ("Daily Quiz: @agriquizworld", LINK_TELEGRAM_QUIZ))
-        c.setFont(FONT_BOLD, FS_TABLE)
-        widths = [c.stringWidth(l, FONT_BOLD, FS_TABLE) + 22 for l, _u in pills]
+        c.setFont(FONT_BOLD, FS_CHROME)
+        widths = [c.stringWidth(l, FONT_BOLD, FS_CHROME) + 22 for l, _u in pills]
         gap = 8
         x = (W - (sum(widths) + gap * (len(widths) - 1))) / 2
         for (label, url), pw in zip(pills, widths):
@@ -3032,8 +3033,10 @@ def _generate_pdf_once(
         story.append(Paragraph("<b>IMPORTANT ONE - LINER Current Affairs</b>", STYLES["oneliner_title"]))
         story.append(Spacer(PRINT_W, 6 * pt))
         for n, (en, _hi) in enumerate(one_liners, 1):
-            story.append(text_flowable(f"{n}. {en}", STYLES["oneliner"], markup=f"<b>{n}.</b> {highlight_markup(en)}"))
-            story.append(Spacer(PRINT_W, 2.5 * pt))
+            story.append(KeepTogether([
+                text_flowable(f"{n}. {en}", STYLES["oneliner"], markup=f"<b>{n}.</b> {highlight_markup(en)}"),
+                Spacer(PRINT_W, 2.5 * pt),
+            ]))
         if any(h for _e, h in one_liners):
             story.append(CondPageBreak(PAGE_H * 0.65))
             story.append(Spacer(PRINT_W, 5 * pt))
@@ -3044,8 +3047,10 @@ def _generate_pdf_once(
                                    fontSize=STYLES["oneliner"].fontSize)
             for n, (_en, hi) in enumerate(one_liners, 1):
                 if hi:
-                    story.append(text_flowable(f"{n}. {hi}", ol_hi, highlight=True))
-                    story.append(Spacer(PRINT_W, 2 * pt))
+                    story.append(KeepTogether([
+                        text_flowable(f"{n}. {hi}", ol_hi, highlight=True),
+                        Spacer(PRINT_W, 2 * pt),
+                    ]))
 
     # =========================================================================
     # OPTIONAL ANSWER KEY (enable with ALP_PDF_ANSWER_KEY=1)
@@ -3069,17 +3074,17 @@ def _generate_pdf_once(
                 text_flowable(
                     clip_words(_clean_text_for_display(it.get("headline_en", "")), 85),
                     STYLES["index_cell"],
-                    width=308 * pt,
+                    width=253 * pt,
                     bg=row_bg,
                 ),
                 text_flowable(
                     str(it.get("category", "General")).upper(),
                     STYLES["key_cell"],
-                    width=90 * pt,
+                    width=106 * pt,
                     bg=row_bg,
                 ),
             ])
-        key_table = Table(key_rows, colWidths=[36 * pt, 65 * pt, 320 * pt, 102 * pt], repeatRows=1)
+        key_table = Table(key_rows, colWidths=[44 * pt, 96 * pt, 265 * pt, 118 * pt], repeatRows=1)
         key_table.setStyle(TableStyle([
             ("BACKGROUND", (0, 0), (-1, 0), COLORS["primary"]),
             ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
