@@ -72,10 +72,33 @@ STATE_MACHINE = {
 
 ARCHITECTURE_PRINCIPLE = """
 Same database, different selection:
-- Daily: "Aaj student ko kya zaroor padhna chahiye?"
-- Weekly: "Is poore saptah me sabse mahatvapurna kya tha?" (fresh Best-of-Week, not daily combine)
-- Monthly: "Is poore mahine me sabse mahatvapurna kya raha?" (fresh Best-of-Month)
-Like GitHub Horizon / SmartReader: profile-based scoring, thresholding, topic deduplication, multi-stage ranking.
+- Daily: "Aaj student ko kya zaroor padhna chahiye?" (Universal Exam Edition, 15-20 curated stories)
+- Weekly: "Is poore saptah me sabse mahatvapurna kya tha?" (fresh 7-day Best-of-Week compilation)
+- Monthly: "Is poore mahine me sabse mahatvapurna kya raha?" (fresh calendar-month Best-of-Month compilation)
+Orchestrated centrally by main.py + MasterSupervisor (bounded retries, zero infinite agent/prompt loops).
 """
+
+# Authoritative Agent Inventory Classification (Essential vs Consolidated vs Retired)
+AGENT_INVENTORY = {
+    "essential": [
+        "00_model_orchestrator", "01_source_fetch", "04_fact_verification",
+        "05_deduplication", "06_news_importance", "07_student_domain_relevance",
+        "10_final_news_selection", "11_importance_memory", "12_content_editor",
+        "16_mcq_generator", "17_mcq_validator", "17b_auto_sections",
+        "17c_static_gk_validator", "18_pdf_design", "19_pdf_qa",
+        "20_weekly_editor", "21_monthly_editor", "22_telegram_publisher",
+        "23_telegram_pin_verifier", "24_final_health_audit", "26_master_supervisor",
+    ],
+    "consolidated_into_canonical": {
+        "static_gk_ai_lookup.py": "Consolidated helper invoked cleanly inside stage 17c (static_gk_validator.py)",
+        "static_gk_validator.py": "Consolidated implementation wrapped by 17c_static_gk_validator.py",
+        "pipeline/period_editor.py": "Legacy prototype superseded by pipeline/period_builder.py (20_weekly_editor / 21_monthly_editor)",
+        "pipeline/gemini_helper.py": "Legacy prompt helper superseded by pipeline/mcq_schema.py + pipeline/ai_router.py",
+    },
+    "retired_from_autonomous_loop": {
+        "03_news_collection": "RETIRED (deprecated shim forwarding only to pipeline/01_source_fetch.py)",
+        "25_auto_healer": "RETIRED from automatic workflow_run loops (auto-heal.yml restricted to manual dispatch; recovery bounded by MasterSupervisor + Watchdog cooldown)",
+    },
+}
 
 MASTER_RULE = "Student Value First. Accuracy Before Speed. Quality Before Quantity. Never invent facts. Never fill PDF just to meet target count. Never publish unverified or failed content. Daily, Weekly, Monthly must independently select most valuable news for competitive-exam students."
