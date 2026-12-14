@@ -779,6 +779,23 @@
       "file": "daily_2026-12-14.pdf",
       "published_at": "2026-12-14T05:21:59.433596+00:00",
       "status": "success"
+    },
+    "9523a79f623c8e7fc4c29b4d": {
+      "job_id": "weekly_2026-12-13",
+      "job_type": "weekly",
+      "reporting_period": {
+        "start": "2026-12-07T00:00:00+05:30",
+        "end": "2026-12-13T23:59:59.999999+05:30"
+      },
+      "artifact_path": "output/weekly_2026-12-13.pdf",
+      "github_run_id": "49222608342",
+      "chat_id": "-1004485392227",
+      "message_id": 290,
+      "file_hash": "598a5e9dbc5a72c3",
+      "file_sha256": "598a5e9dbc5a72c3c45b09377d73f9b913af9cb0b8be42d54fb733d5d1a535f8",
+      "file": "weekly_2026-12-13.pdf",
+      "published_at": "2026-12-14T05:54:01.320994+00:00",
+      "status": "success"
     }
   }
 }

@@ -4004,23 +4004,6 @@
     "last_success_stage": "24_final_health_audit",
     "checkpoint_run_id": "49075760206"
   },
-  "weekly_2026-12-13": {
-    "run_attempts": 6,
-    "job_id": "weekly_2026-12-13",
-    "job_type": "weekly",
-    "job_date": "2026-12-13",
-    "dry_run": false,
-    "window": {
-      "start": "2026-12-07T00:00:00+05:30",
-      "end": "2026-12-13T23:59:59.999999+05:30"
-    },
-    "github_run_id": "49222608342",
-    "status": "running",
-    "updated_at": "2026-12-14T05:52:21.423037+00:00",
-    "started_at": "2026-12-14T05:52:21.423037+00:00",
-    "artifacts": {},
-    "checkpoint_run_id": "49133652339"
-  },
   "daily_2026-12-14": {
     "run_attempts": 1,
     "job_id": "daily_2026-12-14",
@@ -4079,5 +4062,52 @@
     },
     "last_success_stage": "24_final_health_audit",
     "checkpoint_run_id": "49214301955"
+  },
+  "weekly_2026-12-13": {
+    "started_at": "2026-12-14T05:52:32.907176+00:00",
+    "artifacts": {
+      "data/selected/weekly_2026-12-13.json": {
+        "stage": "20_weekly_editor",
+        "sha256": "489eadd1ddb7d59ee3097592def38a36099298da0e71ffaa5f44d4e1b0bf67ff"
+      },
+      "data/scored/weekly_2026-12-13.json": {
+        "stage": "20_weekly_editor",
+        "sha256": "c1aef2675036d3dce2854b313523f8240ac0907a20ed7e4ed5449715524f5317"
+      },
+      "data/content/weekly_2026-12-13.json": {
+        "stage": "20_weekly_editor",
+        "sha256": "6ca98be0b1689fb1e603b0f999efa62dd332e7d39df7fcaa96ed961663231eaf"
+      },
+      "data/mcq/weekly_2026-12-13.json": {
+        "stage": "20_weekly_editor",
+        "sha256": "19740ade933b7bb99fd77f5e448172a7d4cb8aff97902687a9347ccfff4ff077"
+      },
+      "output/weekly_2026-12-13.pdf": {
+        "stage": "18_pdf_design",
+        "sha256": "598a5e9dbc5a72c3c45b09377d73f9b913af9cb0b8be42d54fb733d5d1a535f8"
+      },
+      "logs/qa/weekly_2026-12-13_qa.json": {
+        "stage": "19_pdf_qa",
+        "sha256": "d97bac34c9a0009ad0c6b737e2d4f7fae1e347186c52bc0d65a8619c3d97aa9c"
+      },
+      "logs/qa/weekly_2026-12-13_health.json": {
+        "stage": "24_final_health_audit",
+        "sha256": "766bfd903e550ffb1b87b788ab430787274e2bfdc4f0082a15d96a5f301bc5bf"
+      }
+    },
+    "run_attempts": 1,
+    "job_id": "weekly_2026-12-13",
+    "job_type": "weekly",
+    "job_date": "2026-12-13",
+    "dry_run": false,
+    "window": {
+      "start": "2026-12-07T00:00:00+05:30",
+      "end": "2026-12-13T23:59:59.999999+05:30"
+    },
+    "github_run_id": "49222608342",
+    "status": "success",
+    "updated_at": "2026-12-14T05:54:04.937030+00:00",
+    "last_success_stage": "24_final_health_audit",
+    "checkpoint_run_id": "49222608342"
   }
 }

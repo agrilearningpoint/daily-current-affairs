@@ -2,8 +2,7 @@
   "generated_at": "2026-12-14T04:43:31.729870+00:00",
   "stuck_running": [],
   "recent_failed_final": [
-    "daily_2026-12-12",
-    "weekly_2026-12-13"
+    "daily_2026-12-12"
   ],
   "missing_expected": [
     "daily_2026-12-14"
@@ -19,11 +18,12 @@
     {
       "job_id": "daily_2026-12-12",
       "reason": "recovery budget exhausted"
-    },
-    {
-      "job_id": "weekly_2026-12-13",
-      "reason": "recovery budget exhausted"
     }
   ],
-  "resolved": []
+  "resolved": [
+    {
+      "job_id": "weekly_2026-12-13",
+      "reason": "completed successfully"
+    }
+  ]
 }
