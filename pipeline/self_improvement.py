@@ -24,6 +24,16 @@ from typing import Any, Dict, List, Optional
 
 logger = logging.getLogger("pipeline.self_improvement")
 ROOT = Path(__file__).resolve().parent.parent
+# Strict architectural lock: telemetry learning never edits source code, workflows, or prompts.
+SELF_MODIFY_PROMPTS = False
+
+
+def assert_no_self_modification(target_path: Path | str) -> None:
+    """Block any write outside state/metrics/ to prevent autonomous prompt/code loops."""
+    resolved = Path(target_path).resolve()
+    metrics_dir = (ROOT / "state" / "metrics").resolve()
+    if resolved != metrics_dir and metrics_dir not in resolved.parents:
+        raise RuntimeError(f"Self-modification blocked outside state/metrics/: {target_path}")
 
 
 def _read_json(path: Path, default: Any) -> Any:
@@ -152,6 +162,7 @@ def record_learning_cycle(
 
     summary = analyze_history(root)
     summary["last_job_id"] = job_id
+    summary["self_modify_prompts"] = SELF_MODIFY_PROMPTS
 
     rec_path = metrics_dir / "self_improvement_recommendations.json"
     write_json_atomic(rec_path, summary)

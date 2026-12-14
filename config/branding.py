@@ -20,24 +20,24 @@ BRANDING_CONFIG: Dict[str, Any] = {
     # Brand Identity & Team
     "brand_title_upper": "AGRI LEARNING POINT",
     "team_branding": "BY SATYAM SIR & TEAM",
-    "tagline": "Agriculture & Competitive Exam Preparation",
+    "tagline": "DAILY CURRENT AFFAIRS | UNIVERSAL EXAM EDITION",
     "presents_text": "Presents",
-    "cover_hero_lines": ["AGRI", "CURRENT", "AFFAIRS"],
-    "bilingual_tag": "In Bilingual",
-    "bottom_tagline": "Achieve Success with Agri Learning Point • BY SATYAM SIR & TEAM — Your Ultimate Guide to Agriculture & Govt. Exams!",
+    "cover_hero_lines": ["DAILY", "CURRENT", "AFFAIRS"],
+    "bilingual_tag": "In Bilingual (Hindi + English)",
+    "bottom_tagline": "Achieve Success with Agri Learning Point • BY SATYAM SIR & TEAM — Universal Competitive Exam Current Affairs & Agriculture Edition!",
 
-    # Cover Page 5 Exam Pill Badges (Matching Demo PDF style)
+    # Cover Page 5 Exam Pill Badges (All Competitive Exams + Specialist Agri)
     "cover_exam_badges": [
-        {"label": "UPSSSC AGTA", "icon": "pillar"},
-        {"label": "IBPS AFO", "icon": "bank"},
-        {"label": "NABARD", "icon": "leaf"},
-        {"label": "ICAR / JRF", "icon": "user"},
-        {"label": "STATE PCS / FCI", "icon": "state"},
+        {"label": "UPSC / STATE PCS", "icon": "pillar"},
+        {"label": "SSC / RAILWAY", "icon": "state"},
+        {"label": "BANKING / RBI", "icon": "bank"},
+        {"label": "AGRI / NABARD", "icon": "leaf"},
+        {"label": "DEFENCE / FCI", "icon": "user"},
     ],
 
     # Content Page Curved Top Header Banner
-    "header_line_1": "No. 1 PLATFORM FOR AGRI & GOVT. EXAMS",
-    "header_line_2": "UPSSSC AGTA | IBPS AFO | ICAR | NABARD | FCI | STATE PCS",
+    "header_line_1": "DAILY CURRENT AFFAIRS | UNIVERSAL EXAM EDITION",
+    "header_line_2": "UPSC | STATE PCS | SSC | RAILWAY | BANKING | NABARD | FCI | AGRI",
     "header_link_text": "t.me/agrilearningpoint",
     "header_link_url": "https://t.me/agrilearningpoint",
 
@@ -65,23 +65,23 @@ BRANDING_CONFIG: Dict[str, Any] = {
     "watermark_path": str(ROOT_DIR / "assets" / "watermark_logo.png"),
 }
 
-# Unified editorial PDF color palette (single source of truth for daily, weekly, monthly)
+# Unified editorial PDF color palette (Deep Green primary + Golden Yellow accent)
 BRAND_PALETTE: Dict[str, str] = {
-    "primary": "#0A2540",        # Deep Academic Navy
-    "primary_dark": "#051626",   # Near Black Slate
-    "secondary": "#0F4C81",      # Classic Blueprint Navy
-    "accent_green": "#0D7A42",   # Vibrant Agricultural Green
-    "light_green_bg": "#ECFDF5", # Soft Mint Green Box
-    "border_green": "#6EE7B7",   # Clean Green Border
-    "badge_bg": "#EFF6FF",       # Light Indigo Pill
-    "badge_text": "#1D4ED8",     # Indigo Pill Text
+    "primary": "#0B4F35",        # Deep Forest Green (primary brand identity)
+    "primary_dark": "#063322",   # Deep Pine Slate
+    "secondary": "#14532D",      # Rich Emerald Green
+    "accent_green": "#15803D",   # Editorial Forest Highlight
+    "light_green_bg": "#ECFDF5", # Soft Mint-Green Box
+    "border_green": "#6EE7B7",   # Crisp Sage-Green Border
+    "badge_bg": "#FEF3C7",       # Warm Golden Cream Pill
+    "badge_text": "#92400E",     # Deep Amber Pill Text
     "dark_text": "#0F172A",      # Charcoal Primary Text
     "body_text": "#1E293B",      # Slate Dark
     "body_hindi": "#1E293B",     # Hindi Text Slate
-    "muted_text": "#64748B",     # Subtitle & Meta Gray
-    "border_light": "#E2E8F0",   # Hairline Slate Border
-    "card_bg": "#F8FAFC",        # Ice White Card BG
-    "card_border": "#CBD5E1",    # Card Border
-    "gold_accent": "#D97706",    # Highlight Gold
+    "muted_text": "#475569",     # Subtitle & Meta Gray
+    "border_light": "#CBD5E1",   # Clean Border
+    "card_bg": "#F8FAF9",        # Light Neutral Reading Surface
+    "card_border": "#BBF7D0",    # Soft Green-Tinted Card Border
+    "gold_accent": "#D97706",    # Golden Yellow Accent
     "white": "#FFFFFF",
 }

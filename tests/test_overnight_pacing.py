@@ -216,10 +216,11 @@ def test_stage_gate_and_watchdog_awaiting_stage(tmp_path, monkeypatch):
 def test_workflows_enable_auto_discovery_and_overnight_crons():
     daily = (ROOT / ".github" / "workflows" / "daily.yml").read_text(encoding="utf-8")
     for expected in (
-        'cron: "30 19 * * *"',   # 01:00 IST
-        'cron: "10 20 * * *"',   # 01:40 IST
+        'cron: "30 22 * * *"',   # 04:00 IST
+        'cron: "0 23 * * *"',    # 04:30 IST
         'cron: "30 23 * * *"',   # 05:00 IST
-        'cron: "0 0 * * *"',     # 05:30 IST
+        'cron: "10 0 * * *"',    # 05:40 IST
+        'cron: "30 0 * * *"',    # 06:00 IST
         'ALP_MODEL_AUTO_DISCOVERY: "1"',
         'ALP_GNEWS_MIN_INTERVAL: "15"',
         'ALP_AI_CALL_INTERVAL: "1.5"',

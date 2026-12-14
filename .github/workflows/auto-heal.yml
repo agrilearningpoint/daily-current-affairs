@@ -1,10 +1,8 @@
-name: Autonomous Self-Healing & Recovery Agent
+name: Manual Self-Healing Diagnostic
 
+# Retired automatic workflow_run trigger to eliminate infinite recovery/auto-commit
+# loops. Bounded retries run exclusively through MasterSupervisor + Watchdog.
 on:
-  workflow_run:
-    workflows: ["Daily News Pipeline", "Weekly Current Affairs", "Monthly Current Affairs"]
-    types:
-      - completed
   workflow_dispatch:
     inputs:
       job_id:
