@@ -104,11 +104,11 @@ try:
     from config.branding import BRAND_PALETTE as _BRAND_PALETTE
 except Exception:  # pragma: no cover - standalone fallback
     _BRAND_PALETTE = {
-        "primary": "#0A2540", "primary_dark": "#051626", "secondary": "#0F4C81",
-        "accent_green": "#0D7A42", "light_green_bg": "#ECFDF5", "border_green": "#6EE7B7",
-        "badge_bg": "#EFF6FF", "badge_text": "#1D4ED8", "dark_text": "#0F172A",
-        "body_text": "#1E293B", "body_hindi": "#1E293B", "muted_text": "#64748B",
-        "border_light": "#E2E8F0", "card_bg": "#F8FAFC", "card_border": "#CBD5E1",
+        "primary": "#0B4F35", "primary_dark": "#063322", "secondary": "#14532D",
+        "accent_green": "#15803D", "light_green_bg": "#ECFDF5", "border_green": "#6EE7B7",
+        "badge_bg": "#FEF3C7", "badge_text": "#92400E", "dark_text": "#0F172A",
+        "body_text": "#1E293B", "body_hindi": "#1E293B", "muted_text": "#475569",
+        "border_light": "#CBD5E1", "card_bg": "#F8FAF9", "card_border": "#BBF7D0",
         "gold_accent": "#D97706", "white": "#FFFFFF",
     }
 
@@ -2402,10 +2402,10 @@ def _pdf_page_count(path: str) -> int:
 # absolute page coordinates by one flowable that fills page 1; if anything
 # fails the canvas falls back to the classic branded cover.
 # =========================================================================
-COVER_NAVY = HexColor("#0A2540")
-COVER_RED = HexColor("#C8102E")
-COVER_INK = HexColor("#0F172A")
-COVER_MUTED = HexColor("#475569")
+COVER_NAVY = COLORS["primary"]
+COVER_RED = HexColor("#B45309")
+COVER_INK = COLORS["dark_text"]
+COVER_MUTED = COLORS["muted_text"]
 COVER_MARGIN = 28 * pt
 
 
@@ -2527,10 +2527,10 @@ class MagazineCover(Flowable):
         c.drawRightString(W - M, H - 48, weekday)
         c.setFillColor(COVER_NAVY); c.setFont(FONT_BOLD, FS_CHAPTER)
         c.drawRightString(W - M, H - 66, self.date_display.strip())
-        c.setStrokeColor(COVER_NAVY); c.setLineWidth(2.2); c.line(M, H - 78, W - M, H - 78)
-        c.setStrokeColor(COLORS["gold_accent"]); c.setLineWidth(0.9); c.line(M, H - 82, W - M, H - 82)
+        c.setStrokeColor(COVER_NAVY); c.setLineWidth(2.4); c.line(M, H - 78, W - M, H - 78)
+        c.setStrokeColor(HexColor("#EAB308")); c.setLineWidth(1.2); c.line(M, H - 82, W - M, H - 82)
         c.setFillColor(COVER_MUTED); c.setFont(FONT_SEMI, FS_FOOTER)
-        c.drawString(M, H - 96, "All Competitive Exams  •  BY SATYAM SIR & TEAM")
+        c.drawString(M, H - 96, "UNIVERSAL EXAM EDITION  •  BY SATYAM SIR & TEAM")
         n_q = sum(len(ms) for _it, ms in units)
         c.drawRightString(W - M, H - 96, f"UPSC • PCS • SSC • Banking • Agri  •  {len(units)} stories  •  {n_q} MCQs")
 
@@ -2573,7 +2573,7 @@ class MagazineCover(Flowable):
         hi = _short_text(_hi_or_blank(hero_it.get("headline_hi", "")) if units else "", 120)
         head_st = ParagraphStyle("CoverHero", parent=STYLES["oneliner_title"], textColor=COLORS["white"],
                                  alignment=TA_LEFT, fontSize=FS_MODULE, leading=_lead(FS_MODULE, 1.25))
-        hi_st = ParagraphStyle("CoverHeroHI", parent=STYLES["hi_body"], textColor=HexColor("#DBEAFE"),
+        hi_st = ParagraphStyle("CoverHeroHI", parent=STYLES["hi_body"], textColor=HexColor("#ECFDF5"),
                                fontSize=FS_CHAPTER, fontName=FONT_SEMI)
         pad = 14
         tw = inner_w - 2 * pad
@@ -2595,7 +2595,7 @@ class MagazineCover(Flowable):
         c.drawCentredString(M + pad + 37, y - 11, "TOP STORY")
         cat = _clean_text_for_display(str(hero_it.get("category") or "")).upper() if units else ""
         if cat:
-            c.setFillColor(HexColor("#93C5FD")); c.drawString(M + pad + 84, y - 11, cat)
+            c.setFillColor(HexColor("#FDE68A")); c.drawString(M + pad + 84, y - 11, cat)
         y -= kicker_h
         p_en.drawOn(c, M + pad, y - h_en)
         y -= h_en
@@ -2669,15 +2669,15 @@ class MagazineCover(Flowable):
         gap = 8
         x = (W - (sum(widths) + gap * (len(widths) - 1))) / 2
         for (label, url), pw in zip(pills, widths):
-            c.setFillColor(HexColor("#E0ECFF")); c.roundRect(x, 64, pw, 32, 16, stroke=0, fill=1)
-            c.setFillColor(HexColor("#0B57D0")); c.drawCentredString(x + pw / 2, 76.5, label)
+            c.setFillColor(HexColor("#ECFDF5")); c.roundRect(x, 64, pw, 32, 16, stroke=0, fill=1)
+            c.setFillColor(COVER_NAVY); c.drawCentredString(x + pw / 2, 76.5, label)
             c.linkURL(url, (x, 64, x + pw, 96), relative=1)
             x += pw + gap
         c.setFillColor(COVER_NAVY); c.rect(0, 0, W, 40, stroke=0, fill=1)
         c.setFillColor(COLORS["white"]); c.setFont(FONT_SEMI, FS_FOOTER)
         c.drawCentredString(W / 2, 22, "Agri Learning Point  •  BY SATYAM SIR & TEAM  •  "
                                         "Verified from PIB, ministries, RBI, ISRO, IMD & national dailies")
-        c.setFillColor(HexColor("#93C5FD"))
+        c.setFillColor(HexColor("#FDE68A"))
         c.drawCentredString(W / 2, 9, "Tap any headline to jump to the story  •  INDEX button on every page")
 
 

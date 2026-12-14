@@ -43,13 +43,13 @@ SECTION_HI = {
     "Appointments & Awards": "नियुक्तियाँ एवं पुरस्कार", "Sports": "खेल",
     "Important Days": "महत्वपूर्ण दिवस",
 }
-BAND = HexColor("#0B3D7A")
-BAND_SUB = HexColor("#103F7B")
-ROW_ALT = HexColor("#F3F7FC")
+BAND = COLORS["primary"]
+BAND_SUB = COLORS["secondary"]
+ROW_ALT = COLORS["light_green_bg"]
 CARD_BG = COLORS["card_bg"]
-COVER_NAVY = HexColor("#0A2540")
-COVER_RED = HexColor("#C8102E")
-COVER_MUTED = HexColor("#475569")
+COVER_NAVY = COLORS["primary"]
+COVER_RED = HexColor("#B45309")
+COVER_MUTED = COLORS["muted_text"]
 _UNTITLED_RE = re.compile(r"\buntitled\b", re.IGNORECASE)
 _LETTERS = ["A", "B", "C", "D", "E"]
 
