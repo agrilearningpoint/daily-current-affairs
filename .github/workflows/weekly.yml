@@ -24,6 +24,11 @@ on:
         required: false
         type: boolean
         default: true
+      reset:
+        description: 'Reset job state and rebuild from published daily editions'
+        required: false
+        type: boolean
+        default: false
 
 # Own group: a weekly run never queues behind (or blocks) the daily edition.
 # Concurrent state commits are merged by scripts/sync_state.py.
@@ -55,6 +60,7 @@ jobs:
         id: edition
         env:
           REQUESTED_DATE: ${{ github.event.inputs.date }}
+          RESET_REQUEST: ${{ github.event.inputs.reset }}
           REVISION_REQUEST: ${{ github.event.inputs.allow_revision }}
         run: |
           python - <<'PY'
@@ -67,7 +73,8 @@ jobs:
           job_id = f"weekly_{value}"
           data = json.loads(Path("state/jobs.json").read_text()) if Path("state/jobs.json").exists() else {}
           job = data.get("jobs", data).get(job_id, {})
-          run_id = str(job.get("checkpoint_run_id") or job.get("github_run_id", ""))
+          reset = os.environ.get("RESET_REQUEST") == "true"
+          run_id = "" if reset else str(job.get("checkpoint_run_id") or job.get("github_run_id", ""))
           ledger = json.loads(Path("state/published_events.json").read_text()) if Path("state/published_events.json").exists() else {}
           records = ledger.get("records", {}) if isinstance(ledger, dict) else {}
           published = job.get("status") == "success" and any(
@@ -98,6 +105,7 @@ jobs:
         if: steps.edition.outputs.skip != 'true'
         env:
           STATE_BRANCH: ${{ github.ref_name }}
+          RESET_REQUEST: ${{ github.event.inputs.reset }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -108,7 +116,10 @@ jobs:
           ctx = job_context_env("weekly", os.environ["EDITION_DATE"])
           job = load_jobs_state(strict=True).get(ctx["ALP_JOB_ID"], {})
           names = [stage[0] for stage in STAGES_BY_TYPE["weekly"]]
-          if job.get("status") != "success" or resume_after(ROOT, ctx["ALP_JOB_ID"], job, names) != names[-1]:
+          reset = os.environ.get("RESET_REQUEST") == "true"
+          if reset:
+              update_job(ctx["ALP_JOB_ID"], status="running", started_new=True, context=ctx, record_attempt=False)
+          elif job.get("status") != "success" or resume_after(ROOT, ctx["ALP_JOB_ID"], job, names) != names[-1]:
               if job.get("window", {}).get("start") and job.get("window", {}).get("end"):
                   ctx["ALP_WINDOW_START"] = job["window"]["start"]
                   ctx["ALP_WINDOW_END"] = job["window"]["end"]
@@ -191,7 +202,7 @@ jobs:
         run: |
           DATE="$EDITION_DATE"
           echo "DATE=$DATE" >> "$GITHUB_ENV"
-          python main.py --type weekly --date "$DATE"
+          python main.py --type weekly --date "$DATE" ${{ github.event.inputs.reset == 'true' && '--reset' || '' }}
       - name: Run summary (counts + AI providers)
         if: always() && steps.edition.outputs.skip != 'true'
         run: python scripts/run_summary.py --job-id "weekly_${EDITION_DATE}"

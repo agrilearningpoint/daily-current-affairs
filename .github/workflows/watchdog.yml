@@ -1,12 +1,10 @@
 name: Watchdog
 
-# Real cross-run watchdog: every 5 minutes pulls committed state (state/jobs.json) and
-# checks for stalled/FAILED_FINAL jobs. Recovery is executed by the DAILY workflow
-# (which has full pipeline deps + secrets); this workflow only detects, alerts and
-# commits recovery_plan.json so the next daily run resumes from last_success_stage.
+# Real cross-run watchdog: every 2 hours pulls committed state (state/jobs.json) and
+# checks for stalled/FAILED_FINAL jobs with retry cooldowns to prevent storms.
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '0 */2 * * *'
   workflow_dispatch: {}
 
 # Shared with daily/weekly/monthly — watchdog also commits state (recovery plan
@@ -42,6 +40,7 @@ jobs:
           # they stay in the plan but stop failing every 5-minute run.
           ALP_WATCHDOG_ACK: ${{ vars.WATCHDOG_ACK_JOBS }}
           ALP_WATCHDOG_CHECK_MISSING: "1"
+          ALP_WATCHDOG_RETRY_COOLDOWN_MINUTES: "30"
           TZ: Asia/Kolkata
         run: |
           git config user.name "AgriLearningPointBot"
