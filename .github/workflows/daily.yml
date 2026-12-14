@@ -297,7 +297,7 @@ jobs:
             logs/provider_summary.json
             logs/stages/
             logs/supervisor/
-          retention-days: 30
+          retention-days: 45
           overwrite: true
           if-no-files-found: warn
 
