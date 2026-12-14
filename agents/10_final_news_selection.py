@@ -34,10 +34,37 @@ class Agent:
         if not scored:
             self.context["stage_failed"] = "no scored items"
             raise RuntimeError(self.context["stage_failed"])
-        target = {"daily": 28, "weekly": 35, "monthly": 40}.get(self.job_type, 28)
+        candidates_in = len(scored)
+        funnel_rejections: list[dict] = []
+
+        def _record_rejection(item: dict, reason: str, sim: float = 0.0, cluster_id: str = "") -> None:
+            if len(funnel_rejections) >= 120:
+                return
+            h_raw = (item.get("headline_en") or item.get("title") or "").strip()
+            src = item.get("source") if isinstance(item.get("source"), dict) else {}
+            funnel_rejections.append({
+                "headline": h_raw[:160],
+                "normalized_headline": re.sub(r"\W+", " ", h_raw.lower()).strip()[:120],
+                "canonical_url": str(item.get("source_url") or item.get("link") or src.get("url") or ""),
+                "source": str(item.get("source_name") or src.get("name") or item.get("source_id") or ""),
+                "published_at": str(item.get("published_at") or item.get("pub_time_ist") or item.get("published") or ""),
+                "cluster_id": cluster_id or str(item.get("event_id") or ""),
+                "similarity_score": round(float(sim), 3),
+                "selection_score": float(item.get("student_relevance", item.get("importance_score", 0)) or 0),
+                "rejection_reason": reason,
+            })
+
+        target = {"daily": 18, "weekly": 35, "monthly": 40}.get(self.job_type, 18)
         env_target = os.getenv("ALP_TARGET_NEWS_COUNT")
         if env_target and env_target.isdigit():
             target = int(env_target)
+        if self.job_type == "daily":
+            try:
+                max_daily = int(os.getenv("ALP_MAX_DAILY_NEWS", "20"))
+            except ValueError:
+                max_daily = 20
+            if 1 <= max_daily <= 40:
+                target = min(target, max_daily)
         def _is_valid_candidate(x: dict) -> bool:
             h = (x.get("headline_en") or x.get("title") or "").strip()
             if h == "" and "headline_en" not in x and "title" not in x and x.get("event_id") is not None:
@@ -62,15 +89,48 @@ class Agent:
                 return False
             return True
 
-        scored = [x for x in scored if _is_valid_candidate(x)]
+        valid_scored = []
+        for x in scored:
+            if _is_valid_candidate(x):
+                valid_scored.append(x)
+            else:
+                _record_rejection(x, "invalid_or_non_news_headline")
+        n_invalid_dropped = candidates_in - len(valid_scored)
+        scored = valid_scored
+        before_clean = list(scored)
         scored = self._clean_candidates(scored)
+        kept_ids = {id(x) for x in scored}
+        for x in before_clean:
+            if id(x) not in kept_ids:
+                _record_rejection(x, "opinion_or_unrepairable_headline")
+        before_stale = list(scored)
         scored = self._drop_stale(scored)
+        kept_ids = {id(x) for x in scored}
+        for x in before_stale:
+            if id(x) not in kept_ids:
+                _record_rejection(x, "stale_outside_window")
+        before_rep = list(scored)
         scored = self._drop_previous_edition_repeats(scored)
+        kept_ids = {id(x) for x in scored}
+        for x in before_rep:
+            if id(x) not in kept_ids:
+                _record_rejection(x, "previous_edition_repeat")
         scored.sort(key=lambda x: x.get("student_relevance", x.get("importance_score", 0)), reverse=True)
+        before_dedup = list(scored)
         scored = self._dedupe_same_event(scored)
+        kept_ids = {id(x) for x in scored}
+        for x in before_dedup:
+            if id(x) not in kept_ids:
+                _record_rejection(x, "same_event_cluster_duplicate")
         n_before = len(scored)
         selected = self._diverse_selection(scored, target)
         selected = self._ensure_official(selected, scored, target)
+        # If diversity/topic caps yielded fewer than preferred floor (15), backfill from non-duplicate verified pool
+        if self.job_type == "daily":
+            pref_min = min(target, 15)
+            if len(selected) < pref_min and len(scored) > len(selected):
+                chosen_ids = {id(x) for x in selected}
+                selected = list(selected) + [x for x in scored if id(x) not in chosen_ids][: max(0, target - len(selected))]
         # Reserves: the next-best candidates, used by stage 12 (stories dropped for
         # unreviewed translation) and stage 16 (stories without a valid MCQ) to
         # backfill so the edition still reaches its target count.
@@ -88,6 +148,28 @@ class Agent:
             cats[cat] = cats.get(cat, 0) + 1
         for cat, cnt in sorted(cats.items(), key=lambda x: -x[1]):
             logging.info(f"  {cat}: {cnt}")
+        # Persist explainable funnel & rejection report for QA/auditability.
+        try:
+            funnel_dir = SELECTED_DIR.parent.parent / "logs" / "selection"
+            funnel_dir.mkdir(parents=True, exist_ok=True)
+            write_json_atomic(funnel_dir / f"{self.job_id}_funnel_report.json", {
+                "job_id": self.job_id,
+                "job_type": self.job_type,
+                "candidates_in": candidates_in,
+                "invalid_dropped": n_invalid_dropped,
+                "opinion_dropped": int(self.context.get("opinion_dropped", 0)),
+                "stale_dropped": int(self.context.get("stale_dropped", 0)),
+                "repeat_dropped": int(self.context.get("repeat_dropped", 0)),
+                "same_event_dropped": int(self.context.get("same_event_dropped", 0)),
+                "valid_unique_pool": n_before,
+                "selected_count": len(selected),
+                "reserve_count": len(reserves),
+                "target": target,
+                "category_distribution": cats,
+                "rejection_samples": funnel_rejections[:60],
+            })
+        except OSError:
+            pass
         # Scheduled production runs require enough verified stories for a
         # substantive student revision booklet. Offline diagnostics can retain
         # the permissive default by omitting this setting.
@@ -162,6 +244,12 @@ class Agent:
             na, nb = _nums(a), _nums(b)
             if na and nb and not na & nb:
                 return False  # different figures: distinct items ("story 1" vs "story 2", two PMI prints)
+            from difflib import SequenceMatcher
+            sim = SequenceMatcher(None, a.lower(), b.lower()).ratio()
+            # Keep genuinely new official milestones/actions (e.g. proposal -> approved/notified) unless near-identical
+            milestone_re = re.compile(r"\b(?:approves?|approved|notifies?|notified|enacts?|launches?|signs?|signed|cuts?|hikes?|passes?|passed)\b", re.I)
+            if sim < 0.72 and na != nb and milestone_re.search(a) and milestone_re.search(b):
+                return False
             return same_event(a, b) or same_event_entity(a, b, rare)
 
         kept, kept_heads = [], []
