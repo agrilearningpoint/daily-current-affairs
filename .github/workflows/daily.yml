@@ -272,6 +272,7 @@ jobs:
           # Scheduled runs have no inputs -> '0' (strict). Only an explicit dispatch opts in.
           ALP_ALLOW_FALLBACK_TRANSLATION: ${{ github.event.inputs.allow_fallback == 'true' && '1' || '0' }}
           PDF_QA_MIN_HINDI_PCT: "3.0"
+          PDF_QA_MAX_PAGES: "75"
         run: |
           ARGS=(--job-type daily --date "$EDITION_DATE")
           if [ "$RESET_REQUEST" = "true" ]; then ARGS+=(--reset); fi
