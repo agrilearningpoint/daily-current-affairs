@@ -936,6 +936,7 @@ def watchdog(stuck_hours: float | None = None) -> int:
         max_recovery = int(os.getenv("ALP_RECOVERY_MAX_ATTEMPTS", "6"))
         if max_recovery < 1:
             raise ValueError("recovery budget must be positive")
+        cooldown_min = float(os.getenv("ALP_WATCHDOG_RETRY_COOLDOWN_MINUTES", "0") or 0)
         actions = []
         resolved = []
         for job in candidates:
@@ -950,6 +951,17 @@ def watchdog(stuck_hours: float | None = None) -> int:
             if job in uncertain or attempts >= max_recovery or entry_j.get("recovery_blocked"):
                 manual.append({"job_id": job, "reason": entry_j.get("recovery_blocked") or ("publication outcome uncertain" if job in uncertain else "recovery budget exhausted")})
             else:
+                if cooldown_min > 0 and job in failed:
+                    ts_j = entry_j.get("updated_at", "")
+                    try:
+                        dt_j = datetime.fromisoformat(str(ts_j).replace("Z", "+00:00"))
+                        if dt_j.tzinfo is None:
+                            dt_j = dt_j.replace(tzinfo=timezone.utc)
+                        if (now - dt_j).total_seconds() < cooldown_min * 60.0:
+                            resolved.append({"job_id": job, "reason": f"cooldown active ({int(cooldown_min)}m)"})
+                            continue
+                    except (ValueError, TypeError):
+                        pass
                 act = {"job_id": job, "action": "retry"}
                 if job in missing_expected:
                     act["reason"] = "missed scheduled edition window"
