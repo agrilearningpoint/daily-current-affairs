@@ -1,20 +1,27 @@
 {
-  "generated_at": "2026-12-13T15:39:32.976605+00:00",
+  "generated_at": "2026-12-14T04:43:31.729870+00:00",
   "stuck_running": [],
   "recent_failed_final": [
     "daily_2026-12-12",
     "weekly_2026-12-13"
   ],
-  "missing_expected": [],
+  "missing_expected": [
+    "daily_2026-12-14"
+  ],
   "actions": [
     {
-      "job_id": "weekly_2026-12-13",
-      "action": "retry"
+      "job_id": "daily_2026-12-14",
+      "action": "retry",
+      "reason": "missed scheduled edition window"
     }
   ],
   "manual_attention": [
     {
       "job_id": "daily_2026-12-12",
+      "reason": "recovery budget exhausted"
+    },
+    {
+      "job_id": "weekly_2026-12-13",
       "reason": "recovery budget exhausted"
     }
   ],
