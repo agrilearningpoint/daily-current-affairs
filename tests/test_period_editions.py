@@ -274,7 +274,9 @@ def test_period_workflows(name, cron, group):
     assert 'ALP_ALLOW_FALLBACK_TRANSLATION: "0"' in text and 'ALP_DISABLE_POLISH: "1"' in text
     fetch_at = text.index(f"scripts/fetch_daily_editions.py --type {kind}")
     assert fetch_at < text.index(f"python main.py --type {kind}")
-    assert ('PDF_QA_MAX_PAGES: "100"' in text) == (kind == "monthly")
+    assert ('PDF_QA_MAX_PAGES: "160"' in text) == (kind == "monthly")
+    if kind == "weekly":
+        assert 'PDF_QA_MAX_PAGES: "85"' in text
     assert "agents/22" not in text and "TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}" in text
 
 

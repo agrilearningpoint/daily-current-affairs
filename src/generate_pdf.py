@@ -987,7 +987,7 @@ class ExamGeniusCanvas(canvas.Canvas):
         self.setLineWidth(1.25)
         self.line(0, h - 43 * pt, w, h - 43 * pt)
         header_y = h - 28 * pt
-        self.setFont(FONT_BOLD, FS_TABLE)
+        self.setFont(FONT_BOLD, FS_CHROME)
         self.setFillColor(HexColor("#103F7B"))
         self.drawString(left_m, header_y, HEADER_LABEL)
 
@@ -1064,25 +1064,26 @@ class ExamGeniusCanvas(canvas.Canvas):
 
 
 # --- STYLESHEET SETUP ---
-# Final rendered type sizes (pt).  Ranges agreed for the mobile-first edition:
-#   main title 24-28 | module heading 17-19 | chapter heading 14-15 | body 11-11.5
-#   table text 9.5-10.5 | footer 8-9.
+# Final rendered type sizes (pt). Scaled 1.5x for mobile-first readability on A4:
+#   main title 24-28 | module heading 25.5-28.5 | chapter heading 21-22.5 | body 16.5-17.25
+#   table text 14.25-16.0 | footer & single-line chrome 8.0-10.5.
 # tests/test_pdf_v5_layout.py asserts every style lands in its range.
-FS_MAIN_TITLE = 27.0   # cover masthead "CURRENT AFFAIRS"
-FS_MODULE = 18.0       # section titles: MCQ topics, Agriculture Corner, Quick Bites, News in Pictures, One-liners
-FS_CHAPTER = 14.5      # each story / question headline
-FS_QUESTION = 14.0     # question stem (chapter range)
-FS_BODY = 11.25        # explanations, options, one-liners, boxes
-FS_TABLE = 10.0        # Static GK tables, contents rows, gallery cards, labels
-FS_QUICK_BITE = 10.5   # quick-bite table rows
+FS_MAIN_TITLE = 28.0   # cover masthead "CURRENT AFFAIRS" (disjoint from module range)
+FS_MODULE = 25.5       # section titles (~1.42x, fits single-line headings within PRINT_W)
+FS_CHAPTER = 21.75     # each story / question headline (14.5 * 1.5)
+FS_QUESTION = 21.0     # question stem (14.0 * 1.5, chapter range)
+FS_BODY = 16.88        # explanations, options, one-liners, boxes (11.25 * 1.5)
+FS_TABLE = 15.0        # Static GK tables, contents rows, gallery cards, labels (10.0 * 1.5)
+FS_QUICK_BITE = 15.75  # quick-bite table rows (10.5 * 1.5)
+FS_CHROME = 10.0       # fixed-width single-line chrome (running header, cover badges/pills)
 FS_FOOTER = 8.5        # running footer, captions
-TYPE_RANGES = {        # role -> (min, max) final size
-    "main_title": (24.0, 28.0), "module": (17.0, 19.0), "chapter": (14.0, 15.0),
-    "body": (11.0, 11.5), "table": (9.5, 10.5), "footer": (8.0, 9.0),
+TYPE_RANGES = {        # role -> (min, max) final size (strictly disjoint)
+    "main_title": (27.0, 30.0), "module": (24.0, 26.5), "chapter": (21.0, 22.5),
+    "body": (16.5, 17.25), "table": (14.25, 16.0), "footer": (8.0, 10.5),
 }
 # Mukta's x-height is ~12% smaller than Poppins', so a Devanagari line may be
 # set up to this much larger than its English partner to look the same size.
-HINDI_VISUAL_ALLOWANCE_PT = 1.0
+HINDI_VISUAL_ALLOWANCE_PT = 2.0
 
 
 def _lead(size: float, k: float = 1.38) -> float:
@@ -1114,7 +1115,7 @@ def get_pdf_styles() -> Dict[str, ParagraphStyle]:
 
         "block_head": ps("BlockHead", FONT_BOLD, FS_BODY, COLORS["primary"]),
         "bullet_en": ps("BulletEN", FONT_REGULAR, FS_BODY, COLORS["body_text"], k=1.42),
-        "static_fact_en": ps("StaticFactEN", FONT_REGULAR, FS_TABLE, COLORS["body_text"], leftIndent=6, k=1.4),
+        "static_fact_en": ps("StaticFactEN", FONT_REGULAR, FS_TABLE, COLORS["body_text"], leftIndent=6, k=1.28),
 
         "index_title": ps("IndexTitle", FONT_BOLD, FS_MODULE, COLORS["primary"], TA_CENTER, 1.25),
         "index_col_head": ps("IndexColHead", FONT_BOLD, FS_TABLE, COLORS["white"], TA_CENTER, 1.3),
@@ -1703,7 +1704,7 @@ def _news_in_pictures_story(units) -> List[Flowable]:
 
     # Determine optimal column layout
     n_total = len(cards_src)
-    use_2col = (n_total <= 4) or (n_total in (7, 8))
+    use_2col = True
     default_ncol = 2 if use_2col else 3
     col_w = (PRINT_W - (8 * pt) * (default_ncol - 1)) / float(default_ncol)
     inner = col_w - 10 * pt
@@ -1963,14 +1964,14 @@ def _toc_story(units, content: Dict[str, Any], date_display: str) -> List[Flowab
     out.append(Paragraph("<b>TODAY'S CONTENTS</b>", STYLES["oneliner_title"]))
     out.append(text_flowable("आज की विषय-सूची  •  किसी भी विषय पर टैप करें", STYLES["cover_super"]))
     out.append(Spacer(PRINT_W, 5 * pt))
-    num_w = 38 * pt
+    num_w = 46 * pt
     txt_w = PRINT_W - num_w - 14 * pt
     st_en, st_hi, st_num = STYLES["toc_en"], STYLES["toc_hi"], STYLES["toc_num"]
 
     n_units = len(units)
-    is_split = n_units > 16
+    is_split = n_units > 9
     split_at = (n_units + 1) // 2 if is_split else n_units
-    row_min_h = 24 * pt if n_units <= 16 else MIN_TAP_PT
+    row_min_h = MIN_TAP_PT
 
     for i, (it, _ms) in enumerate(units, 1):
         if is_split and i == split_at + 1:
@@ -2076,7 +2077,7 @@ def _quick_bites_story(content: Dict[str, Any]) -> List[Flowable]:
         if k not in groups:
             order.append(k)
         groups.setdefault(k, []).append(b)
-    num_w = 30 * pt
+    num_w = 38 * pt
     txt_w = PRINT_W - num_w - 14 * pt
     zebra = (COLORS["white"], HexColor("#F3F7FC"))
     for ci, k in enumerate(order):
@@ -2509,10 +2510,10 @@ class MagazineCover(Flowable):
         c.setFillColor(COVER_RED); c.rect(0, H - 7, W, 7, stroke=0, fill=1)
 
         # ---- Masthead ----------------------------------------------------
-        c.setFillColor(COVER_RED); c.setFont(FONT_BOLD, FS_TABLE)
+        c.setFillColor(COVER_RED); c.setFont(FONT_BOLD, FS_CHROME)
         c.drawString(M, H - 30, "AGRI LEARNING POINT")
         c.setFillColor(COVER_NAVY); c.setFont(FONT_BOLD, 8.5)
-        c.drawString(M + c.stringWidth("AGRI LEARNING POINT", FONT_BOLD, FS_TABLE) + 8, H - 30, "•  BY SATYAM SIR & TEAM")
+        c.drawString(M + c.stringWidth("AGRI LEARNING POINT", FONT_BOLD, FS_CHROME) + 8, H - 30, "•  BY SATYAM SIR & TEAM")
         c.setFillColor(COVER_MUTED); c.setFont(FONT_SEMI, FS_FOOTER)
         c.drawRightString(W - M, H - 30, "DAILY EDITION  •  BILINGUAL (HINDI + ENGLISH)")
         c.setFillColor(COVER_NAVY); c.setFont(FONT_BOLD, FS_MAIN_TITLE)
@@ -2525,7 +2526,7 @@ class MagazineCover(Flowable):
             weekday = "DAILY"
         c.setFillColor(COVER_RED); c.setFont(FONT_BOLD, FS_FOOTER)
         c.drawRightString(W - M, H - 48, weekday)
-        c.setFillColor(COVER_NAVY); c.setFont(FONT_BOLD, FS_CHAPTER)
+        c.setFillColor(COVER_NAVY); c.setFont(FONT_BOLD, 15.5)
         c.drawRightString(W - M, H - 66, self.date_display.strip())
         c.setStrokeColor(COVER_NAVY); c.setLineWidth(2.4); c.line(M, H - 78, W - M, H - 78)
         c.setStrokeColor(HexColor("#EAB308")); c.setLineWidth(1.2); c.line(M, H - 82, W - M, H - 82)
@@ -2572,9 +2573,9 @@ class MagazineCover(Flowable):
         en = _short_text(hero_it.get("headline_en", "") if units else "Today's exam-focused current affairs", 130)
         hi = _short_text(_hi_or_blank(hero_it.get("headline_hi", "")) if units else "", 120)
         head_st = ParagraphStyle("CoverHero", parent=STYLES["oneliner_title"], textColor=COLORS["white"],
-                                 alignment=TA_LEFT, fontSize=FS_MODULE, leading=_lead(FS_MODULE, 1.25))
+                                 alignment=TA_LEFT, fontSize=FS_QUESTION, leading=_lead(FS_QUESTION, 1.2))
         hi_st = ParagraphStyle("CoverHeroHI", parent=STYLES["hi_body"], textColor=HexColor("#ECFDF5"),
-                               fontSize=FS_CHAPTER, fontName=FONT_SEMI)
+                               fontSize=FS_BODY, fontName=FONT_SEMI)
         pad = 14
         tw = inner_w - 2 * pad
         p_en = text_flowable(en, head_st, width=tw, bg=COVER_NAVY, markup=f"<b>{_safe(en)}</b>")
@@ -2608,16 +2609,16 @@ class MagazineCover(Flowable):
 
         # ---- Cover lines (teasers) ----------------------------------------------
         y = hero_bottom - 14
-        c.setFillColor(COVER_RED); c.setFont(FONT_BOLD, FS_TABLE)
+        c.setFillColor(COVER_RED); c.setFont(FONT_BOLD, FS_CHROME)
         c.drawString(M, y - 10, "ALSO IN THIS EDITION")
-        lab_w = c.stringWidth("ALSO IN THIS EDITION", FONT_BOLD, FS_TABLE)
+        lab_w = c.stringWidth("ALSO IN THIS EDITION", FONT_BOLD, FS_CHROME)
         c.setStrokeColor(HexColor("#E2E8F0")); c.setLineWidth(0.8)
         c.line(M + lab_w + 10, y - 7, W - M, y - 7)
         y -= 20
         floor_y = 158 if self.sections else 120
         max_lines = 5 if reader is None else 4
         tease_en = ParagraphStyle("CoverTeaseEN", parent=STYLES["topic_headline"], textColor=COVER_INK,
-                                  fontName=FONT_SEMI, fontSize=FS_CHAPTER, leading=_lead(FS_CHAPTER, 1.25))
+                                  fontName=FONT_SEMI, fontSize=FS_BODY, leading=_lead(FS_BODY, 1.25))
         tease_hi = ParagraphStyle("CoverTeaseHI", parent=STYLES["hi_body"], textColor=COVER_MUTED)
         shown = 0
         for i, (it, _ms) in enumerate(units):
@@ -2635,7 +2636,7 @@ class MagazineCover(Flowable):
             if y - block < floor_y:
                 break
             c.setFillColor(COVER_NAVY); c.circle(num_x, y - 10, 10, stroke=0, fill=1)
-            c.setFillColor(COLORS["white"]); c.setFont(FONT_BOLD, FS_TABLE)
+            c.setFillColor(COLORS["white"]); c.setFont(FONT_BOLD, FS_CHROME)
             c.drawCentredString(num_x, y - 13.5, str(shown + 2))  # hero = 1, teasers 2, 3, 4 (not story index 1, 3, 4)
             p.drawOn(c, M + 34, y - h1)
             if fh:
@@ -2648,12 +2649,12 @@ class MagazineCover(Flowable):
         if self.sections:
             sy = 112
             c.setFillColor(HexColor("#F1F5F9")); c.roundRect(M, sy, inner_w, 38, 8, stroke=0, fill=1)
-            c.setFillColor(COVER_RED); c.setFont(FONT_BOLD, FS_TABLE)
+            c.setFillColor(COVER_RED); c.setFont(FONT_BOLD, FS_CHROME)
             c.drawString(M + 10, sy + 15, "INSIDE")
-            x = M + 10 + c.stringWidth("INSIDE", FONT_BOLD, FS_TABLE) + 10
-            c.setFont(FONT_SEMI, FS_TABLE)
+            x = M + 10 + c.stringWidth("INSIDE", FONT_BOLD, FS_CHROME) + 10
+            c.setFont(FONT_SEMI, FS_CHROME)
             for label, key in self.sections:
-                pw = c.stringWidth(label, FONT_SEMI, FS_TABLE) + 16
+                pw = c.stringWidth(label, FONT_SEMI, FS_CHROME) + 16
                 if x + pw > W - M - 6:
                     break
                 c.setFillColor(COVER_NAVY); c.roundRect(x, sy + 7, pw, 24, 12, stroke=0, fill=1)
@@ -2664,8 +2665,8 @@ class MagazineCover(Flowable):
         # ---- Channels + footer band ---------------------------------------------
         pills = (("YouTube: Agri Learning Point", LINK_YOUTUBE), ("Telegram: @agrilearningpoint", LINK_TELEGRAM),
                  ("Daily Quiz: @agriquizworld", LINK_TELEGRAM_QUIZ))
-        c.setFont(FONT_BOLD, FS_TABLE)
-        widths = [c.stringWidth(l, FONT_BOLD, FS_TABLE) + 22 for l, _u in pills]
+        c.setFont(FONT_BOLD, FS_CHROME)
+        widths = [c.stringWidth(l, FONT_BOLD, FS_CHROME) + 22 for l, _u in pills]
         gap = 8
         x = (W - (sum(widths) + gap * (len(widths) - 1))) / 2
         for (label, url), pw in zip(pills, widths):
@@ -2843,7 +2844,7 @@ def _generate_pdf_once(
     for u_idx, (it, unit_mcqs) in enumerate(units):
         if u_idx > 0:
             from reportlab.platypus import CondPageBreak
-            story.append(CondPageBreak(220 * pt))
+            story.append(CondPageBreak(160 * pt))
 
         cat = str(it.get("category", "National")).upper()
         subcat = _clean_text_for_display(it.get("subcategory") or "")
@@ -2884,8 +2885,8 @@ def _generate_pdf_once(
         pill.setStyle(TableStyle([
             ("BACKGROUND", (0, 0), (-1, -1), COLORS["badge_bg"]),
             ("LINEBEFORE", (0, 0), (0, -1), 3.5, cat_accent),
-            ("TOPPADDING", (0, 0), (-1, -1), 3),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ("TOPPADDING", (0, 0), (-1, -1), 2),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
             ("LEFTPADDING", (0, 0), (-1, -1), 9),
             ("RIGHTPADDING", (0, 0), (-1, -1), 6),
         ]))
@@ -2918,20 +2919,21 @@ def _generate_pdf_once(
             else:
                 header_elements = []
 
-            # Keep only Question + options + answer together (prevents 500pt orphan block)
-            ques_block: List[Flowable] = []
-            ques_block.append(text_flowable(f"Q{q_idx}. {q_en}", STYLES["ques_en"], markup=f"<b>Q{q_idx}.</b> {_safe(q_en)}"))
+            # Keep headline + question stem together, and options + answer together cleanly
+            ques_stem: List[Flowable] = []
+            ques_stem.append(text_flowable(f"Q{q_idx}. {q_en}", STYLES["ques_en"], markup=f"<b>Q{q_idx}.</b> {_safe(q_en)}"))
             q_hi = _hi_or_blank(m.get("question_hi", ""))
             if q_hi:
-                ques_block.append(Spacer(PRINT_W, 2 * pt))
-                ques_block.append(text_flowable(f"प्रश्न {q_idx}: {q_hi}", STYLES["ques_hi"]))
-            ques_block.append(Spacer(PRINT_W, 4 * pt))
+                ques_stem.append(Spacer(PRINT_W, 1.5 * pt))
+                ques_stem.append(text_flowable(f"प्रश्न {q_idx}: {q_hi}", STYLES["ques_hi"]))
+            ques_stem.append(Spacer(PRINT_W, 2 * pt))
 
+            ques_opts: List[Flowable] = []
             options = _bilingual_options(m)
             for ltr, (o_en, o_hi) in zip(_LETTERS, options):
-                ques_block.append(_option_line(ltr, o_en, o_hi))
-                ques_block.append(Spacer(PRINT_W, 1.5 * pt))
-            ques_block.append(Spacer(PRINT_W, 4 * pt))
+                ques_opts.append(_option_line(ltr, o_en, o_hi))
+                ques_opts.append(Spacer(PRINT_W, 1.5 * pt))
+            ques_opts.append(Spacer(PRINT_W, 4 * pt))
 
             correct_ltr = str(m.get("correct") or "").strip().upper()
             if correct_ltr not in _LETTERS[:len(options)]:
@@ -2944,20 +2946,27 @@ def _generate_pdf_once(
                 ("TOPPADDING", (0, 0), (-1, -1), 4),
                 ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
             ]))
-            ques_block.append(ans)
+            ques_opts.append(ans)
             if first_in_unit and header_elements:
-                # Never orphan a story headline at the bottom of a page without its first question.
+                # Never orphan a story headline without its question stem, and keep
+                # options/answer in their own KeepTogether so half-full Static GK pages
+                # accept the next story's headline + question cleanly below them.
                 try:
-                    comb_h = sum(f.wrap(PRINT_W, PAGE_H)[1] for f in (header_elements + ques_block))
+                    comb_h = sum(f.wrap(PRINT_W, PAGE_H)[1] for f in (header_elements + ques_stem + ques_opts))
+                    stem_h = sum(f.wrap(PRINT_W, PAGE_H)[1] for f in (header_elements + ques_stem))
                 except Exception:
-                    comb_h = PAGE_H
-                if comb_h <= PAGE_H * 0.78:
-                    story.append(KeepTogether(header_elements + ques_block))
+                    comb_h = stem_h = PAGE_H
+                if comb_h <= PAGE_H * 0.42:
+                    story.append(KeepTogether(header_elements + ques_stem + ques_opts))
+                elif stem_h <= PAGE_H * 0.36:
+                    story.append(KeepTogether(header_elements + ques_stem))
+                    story.append(KeepTogether(ques_opts))
                 else:
-                    story.append(KeepTogether(header_elements))
-                    story.append(KeepTogether(ques_block))
+                    story.append(KeepTogether(header_elements + ques_stem[:1]))
+                    story.extend(ques_stem[1:])
+                    story.append(KeepTogether(ques_opts))
             else:
-                story.append(KeepTogether(ques_block))
+                story.append(KeepTogether(ques_stem + ques_opts))
             story.append(Spacer(PRINT_W, 6 * pt))
             answer_key.append((q_idx, correct_ltr, it))
 
@@ -2985,7 +2994,7 @@ def _generate_pdf_once(
             inner = PRINT_W - 16 * pt
             sgk_rows = [[text_flowable("Static GK (स्थैतिक सामान्य ज्ञान):", STYLES["block_head"], width=inner, bg=card_bg)]]
             for s_en, s_hi in static_pairs:
-                for f in bi_line(s_en, s_hi, STYLES["static_fact_en"], STYLES["hi_body"], width=inner, bg=card_bg):
+                for f in bi_line(s_en, s_hi, STYLES["static_fact_en"], STYLES["toc_hi"], width=inner, bg=card_bg):
                     sgk_rows.append([f])
             sgk_table = Table(sgk_rows, colWidths=[PRINT_W])
             sgk_table.setStyle(TableStyle([
@@ -2993,12 +3002,12 @@ def _generate_pdf_once(
                 ("BOX", (0, 0), (-1, -1), 0.75, COLORS["card_border"]),
                 ("LEFTPADDING", (0, 0), (-1, -1), 8),
                 ("RIGHTPADDING", (0, 0), (-1, -1), 8),
-                ("TOPPADDING", (0, 0), (-1, -1), 2),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+                ("TOPPADDING", (0, 0), (-1, -1), 1),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 1),
             ]))
             story.append(Spacer(PRINT_W, 3 * pt))
             _, _sgk_h = sgk_table.wrap(PRINT_W, PAGE_H)
-            if _sgk_h <= PAGE_H * 0.55:
+            if _sgk_h <= PAGE_H * 0.25:
                 story.append(KeepTogether([sgk_table]))
             else:
                 story.append(sgk_table)
@@ -3032,10 +3041,12 @@ def _generate_pdf_once(
         story.append(Paragraph("<b>IMPORTANT ONE - LINER Current Affairs</b>", STYLES["oneliner_title"]))
         story.append(Spacer(PRINT_W, 6 * pt))
         for n, (en, _hi) in enumerate(one_liners, 1):
-            story.append(text_flowable(f"{n}. {en}", STYLES["oneliner"], markup=f"<b>{n}.</b> {highlight_markup(en)}"))
-            story.append(Spacer(PRINT_W, 2.5 * pt))
+            story.append(KeepTogether([
+                text_flowable(f"{n}. {en}", STYLES["oneliner"], markup=f"<b>{n}.</b> {highlight_markup(en)}"),
+                Spacer(PRINT_W, 2.5 * pt),
+            ]))
         if any(h for _e, h in one_liners):
-            story.append(CondPageBreak(PAGE_H * 0.65))
+            story.append(CondPageBreak(PAGE_H * 0.25))
             story.append(Spacer(PRINT_W, 5 * pt))
             story.append(Anchor("ol_hi", "One-Liners (Hindi) | वन-लाइनर", 0))
             story.append(text_flowable("महत्वपूर्ण वन-लाइनर करंट अफेयर्स", STYLES["oneliner_title"]))
@@ -3044,8 +3055,10 @@ def _generate_pdf_once(
                                    fontSize=STYLES["oneliner"].fontSize)
             for n, (_en, hi) in enumerate(one_liners, 1):
                 if hi:
-                    story.append(text_flowable(f"{n}. {hi}", ol_hi, highlight=True))
-                    story.append(Spacer(PRINT_W, 2 * pt))
+                    story.append(KeepTogether([
+                        text_flowable(f"{n}. {hi}", ol_hi, highlight=True),
+                        Spacer(PRINT_W, 2 * pt),
+                    ]))
 
     # =========================================================================
     # OPTIONAL ANSWER KEY (enable with ALP_PDF_ANSWER_KEY=1)
@@ -3069,17 +3082,17 @@ def _generate_pdf_once(
                 text_flowable(
                     clip_words(_clean_text_for_display(it.get("headline_en", "")), 85),
                     STYLES["index_cell"],
-                    width=308 * pt,
+                    width=253 * pt,
                     bg=row_bg,
                 ),
                 text_flowable(
                     str(it.get("category", "General")).upper(),
                     STYLES["key_cell"],
-                    width=90 * pt,
+                    width=106 * pt,
                     bg=row_bg,
                 ),
             ])
-        key_table = Table(key_rows, colWidths=[36 * pt, 65 * pt, 320 * pt, 102 * pt], repeatRows=1)
+        key_table = Table(key_rows, colWidths=[44 * pt, 96 * pt, 265 * pt, 118 * pt], repeatRows=1)
         key_table.setStyle(TableStyle([
             ("BACKGROUND", (0, 0), (-1, 0), COLORS["primary"]),
             ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
@@ -3119,7 +3132,15 @@ def _generate_pdf_once(
     if not qb_story:
         tail_join = [Spacer(PRINT_W, 6 * pt), _join_us_box()]
         # Never strand the Join-Us box alone on a near-empty trailing page.
-        if len(story) >= 8 and isinstance(story[-1], Spacer):
+        if len(story) >= 5 and isinstance(story[-1], KeepTogether):
+            last_items = story[-5:]
+            del story[-5:]
+            story.append(KeepTogether(last_items + tail_join))
+        elif len(story) >= 4 and isinstance(story[-1], KeepTogether):
+            last_items = story[-4:]
+            del story[-4:]
+            story.append(KeepTogether(last_items + tail_join))
+        elif len(story) >= 8 and isinstance(story[-1], Spacer):
             last_items = story[-8:]
             del story[-8:]
             story.append(KeepTogether(last_items + tail_join))

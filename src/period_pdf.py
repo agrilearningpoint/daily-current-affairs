@@ -29,7 +29,7 @@ from reportlab.lib.pagesizes import A4
 
 import src.generate_pdf as G
 from pipeline.text_normalize import clip_words
-from src.generate_pdf import (COLORS, FONT_BOLD, FONT_SEMI, FS_BODY, FS_CHAPTER, FS_FOOTER, FS_MAIN_TITLE,
+from src.generate_pdf import (COLORS, FONT_BOLD, FONT_SEMI, FS_BODY, FS_CHAPTER, FS_CHROME, FS_FOOTER, FS_MAIN_TITLE,
                               FS_MODULE, FS_TABLE, PAGE_H, PAGE_W, PRINT_W, STYLES, Anchor, LinkTo,
                               _agri_corner_story, _bilingual_options, _clean_text_for_display,
                               _extract_static_gk_pairs, _hi_or_blank, _join_us_box, _option_line,
@@ -113,28 +113,29 @@ class PeriodCover(Flowable):
         iw = W - 2 * M
         c.setFillColor(COLORS["white"]); c.rect(0, 0, W, H, stroke=0, fill=1)
         c.setFillColor(COVER_RED); c.rect(0, H - 8, W, 8, stroke=0, fill=1)
-        c.setFillColor(COVER_RED); c.setFont(FONT_BOLD, FS_TABLE)
+        c.setFillColor(COVER_RED); c.setFont(FONT_BOLD, FS_CHROME)
         c.drawString(M, H - 32, "AGRI LEARNING POINT")
         c.setFillColor(COVER_MUTED); c.setFont(FONT_SEMI, FS_FOOTER)
         c.drawRightString(W - M, H - 32, f"{self.kind.upper()} EDITION  •  BILINGUAL (HINDI + ENGLISH)")
 
         # Navy title band
-        band_top, band_h = H - 46, 178
+        band_top, band_h = H - 46, 184
         c.setFillColor(COVER_NAVY); c.rect(0, band_top - band_h, W, band_h, stroke=0, fill=1)
         c.setFillColor(COLORS["white"]); c.setFont(FONT_BOLD, 40)
         c.drawString(M, band_top - 52, self.kind.upper())
         c.setFont(FONT_BOLD, FS_MAIN_TITLE + 3)
         c.drawString(M, band_top - 88, "CURRENT AFFAIRS")
         hi_kind = "साप्ताहिक करंट अफेयर्स" if self.kind == "weekly" else "मासिक करंट अफेयर्स"
-        hi_st = ParagraphStyle("CovHI", parent=STYLES["cover_sub"], textColor=COLORS["white"], alignment=0)
-        self._block(c, text_flowable(hi_kind, hi_st, width=iw, bg=COVER_NAVY), M, band_top - 98, iw)
-        c.setFillColor(HexColor("#FFD166")); c.setFont(FONT_BOLD, FS_CHAPTER + 2)
-        c.drawString(M, band_top - band_h + 18, self.date_display)
+        hi_st = ParagraphStyle("CovHI", parent=STYLES["cover_sub"], fontSize=18.0, leading=22.5,
+                               textColor=COLORS["white"], alignment=0)
+        self._block(c, text_flowable(hi_kind, hi_st, width=iw, bg=COVER_NAVY), M, band_top - 96, iw)
+        c.setFillColor(HexColor("#FFD166")); c.setFont(FONT_BOLD, 16.5)
+        c.drawString(M, band_top - band_h + 16, self.date_display)
 
         # Exact edition title line
-        y = band_top - band_h - 30
-        t_st = ParagraphStyle("CovTitle", parent=STYLES["topic_headline"], fontSize=FS_CHAPTER + 1,
-                              leading=(FS_CHAPTER + 1) * 1.3, textColor=COVER_NAVY)
+        y = band_top - band_h - 26
+        t_st = ParagraphStyle("CovTitle", parent=STYLES["topic_headline"], fontSize=FS_BODY + 2,
+                              leading=(FS_BODY + 2) * 1.3, textColor=COVER_NAVY)
         y -= self._block(c, Paragraph(f"<b>{_safe(self.title)}</b>", t_st), M, y, iw) + 8
 
         # Stats chips
@@ -143,7 +144,7 @@ class PeriodCover(Flowable):
             x = M + i * (chip_w + 8)
             c.setFillColor(HexColor("#EEF5FF")); c.setStrokeColor(HexColor("#9CC3EE"))
             c.roundRect(x, y - 34, chip_w, 34, 8, stroke=1, fill=1)
-            c.setFillColor(COVER_NAVY); c.setFont(FONT_BOLD, FS_TABLE)
+            c.setFillColor(COVER_NAVY); c.setFont(FONT_BOLD, FS_CHROME)
             c.drawCentredString(x + chip_w / 2, y - 21, s)
         y -= 52
 
@@ -153,31 +154,31 @@ class PeriodCover(Flowable):
         y -= 10
         hl_st = ParagraphStyle("CovHL", parent=STYLES["bullet_en"], fontName=FONT_SEMI)
         for head, key in self.highlights:
-            if y < 190:
+            if y < 205:
                 break
             p = Paragraph(f'<font color="#C8102E">▸</font> {_safe(head)}' if G.glyph_supported("▸")
                           else f"• {_safe(head)}", hl_st)
             h = self._block(c, p, M, y, iw)
             G.goto_link(c, key, M, y - h, M + iw, y)
-            y -= h + 5
+            y -= h + 6
 
         # Channel links
-        box_h = 118
+        box_h = 130
         c.setFillColor(HexColor("#FFF7E0")); c.setStrokeColor(COLORS["gold_accent"])
         c.roundRect(M, 44, iw, box_h, 10, stroke=1, fill=1)
         c.setFillColor(COVER_NAVY); c.setFont(FONT_BOLD, FS_BODY + 1)
-        c.drawString(M + 14, 44 + box_h - 24, "Join us for daily current affairs & quizzes")
-        yy = 44 + box_h - 50
+        c.drawString(M + 14, 44 + box_h - 26, "Join us for daily current affairs & quizzes")
+        yy = 44 + box_h - 56
         for label, handle, url in CHANNELS:
             c.setFillColor(COVER_MUTED); c.setFont(FONT_SEMI, FS_BODY)
             c.drawString(M + 14, yy, f"{label}:")
-            c.setFillColor(HexColor("#0B57D0")); c.setFont(FONT_BOLD, FS_BODY + 1)
-            c.drawString(M + 110, yy, handle)
-            tw = c.stringWidth(handle, FONT_BOLD, FS_BODY + 1)
+            c.setFillColor(HexColor("#0B57D0")); c.setFont(FONT_BOLD, FS_BODY + 0.5)
+            c.drawString(M + 122, yy, handle)
+            tw = c.stringWidth(handle, FONT_BOLD, FS_BODY + 0.5)
             c.setStrokeColor(HexColor("#0B57D0")); c.setLineWidth(0.6)
-            c.line(M + 110, yy - 2, M + 110 + tw, yy - 2)
+            c.line(M + 122, yy - 2, M + 122 + tw, yy - 2)
             c.linkURL(url, (M + 8, yy - 9, M + iw - 8, yy + 17), relative=0)
-            yy -= 26
+            yy -= 28
 
 
 # --------------------------------------------------------------------------- #
@@ -290,10 +291,10 @@ def _story_block(it: Dict[str, Any], num: int, total: int, compact: bool,
     return out
 
 
-_Q_FS = 13.0   # practice-set stem: still a large mobile size, a notch under the 14pt story stems
+_Q_FS = 19.5   # practice-set stem: 1.5x mobile scale (13.0 * 1.5)
 _QUES_EN_TIGHT = ParagraphStyle("PQuesEN", parent=STYLES["ques_en"], fontSize=_Q_FS, leading=_Q_FS * 1.24)
-# Devanagari is scaled up ~12% by the shaper, so 12pt here prints at the same visual size as the 13pt EN stem.
-_QUES_HI_TIGHT = ParagraphStyle("PQuesHI", parent=STYLES["ques_hi"], fontSize=12.0, leading=12.0 * 1.24)
+# Devanagari is scaled up ~12% by the shaper, so 18pt here prints at the same visual size as the 19.5pt EN stem.
+_QUES_HI_TIGHT = ParagraphStyle("PQuesHI", parent=STYLES["ques_hi"], fontSize=18.0, leading=18.0 * 1.24)
 _OPT_LATIN = ParagraphStyle("POptLatin", parent=STYLES["option_text"], leftIndent=1.5 * 2.835)
 _OPT_GAP = 10 * pt
 
@@ -400,7 +401,7 @@ def _pack_order(heights: List[float], first_avail: float, avail: float, lookahea
 
 
 def _answer_key(rows: List[Tuple[int, str]]) -> List[Flowable]:
-    ncol = 5
+    ncol = 4
     cell_st = ParagraphStyle("PKey", parent=STYLES["key_cell"], fontSize=FS_BODY, leading=FS_BODY * 1.35)
     cells = [Paragraph(f"<b>{n}.</b> Ans: <b>{_safe(ltr)}</b>", cell_st) for n, ltr in rows]
     while len(cells) % ncol:
@@ -420,7 +421,7 @@ def _quick_table(tbl: Dict[str, Any], key: str) -> List[Flowable]:
     rows_in = [r for r in tbl.get("rows") or [] if isinstance(r, dict) and _good_headline(r.get("en"))]
     if not rows_in:
         return []
-    date_w = 62 * pt
+    date_w = 78 * pt
     ev_w = PRINT_W - date_w
     inner = ev_w - 14
     head_st = STYLES["index_col_head"]
@@ -458,7 +459,7 @@ def _index(kind: str, stories: List[Dict[str, Any]], sections: List[Tuple[str, s
                            Spacer(PRINT_W, 8 * pt)]
     # Section chips (tap targets)
     chip_st = ParagraphStyle("PChip", parent=STYLES["toc_en"], textColor=HexColor("#0B57D0"))
-    ncol = 3
+    ncol = 2
     col_w = (PRINT_W - 3 * (ncol - 1) * pt) / ncol
     cells = []
     for label, key in chips:
@@ -476,7 +477,7 @@ def _index(kind: str, stories: List[Dict[str, Any]], sections: List[Tuple[str, s
                               ("TOPPADDING", (0, 0), (-1, -1), 0), ("BOTTOMPADDING", (0, 0), (-1, -1), 4)]))
     out += [grid, Spacer(PRINT_W, 8 * pt)]
 
-    num_w = 34 * pt
+    num_w = 42 * pt
     st_num = STYLES["toc_num"]
     st_en = STYLES["toc_en"]
     sec_st = ParagraphStyle("PIdxSec", parent=STYLES["block_head"], textColor=BAND)
@@ -607,15 +608,20 @@ def _build_once(content: Dict[str, Any], mcqs: List[Dict[str, Any]], output_path
         story += _band("IMPORTANT ONE-LINERS", "", "ol_en")
         for n, o in enumerate(ols, 1):
             en = _clean_text_for_display(o.get("text_en"))
-            story += [text_flowable(f"{n}. {en}", STYLES["oneliner"], markup=f"<b>{n}.</b> {highlight_markup(en)}"),
-                      Spacer(PRINT_W, 4 * pt)]
+            story.append(KeepTogether([
+                text_flowable(f"{n}. {en}", STYLES["oneliner"], markup=f"<b>{n}.</b> {highlight_markup(en)}"),
+                Spacer(PRINT_W, 4 * pt),
+            ]))
         story.append(CondPageBreak(PAGE_H * 0.4))
         story.append(Spacer(PRINT_W, 8 * pt))
         story += _band("महत्वपूर्ण वन-लाइनर", "", "ol_hi")
         for n, o in enumerate(ols, 1):
             hi = _hi_or_blank(o.get("text_hi"))
             if hi:
-                story += [text_flowable(f"{n}. {hi}", STYLES["oneliner"], highlight=True), Spacer(PRINT_W, 3 * pt)]
+                story.append(KeepTogether([
+                    text_flowable(f"{n}. {hi}", STYLES["oneliner"], highlight=True),
+                    Spacer(PRINT_W, 3 * pt),
+                ]))
 
     story += _agri_corner_story(content)
     story += [Spacer(PRINT_W, 14 * pt), Anchor("join"), KeepTogether([_join_us_box()])]

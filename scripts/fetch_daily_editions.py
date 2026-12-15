@@ -2,7 +2,7 @@
 """Fetch the published daily editions' content + MCQ JSON for a weekly/monthly edition.
 
 ``data/`` is gitignored, so each daily edition's content and MCQs live only in
-that run's ``pipeline-checkpoints`` artifact (30-day retention).  state/jobs.json
+that run's ``pipeline-checkpoints`` artifact (45-day retention).  state/jobs.json
 records ``checkpoint_run_id`` for every daily job.  For each day of the period
 this script downloads that artifact through the GitHub API (GITHUB_TOKEN with
 ``actions: read``) and writes one compact file per day:
@@ -22,6 +22,7 @@ this script.  Pass --strict to exit 1 here instead.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import io
 import json
 import os
@@ -29,7 +30,7 @@ import sys
 import zipfile
 from datetime import date, timedelta
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
@@ -48,24 +49,82 @@ class GitHub:
         self.s.headers.update({"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"})
         if token:
             self.s.headers["Authorization"] = f"Bearer {token}"
+        self._daily_runs_cache: Optional[List[Dict[str, Any]]] = None
 
-    def run_artifact(self, run_id: str) -> Optional[Dict[str, Any]]:
+    def inspect_run_artifact(self, run_id: str) -> Tuple[Optional[Dict[str, Any]], str]:
         r = self.s.get(f"{self.api}/repos/{self.repo}/actions/runs/{run_id}/artifacts",
                        params={"name": ARTIFACT_NAME, "per_page": 20}, timeout=30)
         if r.status_code != 200:
-            return None
-        arts = [a for a in r.json().get("artifacts") or [] if a.get("name") == ARTIFACT_NAME and not a.get("expired")]
-        return arts[0] if arts else None
+            return None, f"github api http {r.status_code}"
+        named = [a for a in (r.json() or {}).get("artifacts") or [] if a.get("name") == ARTIFACT_NAME]
+        valid = [a for a in named if not a.get("expired")]
+        if valid:
+            return valid[0], "ok"
+        if named:
+            return None, "artifact expired"
+        return None, "artifact missing/deleted"
 
-    def download(self, artifact: Dict[str, Any]) -> Optional[zipfile.ZipFile]:
+    def run_artifact(self, run_id: str) -> Optional[Dict[str, Any]]:
+        art, _ = self.inspect_run_artifact(run_id)
+        return art
+
+    def find_daily_run_id(self, day: str) -> str:
+        """Fallback lookup in daily.yml runs when checkpoint_run_id is missing."""
+        if self._daily_runs_cache is None:
+            r = self.s.get(f"{self.api}/repos/{self.repo}/actions/workflows/daily.yml/runs",
+                           params={"per_page": 100}, timeout=30)
+            if r.status_code != 200:
+                self._daily_runs_cache = []
+            else:
+                payload = r.json()
+                self._daily_runs_cache = list(payload.get("workflow_runs") or []) if isinstance(payload, dict) else []
+        needle_job = f"daily_{day}"
+        for wr in self._daily_runs_cache:
+            if not isinstance(wr, dict):
+                continue
+            rid = str(wr.get("id") or "")
+            if not rid.isdigit():
+                continue
+            title = f"{wr.get('display_title') or ''} {wr.get('name') or ''}"
+            if needle_job in title or day in title:
+                if wr.get("conclusion") in (None, "success"):
+                    return rid
+        created_matches = [
+            str(wr.get("id"))
+            for wr in self._daily_runs_cache
+            if isinstance(wr, dict)
+            and str(wr.get("id") or "").isdigit()
+            and str(wr.get("created_at") or "").startswith(day)
+            and wr.get("conclusion") == "success"
+        ]
+        return created_matches[0] if len(created_matches) == 1 else ""
+
+    def download_with_meta(self, artifact: Dict[str, Any]) -> Tuple[Optional[zipfile.ZipFile], str, str]:
         # requests drops the Authorization header on the cross-host redirect to blob storage.
+        # Never cache or log the temporary redirect/SAS URL; request fresh download bytes directly.
         r = self.s.get(artifact["archive_download_url"], timeout=120, allow_redirects=True)
         if r.status_code != 200:
-            return None
+            return None, "", f"download http {r.status_code}"
+        raw = r.content or b""
+        sha256_hex = hashlib.sha256(raw).hexdigest()
+        expected_digest = str(artifact.get("digest") or "").strip().lower()
+        if expected_digest.startswith("sha256:"):
+            expected_hex = expected_digest.split(":", 1)[1].strip()
+            if expected_hex and sha256_hex != expected_hex:
+                return None, sha256_hex, "artifact sha256 mismatch"
         try:
-            return zipfile.ZipFile(io.BytesIO(r.content))
+            zf = zipfile.ZipFile(io.BytesIO(raw))
+            bad_member = zf.testzip()
+            if bad_member is not None:
+                zf.close()
+                return None, sha256_hex, f"corrupt zip entry: {bad_member}"
+            return zf, sha256_hex, "ok"
         except zipfile.BadZipFile:
-            return None
+            return None, sha256_hex, "corrupt zip archive"
+
+    def download(self, artifact: Dict[str, Any]) -> Optional[zipfile.ZipFile]:
+        zf, _, _ = self.download_with_meta(artifact)
+        return zf
 
 
 def period_dates(job_type: str, job_date: str) -> List[str]:
@@ -130,8 +189,18 @@ def _write(out_dir: Path, packed: Dict[str, Any]) -> None:
 
 def fetch(job_type: str, job_date: str, gh: GitHub, jobs: Dict[str, Any], out_dir: Path) -> Dict[str, Any]:
     dates = period_dates(job_type, job_date)
-    report: Dict[str, Any] = {"type": job_type, "date": job_date, "period": [dates[0], dates[-1]],
-                              "found": [], "from_weekly": [], "already_present": [], "missing": {}}
+    report: Dict[str, Any] = {
+        "type": job_type,
+        "date": job_date,
+        "period": [dates[0], dates[-1]],
+        "coverage_period": f"{dates[0]}..{dates[-1]}",
+        "found": [],
+        "from_weekly": [],
+        "already_present": [],
+        "missing": {},
+        "missing_dates": [],
+        "downloads": {},
+    }
     pending: List[str] = []
     for d in dates:
         if (out_dir / f"daily_{d}.json").is_file():
@@ -142,17 +211,45 @@ def fetch(job_type: str, job_date: str, gh: GitHub, jobs: Dict[str, Any], out_di
             report["missing"][d] = "no published daily job"
             pending.append(d)
             continue
-        rid = _run_id(job)
-        art = gh.run_artifact(rid) if rid else None
-        zf = gh.download(art) if art else None
-        packed = extract_daily(zf, d) if zf else None
+        rid = _run_id(job) or (gh.find_daily_run_id(d) if hasattr(gh, "find_daily_run_id") else "")
+        if not rid:
+            report["missing"][d] = "no checkpoint_run_id recorded"
+            pending.append(d)
+            continue
+        if hasattr(gh, "inspect_run_artifact"):
+            art, art_reason = gh.inspect_run_artifact(rid)
+        else:
+            art = gh.run_artifact(rid)
+            art_reason = "ok" if art else "artifact expired/unavailable"
+        if not art:
+            report["missing"][d] = art_reason
+            pending.append(d)
+            continue
+        if hasattr(gh, "download_with_meta"):
+            zf, sha256_hex, dl_reason = gh.download_with_meta(art)
+        else:
+            zf = gh.download(art)
+            sha256_hex, dl_reason = "", ("ok" if zf else "download failed")
+        if not zf:
+            report["missing"][d] = dl_reason
+            pending.append(d)
+            continue
+        packed = extract_daily(zf, d)
         if packed is None:
-            report["missing"][d] = "artifact expired/unavailable" if not zf else "content not in artifact"
+            report["missing"][d] = "content not in artifact"
             pending.append(d)
             continue
         packed["source_run_id"] = rid
+        packed["artifact_id"] = art.get("id")
+        packed["artifact_sha256"] = sha256_hex
         _write(out_dir, packed)
         report["found"].append(d)
+        report["downloads"][d] = {
+            "source": "daily_run",
+            "run_id": rid,
+            "artifact_id": art.get("id"),
+            "sha256": sha256_hex,
+        }
 
     # Fallback: compact copies saved in weekly runs' artifacts (monthly after daily artifacts expire).
     if pending:
@@ -163,8 +260,15 @@ def fetch(job_type: str, job_date: str, gh: GitHub, jobs: Dict[str, Any], out_di
             if not pending:
                 break
             rid = _run_id(jobs[wk])
-            art = gh.run_artifact(rid) if rid else None
-            zf = gh.download(art) if art else None
+            if not rid:
+                continue
+            art = gh.inspect_run_artifact(rid)[0] if hasattr(gh, "inspect_run_artifact") else gh.run_artifact(rid)
+            if not art:
+                continue
+            if hasattr(gh, "download_with_meta"):
+                zf, sha256_hex, _ = gh.download_with_meta(art)
+            else:
+                zf, sha256_hex = gh.download(art), ""
             if zf is None:
                 continue
             for d in list(pending):
@@ -172,10 +276,19 @@ def fetch(job_type: str, job_date: str, gh: GitHub, jobs: Dict[str, Any], out_di
                 if packed is not None:
                     packed["source_run_id"] = packed.get("source_run_id") or rid
                     packed["via_weekly_run"] = rid
+                    packed["artifact_id"] = packed.get("artifact_id") or art.get("id")
+                    packed["artifact_sha256"] = packed.get("artifact_sha256") or sha256_hex
                     _write(out_dir, packed)
                     report["from_weekly"].append(d)
+                    report["downloads"][d] = {
+                        "source": wk,
+                        "run_id": rid,
+                        "artifact_id": art.get("id"),
+                        "sha256": sha256_hex,
+                    }
                     report["missing"].pop(d, None)
                     pending.remove(d)
+    report["missing_dates"] = sorted(report["missing"].keys())
     report["available"] = len(report["found"]) + len(report["from_weekly"]) + len(report["already_present"])
     report["min_required"] = MIN_DAYS.get(job_type, 1)
     return report

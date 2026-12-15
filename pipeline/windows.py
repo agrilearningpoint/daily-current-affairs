@@ -79,7 +79,9 @@ def collect_window(job_type: str, job_date: str, *, previous_end: datetime | Non
     06:00 IST -> edition day 06:00 IST by default, contiguous with the previous
     edition's recorded end when one is given).
     Weekly: Monday through the end of job_date.
-    Monthly: previous complete month when job_date is the first; otherwise MTD.
+    Monthly: previous complete month when job_date is within the first 5 days
+    of the month (so 1st-of-month crons or delayed/catch-up runs on days 2..5
+    never collapse to a 2-day MTD window); otherwise MTD from the 1st of month.
     """
     if job_type not in {"daily", "weekly", "monthly"}:
         raise ValueError(f"Unsupported job_type: {job_type!r}")
@@ -95,8 +97,8 @@ def collect_window(job_type: str, job_date: str, *, previous_end: datetime | Non
         start = datetime.combine(start_day, dt_time.min, tzinfo=IST)
         end = datetime.combine(edition_day, dt_time.max, tzinfo=IST)
     else:
-        if edition_day.day == 1:
-            end_day = edition_day - timedelta(days=1)
+        if edition_day.day <= 5:
+            end_day = edition_day.replace(day=1) - timedelta(days=1)
             start_day = end_day.replace(day=1)
             start = datetime.combine(start_day, dt_time.min, tzinfo=IST)
             end = datetime.combine(end_day, dt_time.max, tzinfo=IST)

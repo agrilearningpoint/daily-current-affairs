@@ -503,4 +503,109 @@ def test_deep_green_gold_branding_and_watchdog_cooldown(tmp_path, monkeypatch):
     assert any("cooldown" in r["reason"] for r in plan["resolved"])
 
 
+def test_monthly_catchup_day2_uses_previous_month_and_retention_is_45_days(tmp_path):
+    from pipeline.windows import collect_window
+    from scripts import fetch_daily_editions as fde
+
+    s, e = collect_window("monthly", "2026-12-02")
+    assert s.date().isoformat() == "2026-11-01"
+    assert e.date().isoformat() == "2026-11-30"
+
+    s_mid, e_mid = collect_window("monthly", "2026-12-14")
+    assert s_mid.date().isoformat() == "2026-12-01"
+    assert e_mid.date().isoformat() == "2026-12-14"
+
+    for wf in (".github/workflows/daily.yml", ".github/workflows/weekly.yml", ".github/workflows/monthly.yml"):
+        raw = (ROOT / wf).read_text(encoding="utf-8")
+        assert "retention-days: 45" in raw
+
+    class _NoNetGH:
+        def run_artifact(self, _rid):
+            return None
+        def download(self, _art):
+            return None
+
+    rep = fde.fetch("monthly", "2026-12-02", _NoNetGH(), {"daily_2026-11-19": {"status": "success"}}, tmp_path)
+    assert rep["period"] == ["2026-11-01", "2026-11-30"]
+    assert rep["missing"]["2026-11-19"] == "no checkpoint_run_id recorded"
+
+
+def test_fetch_daily_editions_expired_lookup_and_sha256_integrity(tmp_path):
+    import hashlib
+    import io
+    import zipfile
+    from scripts import fetch_daily_editions as fde
+
+    def _make_zip(day: str) -> bytes:
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as zf:
+            zf.writestr(f"data/content/daily_{day}.json", json.dumps({"items": [{"title": day}]}))
+            zf.writestr(f"data/mcq/daily_{day}.json", json.dumps({"mcqs": [{"q": day}]}))
+        return buf.getvalue()
+
+    z19 = _make_zip("2026-11-19")
+    sha19 = hashlib.sha256(z19).hexdigest()
+    z20 = _make_zip("2026-11-20")
+
+    class _Resp:
+        def __init__(self, status, payload=None, content=b""):
+            self.status_code, self._payload, self.content = status, payload, content
+
+        def json(self):
+            return self._payload
+
+    class _Sess:
+        def __init__(self):
+            self.headers = {}
+
+        def get(self, url, params=None, timeout=None, allow_redirects=True):
+            if url.endswith("/actions/workflows/daily.yml/runs"):
+                return _Resp(200, {"workflow_runs": [
+                    {"id": 99019, "display_title": "Daily Current Affairs 2026-11-19", "conclusion": "success", "created_at": "2026-11-19T01:00:00Z"},
+                ]})
+            if url.endswith("/actions/runs/99019/artifacts"):
+                return _Resp(200, {"artifacts": [{
+                    "id": 70019, "name": "pipeline-checkpoints", "expired": False,
+                    "digest": f"sha256:{sha19}", "archive_download_url": "https://dl.example/99019?sig=secret",
+                }]})
+            if url.endswith("/actions/runs/99018/artifacts"):
+                return _Resp(200, {"artifacts": [{
+                    "id": 70018, "name": "pipeline-checkpoints", "expired": True,
+                    "archive_download_url": "https://dl.example/99018?sig=secret",
+                }]})
+            if url.endswith("/actions/runs/99020/artifacts"):
+                return _Resp(200, {"artifacts": [{
+                    "id": 70020, "name": "pipeline-checkpoints", "expired": False,
+                    "digest": "sha256:" + ("0" * 64), "archive_download_url": "https://dl.example/99020?sig=secret",
+                }]})
+            if url.endswith("/actions/runs/99021/artifacts"):
+                return _Resp(200, {"artifacts": []})
+            if "dl.example/99019" in url:
+                return _Resp(200, content=z19)
+            if "dl.example/99020" in url:
+                return _Resp(200, content=z20)
+            return _Resp(404, {})
+
+    gh = fde.GitHub("o/r", "tok", session=_Sess())
+    jobs = {
+        "daily_2026-11-18": {"status": "success", "checkpoint_run_id": "99018"},
+        "daily_2026-11-19": {"status": "success", "checkpoint_run_id": None},
+        "daily_2026-11-20": {"status": "success", "checkpoint_run_id": "99020"},
+        "daily_2026-11-21": {"status": "success", "checkpoint_run_id": "99021"},
+    }
+    rep = fde.fetch("monthly", "2026-12-02", gh, jobs, tmp_path)
+    assert rep["coverage_period"] == "2026-11-01..2026-11-30"
+    assert rep["found"] == ["2026-11-19"]
+    assert rep["downloads"]["2026-11-19"] == {
+        "source": "daily_run", "run_id": "99019", "artifact_id": 70019, "sha256": sha19
+    }
+    assert "sig=secret" not in json.dumps(rep)
+    assert rep["missing"]["2026-11-18"] == "artifact expired"
+    assert rep["missing"]["2026-11-20"] == "artifact sha256 mismatch"
+    assert rep["missing"]["2026-11-21"] == "artifact missing/deleted"
+    assert "2026-11-18" in rep["missing_dates"]
+
+
+
+
 

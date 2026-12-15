@@ -189,8 +189,10 @@ def test_pack_order_fills_pages_and_keeps_every_question():
 
 def test_short_options_use_columns():
     from src.period_pdf import _options_grid
+    tiny = _options_grid([("Goa", "गोवा"), ("2025", "2025"), ("2026", "2026"), ("2027", "2027"), ("2028", "2028")])
+    assert len(tiny._cellvalues[0]) == 3
     grid = _options_grid([("Darbhanga", "दरभंगा"), ("Patna", "पटना"), ("Gaya", "गया"), ("Muzaffarpur", "मुजफ्फरपुर"),
                           ("Bhagalpur", "भागलपुर")])
-    assert len(grid._cellvalues[0]) == 3
+    assert len(grid._cellvalues[0]) == 2
     long = _options_grid([("Labour-intensive exporters in textiles, apparel, and gems and jewellery", "श्रम-प्रधान निर्यातक")] * 4)
     assert len(long._cellvalues[0]) == 1

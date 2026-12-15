@@ -85,8 +85,8 @@ def test_style_sizes_are_in_the_agreed_ranges():
     import src.generate_pdf as gp
     assert gp.PDF_FONT_SCALE == 1.0
     ranges = gp.TYPE_RANGES
-    assert ranges == {"main_title": (24.0, 28.0), "module": (17.0, 19.0), "chapter": (14.0, 15.0),
-                      "body": (11.0, 11.5), "table": (9.5, 10.5), "footer": (8.0, 9.0)}
+    assert ranges == {"main_title": (27.0, 30.0), "module": (24.0, 26.5), "chapter": (21.0, 22.5),
+                      "body": (16.5, 17.25), "table": (14.25, 16.0), "footer": (8.0, 10.5)}
     for name, role in gp.STYLE_ROLES.items():
         lo, hi = ranges[role]
         assert lo <= gp.STYLES[name].fontSize <= hi, (name, role, gp.STYLES[name].fontSize)
@@ -185,10 +185,14 @@ def test_internal_links_are_explicit_goto_full_rows_and_resolve(v5):
                 assert key not in seen, ("duplicate link", pno + 1, key)
                 seen.add(key)
         assert internal >= n_units * 2  # contents rows + gallery/cover + INDEX pills
-        # Contents page: row i -> the page where story i starts.
-        toc = next(p for p in range(doc.page_count) if "TODAY'S CONTENTS" in doc[p].get_text())
-        rows = sorted((l for l in doc[toc].get_links() if l["kind"] == fitz.LINK_GOTO and l["from"].x0 < 60),
-                      key=lambda l: l["from"].y0)
+        # Contents page(s): row i -> the page where story i starts.
+        toc_pages = [p for p in range(doc.page_count) if "TODAY'S CONTENTS" in doc[p].get_text()]
+        toc = toc_pages[0]
+        rows = [
+            l for tp in toc_pages
+            for l in sorted((l for l in doc[tp].get_links() if l["kind"] == fitz.LINK_GOTO and l["from"].x0 < 60),
+                            key=lambda l: l["from"].y0)
+        ]
         # Section rows (Agriculture Corner, Quick Bites, ...) also live on the contents page.
         story_pages = set(story_page.values())
         rows = [l for l in rows if l["page"] in story_pages][:n_units]
