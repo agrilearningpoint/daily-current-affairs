@@ -1068,8 +1068,8 @@ class ExamGeniusCanvas(canvas.Canvas):
 #   main title 24-28 | module heading 25.5-28.5 | chapter heading 21-22.5 | body 16.5-17.25
 #   table text 14.25-16.0 | footer & single-line chrome 8.0-10.5.
 # tests/test_pdf_v5_layout.py asserts every style lands in its range.
-FS_MAIN_TITLE = 27.0   # cover masthead "CURRENT AFFAIRS"
-FS_MODULE = 27.0       # section titles: MCQ topics, Agriculture Corner, Quick Bites, News in Pictures, One-liners
+FS_MAIN_TITLE = 28.0   # cover masthead "CURRENT AFFAIRS" (disjoint from module range)
+FS_MODULE = 25.5       # section titles (~1.42x, fits single-line headings within PRINT_W)
 FS_CHAPTER = 21.75     # each story / question headline (14.5 * 1.5)
 FS_QUESTION = 21.0     # question stem (14.0 * 1.5, chapter range)
 FS_BODY = 16.88        # explanations, options, one-liners, boxes (11.25 * 1.5)
@@ -1077,8 +1077,8 @@ FS_TABLE = 15.0        # Static GK tables, contents rows, gallery cards, labels 
 FS_QUICK_BITE = 15.75  # quick-bite table rows (10.5 * 1.5)
 FS_CHROME = 10.0       # fixed-width single-line chrome (running header, cover badges/pills)
 FS_FOOTER = 8.5        # running footer, captions
-TYPE_RANGES = {        # role -> (min, max) final size
-    "main_title": (24.0, 28.0), "module": (25.5, 28.5), "chapter": (21.0, 22.5),
+TYPE_RANGES = {        # role -> (min, max) final size (strictly disjoint)
+    "main_title": (27.0, 30.0), "module": (24.0, 26.5), "chapter": (21.0, 22.5),
     "body": (16.5, 17.25), "table": (14.25, 16.0), "footer": (8.0, 10.5),
 }
 # Mukta's x-height is ~12% smaller than Poppins', so a Devanagari line may be
@@ -1115,7 +1115,7 @@ def get_pdf_styles() -> Dict[str, ParagraphStyle]:
 
         "block_head": ps("BlockHead", FONT_BOLD, FS_BODY, COLORS["primary"]),
         "bullet_en": ps("BulletEN", FONT_REGULAR, FS_BODY, COLORS["body_text"], k=1.42),
-        "static_fact_en": ps("StaticFactEN", FONT_REGULAR, FS_TABLE, COLORS["body_text"], leftIndent=6, k=1.4),
+        "static_fact_en": ps("StaticFactEN", FONT_REGULAR, FS_TABLE, COLORS["body_text"], leftIndent=6, k=1.28),
 
         "index_title": ps("IndexTitle", FONT_BOLD, FS_MODULE, COLORS["primary"], TA_CENTER, 1.25),
         "index_col_head": ps("IndexColHead", FONT_BOLD, FS_TABLE, COLORS["white"], TA_CENTER, 1.3),
@@ -2844,7 +2844,7 @@ def _generate_pdf_once(
     for u_idx, (it, unit_mcqs) in enumerate(units):
         if u_idx > 0:
             from reportlab.platypus import CondPageBreak
-            story.append(CondPageBreak(220 * pt))
+            story.append(CondPageBreak(160 * pt))
 
         cat = str(it.get("category", "National")).upper()
         subcat = _clean_text_for_display(it.get("subcategory") or "")
@@ -2885,8 +2885,8 @@ def _generate_pdf_once(
         pill.setStyle(TableStyle([
             ("BACKGROUND", (0, 0), (-1, -1), COLORS["badge_bg"]),
             ("LINEBEFORE", (0, 0), (0, -1), 3.5, cat_accent),
-            ("TOPPADDING", (0, 0), (-1, -1), 3),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ("TOPPADDING", (0, 0), (-1, -1), 2),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
             ("LEFTPADDING", (0, 0), (-1, -1), 9),
             ("RIGHTPADDING", (0, 0), (-1, -1), 6),
         ]))
@@ -2919,20 +2919,21 @@ def _generate_pdf_once(
             else:
                 header_elements = []
 
-            # Keep only Question + options + answer together (prevents 500pt orphan block)
-            ques_block: List[Flowable] = []
-            ques_block.append(text_flowable(f"Q{q_idx}. {q_en}", STYLES["ques_en"], markup=f"<b>Q{q_idx}.</b> {_safe(q_en)}"))
+            # Keep headline + question stem together, and options + answer together cleanly
+            ques_stem: List[Flowable] = []
+            ques_stem.append(text_flowable(f"Q{q_idx}. {q_en}", STYLES["ques_en"], markup=f"<b>Q{q_idx}.</b> {_safe(q_en)}"))
             q_hi = _hi_or_blank(m.get("question_hi", ""))
             if q_hi:
-                ques_block.append(Spacer(PRINT_W, 2 * pt))
-                ques_block.append(text_flowable(f"प्रश्न {q_idx}: {q_hi}", STYLES["ques_hi"]))
-            ques_block.append(Spacer(PRINT_W, 4 * pt))
+                ques_stem.append(Spacer(PRINT_W, 1.5 * pt))
+                ques_stem.append(text_flowable(f"प्रश्न {q_idx}: {q_hi}", STYLES["ques_hi"]))
+            ques_stem.append(Spacer(PRINT_W, 2 * pt))
 
+            ques_opts: List[Flowable] = []
             options = _bilingual_options(m)
             for ltr, (o_en, o_hi) in zip(_LETTERS, options):
-                ques_block.append(_option_line(ltr, o_en, o_hi))
-                ques_block.append(Spacer(PRINT_W, 1.5 * pt))
-            ques_block.append(Spacer(PRINT_W, 4 * pt))
+                ques_opts.append(_option_line(ltr, o_en, o_hi))
+                ques_opts.append(Spacer(PRINT_W, 1.5 * pt))
+            ques_opts.append(Spacer(PRINT_W, 4 * pt))
 
             correct_ltr = str(m.get("correct") or "").strip().upper()
             if correct_ltr not in _LETTERS[:len(options)]:
@@ -2945,20 +2946,27 @@ def _generate_pdf_once(
                 ("TOPPADDING", (0, 0), (-1, -1), 4),
                 ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
             ]))
-            ques_block.append(ans)
+            ques_opts.append(ans)
             if first_in_unit and header_elements:
-                # Never orphan a story headline at the bottom of a page without its first question.
+                # Never orphan a story headline without its question stem, and keep
+                # options/answer in their own KeepTogether so half-full Static GK pages
+                # accept the next story's headline + question cleanly below them.
                 try:
-                    comb_h = sum(f.wrap(PRINT_W, PAGE_H)[1] for f in (header_elements + ques_block))
+                    comb_h = sum(f.wrap(PRINT_W, PAGE_H)[1] for f in (header_elements + ques_stem + ques_opts))
+                    stem_h = sum(f.wrap(PRINT_W, PAGE_H)[1] for f in (header_elements + ques_stem))
                 except Exception:
-                    comb_h = PAGE_H
-                if comb_h <= PAGE_H * 0.78:
-                    story.append(KeepTogether(header_elements + ques_block))
+                    comb_h = stem_h = PAGE_H
+                if comb_h <= PAGE_H * 0.42:
+                    story.append(KeepTogether(header_elements + ques_stem + ques_opts))
+                elif stem_h <= PAGE_H * 0.36:
+                    story.append(KeepTogether(header_elements + ques_stem))
+                    story.append(KeepTogether(ques_opts))
                 else:
-                    story.append(KeepTogether(header_elements))
-                    story.append(KeepTogether(ques_block))
+                    story.append(KeepTogether(header_elements + ques_stem[:1]))
+                    story.extend(ques_stem[1:])
+                    story.append(KeepTogether(ques_opts))
             else:
-                story.append(KeepTogether(ques_block))
+                story.append(KeepTogether(ques_stem + ques_opts))
             story.append(Spacer(PRINT_W, 6 * pt))
             answer_key.append((q_idx, correct_ltr, it))
 
@@ -2986,7 +2994,7 @@ def _generate_pdf_once(
             inner = PRINT_W - 16 * pt
             sgk_rows = [[text_flowable("Static GK (स्थैतिक सामान्य ज्ञान):", STYLES["block_head"], width=inner, bg=card_bg)]]
             for s_en, s_hi in static_pairs:
-                for f in bi_line(s_en, s_hi, STYLES["static_fact_en"], STYLES["hi_body"], width=inner, bg=card_bg):
+                for f in bi_line(s_en, s_hi, STYLES["static_fact_en"], STYLES["toc_hi"], width=inner, bg=card_bg):
                     sgk_rows.append([f])
             sgk_table = Table(sgk_rows, colWidths=[PRINT_W])
             sgk_table.setStyle(TableStyle([
@@ -2994,12 +3002,12 @@ def _generate_pdf_once(
                 ("BOX", (0, 0), (-1, -1), 0.75, COLORS["card_border"]),
                 ("LEFTPADDING", (0, 0), (-1, -1), 8),
                 ("RIGHTPADDING", (0, 0), (-1, -1), 8),
-                ("TOPPADDING", (0, 0), (-1, -1), 2),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+                ("TOPPADDING", (0, 0), (-1, -1), 1),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 1),
             ]))
             story.append(Spacer(PRINT_W, 3 * pt))
             _, _sgk_h = sgk_table.wrap(PRINT_W, PAGE_H)
-            if _sgk_h <= PAGE_H * 0.55:
+            if _sgk_h <= PAGE_H * 0.25:
                 story.append(KeepTogether([sgk_table]))
             else:
                 story.append(sgk_table)
@@ -3038,7 +3046,7 @@ def _generate_pdf_once(
                 Spacer(PRINT_W, 2.5 * pt),
             ]))
         if any(h for _e, h in one_liners):
-            story.append(CondPageBreak(PAGE_H * 0.65))
+            story.append(CondPageBreak(PAGE_H * 0.25))
             story.append(Spacer(PRINT_W, 5 * pt))
             story.append(Anchor("ol_hi", "One-Liners (Hindi) | वन-लाइनर", 0))
             story.append(text_flowable("महत्वपूर्ण वन-लाइनर करंट अफेयर्स", STYLES["oneliner_title"]))
@@ -3124,7 +3132,15 @@ def _generate_pdf_once(
     if not qb_story:
         tail_join = [Spacer(PRINT_W, 6 * pt), _join_us_box()]
         # Never strand the Join-Us box alone on a near-empty trailing page.
-        if len(story) >= 8 and isinstance(story[-1], Spacer):
+        if len(story) >= 5 and isinstance(story[-1], KeepTogether):
+            last_items = story[-5:]
+            del story[-5:]
+            story.append(KeepTogether(last_items + tail_join))
+        elif len(story) >= 4 and isinstance(story[-1], KeepTogether):
+            last_items = story[-4:]
+            del story[-4:]
+            story.append(KeepTogether(last_items + tail_join))
+        elif len(story) >= 8 and isinstance(story[-1], Spacer):
             last_items = story[-8:]
             del story[-8:]
             story.append(KeepTogether(last_items + tail_join))
