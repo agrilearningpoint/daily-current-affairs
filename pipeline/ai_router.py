@@ -1064,9 +1064,15 @@ def _build_default_providers() -> List[Provider]:
     groq_pool, _ = _discover_pool("groq")
     if groq_pool:
         # Free plan, per model: 30 RPM, 1,000 RPD, 200k tokens/day.
+        # Space calls slightly so burst loops (Stage 12/16) avoid TPM 429 storms.
+        try:
+            groq_gap = max(0.0, float(os.getenv("AI_ROUTER_MIN_INTERVAL_GROQ", "0.5") or 0.5))
+        except ValueError:
+            groq_gap = 0.5
         add(Provider(name="groq", url="https://api.groq.com/openai/v1/chat/completions",
                      key=groq_pool[0], model=_env_model("GROQ_MODEL", "groq"),
-                     priority=10, rpm_limit=30, rpd_limit=1000, per_model_quota=True))
+                     priority=10, rpm_limit=30, rpd_limit=1000, per_model_quota=True,
+                     min_interval=groq_gap))
 
     gem_pool, _ = _discover_pool("gemini")
     if gem_pool:
@@ -1447,7 +1453,12 @@ def _classify_error(status: int, body: str) -> str:
     return FailureType.UNKNOWN
 
 
-_LAST = threading.local()  # retry_after of the last 429 seen by this thread
+_LAST = threading.local()  # retry_after & failure_type of the last call seen by this thread
+
+
+def last_failure_kind() -> Optional[str]:
+    """Return FailureType of the most recent failed AI call on this thread, or None."""
+    return getattr(_LAST, "failure_type", None)
 
 
 def _call_provider(
@@ -1663,6 +1674,7 @@ def route(
                 ct = usage.get("completion_tokens")
                 tt = usage.get("total_tokens")
                 cost = estimate_cost_usd(provider.name, provider.model, pt, ct)
+                _LAST.failure_type = None
                 report_success(provider.name, provider)
                 _record_slot_call(slot_id, ok=True, prompt_tokens=pt, completion_tokens=ct,
                                   total_tokens=tt, cost_usd=cost)
@@ -1678,6 +1690,7 @@ def route(
                 return content
 
             # Failure handling
+            _LAST.failure_type = failure
             last_error = f"{provider.name}: {failure}"
             record_ai_usage(
                 provider.name, provider.model, task, False, str(failure),
@@ -1694,6 +1707,10 @@ def route(
 
     if last_error is None and skip_notes:
         last_error = "all providers cooled down: " + "; ".join(skip_notes[:6])
+        if any("rate" in n.lower() or "429" in n.lower() for n in skip_notes):
+            _LAST.failure_type = FailureType.RATE_LIMIT
+        elif any("timeout" in n.lower() for n in skip_notes):
+            _LAST.failure_type = FailureType.TIMEOUT
 
     _publish_observability(providers)
     logger.error("[Router] All providers failed. Last error: %s", last_error)

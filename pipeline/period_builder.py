@@ -690,14 +690,29 @@ def _opt_text(o: Any) -> str:
     return clean_headline(o.get("en") if isinstance(o, dict) else o)
 
 
+_AGENCY_Q_RE = re.compile(
+    r"(?i)(?:which\s+(?:news\s+agency|media\s+outlet|portal|newspaper|publication)\s+"
+    r"(?:reported|published|covered|carried|broadcast(?:ed)?)|"
+    r"किस\s+(?:समाचार\s+एजेंसी|मीडिया\s+आउटलेट|अखबार))")
+_BROKEN_HI_OPT_RE = re.compile(r"न्यूज\.डी\.\s*न्यूज़")
+
+
 def _mcq_ok(m: Dict[str, Any], story: Optional[str] = None) -> bool:
+    from pipeline.content_sanitizer import is_dangling_sentence
+    from pipeline.mcq_quality import DANGLING_PREP_RE
     q_en, q_hi = clean_headline(m.get("question_en")), clean_headline(m.get("question_hi"))
     if not q_en or _UNTITLED_RE.search(q_en) or not has_devanagari(q_hi):
         return False
-    if _JUNK_Q_RE.search(q_en) or blurb_mcq(m):
+    if _JUNK_Q_RE.search(q_en) or blurb_mcq(m) or _AGENCY_Q_RE.search(q_en) or _AGENCY_Q_RE.search(q_hi):
+        return False
+    if DANGLING_PREP_RE.search(q_en) or re.search(r"\bin\s+to\s+[A-Z]", q_en):
+        return False
+    if is_dangling_sentence(q_hi):
         return False
     opts = m.get("options_bi") or m.get("options") or []
     if len(opts) < 4:
+        return False
+    if any(_BROKEN_HI_OPT_RE.search(str(o or "")) for o in list(opts) + list(m.get("options_hi") or [])):
         return False
     texts = [_norm(_opt_text(o)) for o in opts]
     if len(set(texts)) < len(texts) or not all(texts):
@@ -1783,6 +1798,14 @@ def _attach_static_gk(story: Dict[str, Any], mcqs_by_event: Dict[str, Dict[str, 
     def add(en: Any, hi: Any) -> None:
         en_c = clean_explanation_text(clean_headline(en))
         hi_c = clean_headline(hi)
+        from pipeline.content_sanitizer import is_dangling_sentence, repair_dangling_sentence
+        en_c = repair_dangling_sentence(en_c, drop_if_unrepairable=True) if en_c else ""
+        if not en_c or is_dangling_sentence(en_c) or en_c.endswith("…"):
+            return
+        if hi_c:
+            hi_c = repair_dangling_sentence(hi_c, drop_if_unrepairable=True)
+            if is_dangling_sentence(hi_c) or hi_c.endswith("…"):
+                hi_c = ""
         if not en_c or _GENERIC_FACT_RE.match(en_c):
             return
         value = en_c.split(" – ", 1)[-1].strip()
@@ -1948,6 +1971,101 @@ def promote_big_ticket(stories: List[Dict[str, Any]], ranked: List[Dict[str, Any
     return sorted(out, key=lambda x: (order.get(x["section"], 99), -_rank_key(x)[0]))
 
 
+def _sanitize_legacy_story_fields(stories: List[Dict[str, Any]], hindi: PeriodHindi, qa: Dict[str, Any]) -> None:
+    """Repair or clear truncated/incomplete Hindi & English fields carried over from
+    legacy daily checkpoints so stale half-sentences never fail Stage 19 QA."""
+    from pipeline.content_sanitizer import is_dangling_sentence, repair_dangling_sentence
+    from pipeline.hindi_editor import edit_hindi_text, review_hindi_line
+
+    repaired_count = 0
+    cleared_count = 0
+    for s in stories:
+        # Clean summary_pairs & build a complete Hindi fallback text from verified pairs
+        clean_hi_from_pairs = " ".join(
+            str(p.get("hi") or "").strip()
+            for p in (s.get("summary_pairs") or [])
+            if isinstance(p, dict) and str(p.get("hi") or "").strip()
+        ).strip()
+
+        for hi_key, en_key, can_use_pairs in (
+            ("summary_hi", "summary_en", True),
+            ("detailed_explanation_hi", "detailed_explanation_en", True),
+            ("exam_fact_hi", "exam_fact_en", False),
+        ):
+            raw_hi = str(s.get(hi_key) or "").strip()
+            raw_en = str(s.get(en_key) or "").strip()
+            # Also repair truncated English summary ending with ellipsis when possible
+            if raw_en and raw_en.endswith("…"):
+                fixed_en = repair_dangling_sentence(raw_en, drop_if_unrepairable=True)
+                s[en_key] = fixed_en
+                if not s[en_key] and can_use_pairs:
+                    s[en_key] = " ".join(
+                        str(p.get("en") or "").strip()
+                        for p in (s.get("summary_pairs") or [])
+                        if isinstance(p, dict) and str(p.get("en") or "").strip()
+                    ).strip()
+            if not raw_hi:
+                continue
+            fixed = edit_hindi_text(raw_hi, raw_en)
+            if fixed.endswith("…") or is_dangling_sentence(fixed) or review_hindi_line(raw_en, fixed).get("critical"):
+                repaired = repair_dangling_sentence(fixed, drop_if_unrepairable=True)
+                if repaired and not is_dangling_sentence(repaired) and not review_hindi_line(raw_en, repaired).get("critical"):
+                    s[hi_key] = repaired
+                    repaired_count += 1
+                elif can_use_pairs and clean_hi_from_pairs and not review_hindi_line(raw_en, clean_hi_from_pairs).get("critical"):
+                    s[hi_key] = clean_hi_from_pairs
+                    repaired_count += 1
+                else:
+                    # Do not keep broken half-sentence Hindi; let complete summary_pairs stand alone.
+                    s[hi_key] = clean_hi_from_pairs if (hi_key == "summary_hi" and can_use_pairs and clean_hi_from_pairs) else ""
+                    cleared_count += 1
+            elif fixed != raw_hi:
+                s[hi_key] = fixed
+                repaired_count += 1
+
+        kps_hi = s.get("key_points_hi")
+        if isinstance(kps_hi, list):
+            kps_en = s.get("key_points_en") or []
+            cleaned_kps_hi: List[str] = []
+            for idx, line in enumerate(kps_hi):
+                en_ref = str(kps_en[idx]) if idx < len(kps_en) else ""
+                val = edit_hindi_text(str(line or "").strip(), en_ref)
+                if not val:
+                    continue
+                if val.endswith("…") or is_dangling_sentence(val) or review_hindi_line(en_ref, val).get("critical"):
+                    val = repair_dangling_sentence(val, drop_if_unrepairable=True)
+                    if not val or is_dangling_sentence(val) or review_hindi_line(en_ref, val).get("critical"):
+                        cleared_count += 1
+                        continue
+                    repaired_count += 1
+                cleaned_kps_hi.append(val)
+            if not cleaned_kps_hi and clean_hi_from_pairs:
+                cleaned_kps_hi = [
+                    str(p.get("hi") or "").strip()
+                    for p in (s.get("summary_pairs") or [])
+                    if isinstance(p, dict) and str(p.get("hi") or "").strip()
+                ]
+            s["key_points_hi"] = cleaned_kps_hi
+
+    if repaired_count or cleared_count:
+        qa["legacy_hindi_repaired"] = repaired_count
+        qa["legacy_hindi_cleared"] = cleared_count
+
+
+def _sanitize_legacy_mcqs(mcqs: List[Dict[str, Any]]) -> None:
+    """Ensure legacy MCQ Hindi fields have clean postpositions and no dangling tails."""
+    from pipeline.content_sanitizer import is_dangling_sentence, repair_dangling_sentence
+    from pipeline.hindi_editor import edit_edition_hindi
+
+    edit_edition_hindi(None, mcqs)
+    for m in mcqs:
+        for hk, ek in (("explanation_hi", "explanation_en"),):
+            val = str(m.get(hk) or "").strip()
+            if val and (val.endswith("…") or is_dangling_sentence(val)):
+                repaired = repair_dangling_sentence(val, drop_if_unrepairable=True)
+                m[hk] = repaired if repaired and not is_dangling_sentence(repaired) else ""
+
+
 def build_period(job_type: str, job_date: str, editions: List[Dict[str, Any]],
                  dates: List[str], fetcher: Optional[Any] = None, translators=None) -> Dict[str, Any]:
     """Pure function: daily editions in → {content, mcqs, selected, scored, stats}."""
@@ -1994,6 +2112,8 @@ def build_period(job_type: str, job_date: str, editions: List[Dict[str, Any]],
     for s in stories:
         s["summary_pairs"] = _bilingual_pairs(s, hindi, qa)
         _attach_static_gk(s, first_mcq, seen_gk, filler, seen_orgs)
+    _sanitize_legacy_story_fields(stories, hindi, qa)
+    _sanitize_legacy_mcqs(mcqs)
     from pipeline.fact_consistency import has_critical_contradictions
     mcqs_by_eid: Dict[str, List[Dict[str, Any]]] = {}
     for m in mcqs:
@@ -2018,6 +2138,9 @@ def build_period(job_type: str, job_date: str, editions: List[Dict[str, Any]],
         stories = [x for x in stories if x.get("summary_pairs")]
         story_ids = [x["event_id"] for x in stories]
     period_hindi_qa(qa)
+    from pipeline.hindi_editor import audit_edition_hindi
+    edition_hi_audit = audit_edition_hindi({"items": stories}, mcqs)
+    qa["edition_hindi_audit"] = edition_hi_audit
     for w in qa["warnings"]:
         print(f"[period-qa] WARNING {w}")
     if not qa["passed"] and os.getenv("DRY_RUN", "0") == "1":
