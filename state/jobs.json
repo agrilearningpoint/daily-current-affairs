@@ -3273,24 +3273,45 @@
     "failed_stage": "19_pdf_qa"
   },
   "monthly_2026-12-02": {
-    "run_attempts": 6,
+    "started_at": "2026-12-15T14:43:56.300707+00:00",
+    "artifacts": {
+      "data/selected/monthly_2026-12-02.json": {
+        "stage": "21_monthly_editor",
+        "sha256": "83f173297319d28262849578d3277c06453c52543692e3e274bc3bbe667f702c"
+      },
+      "data/scored/monthly_2026-12-02.json": {
+        "stage": "21_monthly_editor",
+        "sha256": "36c96bdc097c895e6b02db677e10f8b0481e0ea2f9751ac2341c49e77d05493f"
+      },
+      "data/content/monthly_2026-12-02.json": {
+        "stage": "21_monthly_editor",
+        "sha256": "182698d37927c387a465dc1e45d3ba46c5b57fe9c76f5f6f39b4a325b71ede43"
+      },
+      "data/mcq/monthly_2026-12-02.json": {
+        "stage": "21_monthly_editor",
+        "sha256": "c848d8e08afbe547477057a1b2e1904a6357ab9617df6f301ac01e198389bf2d"
+      },
+      "output/monthly_2026-12-02.pdf": {
+        "stage": "18_pdf_design",
+        "sha256": "4f6c8d37c51a2585eff428c1d8f98d743fb2f31f19ebe69b50e77a31e4f2af7c"
+      }
+    },
+    "run_attempts": 1,
     "job_id": "monthly_2026-12-02",
     "job_type": "monthly",
     "job_date": "2026-12-02",
     "dry_run": false,
     "window": {
-      "start": "2026-12-01T00:00:00+05:30",
-      "end": "2026-12-02T23:59:59.999999+05:30"
+      "start": "2026-11-01T00:00:00+05:30",
+      "end": "2026-11-30T23:59:59.999999+05:30"
     },
-    "github_run_id": "47446705535",
+    "github_run_id": "49566363543",
     "status": "failed",
-    "updated_at": "2026-12-04T23:27:41.929361+00:00",
-    "started_at": "2026-12-04T23:27:13.242223+00:00",
-    "artifacts": {},
-    "checkpoint_run_id": "47446705535",
-    "last_success_stage": "00_model_orchestrator",
-    "last_error": "21_monthly_editor: failed after 3 attempt(s): y\", line 490, in <module>\n    sys.exit(main())\n             ^^^^^^\n  File \"/home/runner/work/daily-current-affairs/daily-current-affairs/agents/21_monthly_editor.py\", line 486, in main\n    return build(get_context())\n           ^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/daily-current-affairs/daily-current-affairs/pipeline/period_builder.py\", line 2041, in build\n    result = build_period(ctx.job_type, ctx.job_date, editions, dates)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/daily-current-affairs/daily-current-affairs/pipeline/period_builder.py\", line 1947, in build_period\n    raise ValueError(f\"only {len(editions)} daily editions found for {job_type} {job_date} \"\nValueError: only 0 daily editions found for monthly 2026-12-02 (min 10); missing or empty required output: data/selected/monthly_2026-12-02.json; missing or empty required output: data/scored/monthly_2026-12-02.json; missing or empty required output: data/content/monthly_2026-12-02.json; missing or empty required output: data/mcq/monthly_2026-12-02.json",
-    "failed_stage": "21_monthly_editor"
+    "updated_at": "2026-12-15T14:56:59.262526+00:00",
+    "last_success_stage": "18_pdf_design",
+    "last_error": "19_pdf_qa: failed after 3 attempt(s):  [dangling_preposition_in_mcq] PDF contains dangling double preposition syntax defect: 'in to E'\n  [ERROR] [truncated_dangling_sentence] PDF contains truncated sentence ending mid-thought: 'को…'\n  [INFO] [repeated_lines] 2 non-header line(s) repeat more than 2 times\n  [WARN] [mcq_repeat_from_earlier_edition] 5 question(s) were printed by an earlier edition within their window (e.g. 'How many decisions were approved by the Bihar Cabinet in that meeting?', last seen 2026-11-26) — the history filter was relaxed or the bank ran out of phrasings\n  [ERROR] [critical_hindi_defect] 1 unresolved critical Hindi defect(s) in edition content/MCQs\n========================================================================\n\n2026-12-15 20:26:57 | ERROR    | agent.19_pdf_qa | ✘ PDF QA failed — DO NOT publish; 19_pdf_qa reported passed=False",
+    "failed_stage": "19_pdf_qa",
+    "checkpoint_run_id": "49566363543"
   },
   "daily_2026-12-02": {
     "run_attempts": 6,
