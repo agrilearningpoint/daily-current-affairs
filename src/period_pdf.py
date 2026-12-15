@@ -579,7 +579,7 @@ def _build_once(content: Dict[str, Any], mcqs: List[Dict[str, Any]], output_path
         members = [s for s in stories if _section_of(s) == sec_en]
         if not members:
             continue
-        story.append(CondPageBreak(PAGE_H * 0.35))
+        story.append(CondPageBreak(PAGE_H * 0.22))
         story += _band(sec_en.upper(), sec_hi, key)
         for s in members:
             story += _story_block(s, stories.index(s) + 1, len(stories), compact, seen_edition_gk=seen_edition_gk)
@@ -598,7 +598,7 @@ def _build_once(content: Dict[str, Any], mcqs: List[Dict[str, Any]], output_path
         for _n, _l, blk in mcq_blocks:
             story.append(blk)
         key_rows = -(-len(mcq_blocks) // 5)
-        story.append(CondPageBreak(min(PAGE_H * 0.8, key_rows * 27 * pt + 90 * pt)))
+        story.append(CondPageBreak(min(PAGE_H * 0.30, key_rows * 27 * pt + 90 * pt)))
         story += _band("ANSWER KEY", "उत्तर कुंजी", "key", HexColor("#065F46"))
         story += _answer_key([(n, ltr) for n, ltr, _b in mcq_blocks])
 
@@ -612,7 +612,7 @@ def _build_once(content: Dict[str, Any], mcqs: List[Dict[str, Any]], output_path
                 text_flowable(f"{n}. {en}", STYLES["oneliner"], markup=f"<b>{n}.</b> {highlight_markup(en)}"),
                 Spacer(PRINT_W, 4 * pt),
             ]))
-        story.append(CondPageBreak(PAGE_H * 0.4))
+        story.append(CondPageBreak(PAGE_H * 0.25))
         story.append(Spacer(PRINT_W, 8 * pt))
         story += _band("महत्वपूर्ण वन-लाइनर", "", "ol_hi")
         for n, o in enumerate(ols, 1):
@@ -624,7 +624,13 @@ def _build_once(content: Dict[str, Any], mcqs: List[Dict[str, Any]], output_path
                 ]))
 
     story += _agri_corner_story(content)
-    story += [Spacer(PRINT_W, 14 * pt), Anchor("join"), KeepTogether([_join_us_box()])]
+    tail_join = [Spacer(PRINT_W, 14 * pt), Anchor("join"), _join_us_box()]
+    if len(story) >= 3 and isinstance(story[-1], KeepTogether):
+        tail_items = list(story[-3:-1]) + list(story[-1]._content) + tail_join
+        del story[-3:]
+        story.append(KeepTogether(tail_items))
+    else:
+        story += [Spacer(PRINT_W, 14 * pt), Anchor("join"), KeepTogether([_join_us_box()])]
 
     # Every index link must resolve even if a section ended up empty.
     defined = set()

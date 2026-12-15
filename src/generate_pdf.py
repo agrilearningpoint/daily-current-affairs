@@ -630,6 +630,21 @@ def _render_hindi_hb_ft(
                     current = broken[-1]
         if current:
             lines.append(current)
+    # Prevent short terminal postpositions/particles ("में।", "को।", "है।") from
+    # being stranded alone on the final wrapped line when the previous line can share a word.
+    if len(lines) >= 2:
+        last_parts = lines[-1].split()
+        prev_parts = lines[-2].split()
+        if (
+            len(last_parts) == 1
+            and len(last_parts[0]) <= 6
+            and last_parts[0].endswith(("।", ".", "!", "?"))
+            and len(prev_parts) >= 3
+        ):
+            shifted = f"{prev_parts[-1]} {lines[-1]}"
+            if measure_text(shifted) <= avail_w_px:
+                lines[-2] = " ".join(prev_parts[:-1])
+                lines[-1] = shifted
     if not lines:
         lines = [text]
     # Mukta's hhea ascender/descender span ~1.7 em, which made every Hindi line
@@ -2981,6 +2996,8 @@ def _generate_pdf_once(
                     if e or h
                 ]
             if expl:
+                from reportlab.platypus import CondPageBreak
+                story.append(CondPageBreak(65 * pt))
                 head = text_flowable("Explanation | व्याख्या:", STYLES["block_head"])
                 first_pair = bi_line(*expl[0], STYLES["bullet_en"], STYLES["hi_body"], highlight=True)
                 story.append(KeepTogether([head, Spacer(PRINT_W, 3 * pt)] + first_pair))
@@ -2997,14 +3014,17 @@ def _generate_pdf_once(
                 for f in bi_line(s_en, s_hi, STYLES["static_fact_en"], STYLES["toc_hi"], width=inner, bg=card_bg):
                     sgk_rows.append([f])
             sgk_table = Table(sgk_rows, colWidths=[PRINT_W])
-            sgk_table.setStyle(TableStyle([
+            sgk_style = [
                 ("BACKGROUND", (0, 0), (-1, -1), card_bg),
                 ("BOX", (0, 0), (-1, -1), 0.75, COLORS["card_border"]),
                 ("LEFTPADDING", (0, 0), (-1, -1), 8),
                 ("RIGHTPADDING", (0, 0), (-1, -1), 8),
                 ("TOPPADDING", (0, 0), (-1, -1), 1),
                 ("BOTTOMPADDING", (0, 0), (-1, -1), 1),
-            ]))
+            ]
+            if len(sgk_rows) >= 2:
+                sgk_style.append(("NOSPLIT", (0, 0), (0, 1)))
+            sgk_table.setStyle(TableStyle(sgk_style))
             story.append(Spacer(PRINT_W, 3 * pt))
             _, _sgk_h = sgk_table.wrap(PRINT_W, PAGE_H)
             if _sgk_h <= PAGE_H * 0.25:
@@ -3053,12 +3073,24 @@ def _generate_pdf_once(
             story.append(Spacer(PRINT_W, 5 * pt))
             ol_hi = ParagraphStyle("OneLinerHI", parent=STYLES["oneliner"],
                                    fontSize=STYLES["oneliner"].fontSize)
-            for n, (_en, hi) in enumerate(one_liners, 1):
-                if hi:
-                    story.append(KeepTogether([
-                        text_flowable(f"{n}. {hi}", ol_hi, highlight=True),
-                        Spacer(PRINT_W, 2 * pt),
-                    ]))
+            hi_entries = [(n, hi) for n, (_en, hi) in enumerate(one_liners, 1) if hi]
+            hi_blocks = [
+                KeepTogether([
+                    text_flowable(f"{n}. {hi}", ol_hi, highlight=True),
+                    Spacer(PRINT_W, 2 * pt),
+                ])
+                for n, hi in hi_entries
+            ]
+            # Keep the last 3 trailing one-liners together so 1-2 items never strand
+            # onto a near-empty final page.
+            if len(hi_blocks) > 3:
+                story.extend(hi_blocks[:-3])
+                tail_flowables: List[Flowable] = []
+                for kt in hi_blocks[-3:]:
+                    tail_flowables.extend(kt._content)
+                story.append(KeepTogether(tail_flowables))
+            else:
+                story.extend(hi_blocks)
 
     # =========================================================================
     # OPTIONAL ANSWER KEY (enable with ALP_PDF_ANSWER_KEY=1)
