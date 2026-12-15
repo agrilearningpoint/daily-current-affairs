@@ -4132,7 +4132,7 @@
     "checkpoint_run_id": "49214301955"
   },
   "daily_2026-12-15": {
-    "run_attempts": 1,
+    "run_attempts": 2,
     "job_id": "daily_2026-12-15",
     "job_type": "daily",
     "job_date": "2026-12-15",
@@ -4142,8 +4142,8 @@
       "end": "2026-12-15T06:00:00+05:30"
     },
     "github_run_id": "49585261908",
-    "status": "running",
-    "updated_at": "2026-12-15T16:09:15.210632+00:00",
+    "status": "failed",
+    "updated_at": "2026-12-15T16:22:28.644786+00:00",
     "started_at": "2026-12-15T14:32:10.345036+00:00",
     "artifacts": {
       "data/raw/daily_2026-12-15.json": {
@@ -4168,18 +4168,20 @@
       },
       "data/content/daily_2026-12-15.json": {
         "stage": "12_content_editor",
-        "sha256": "41f4b94f35eff71c055f3f486b0d6ee6f57a7f207e031dbfc2a88584ef7159b1"
+        "sha256": "9bafdd97311bcfb30955cd7a64278d71538d96669b714547fe652cd5d7b02e26"
       },
       "data/mcq/daily_2026-12-15.json": {
         "stage": "16_mcq_generator",
-        "sha256": "5fe897980cef7af29c5dafb5397aa8b272db048f3e55e7c35516248d86eded54"
+        "sha256": "bb2f9418a457651a25ba65cba21c279a5695f808e71386103d1c3cfdf8b875fa"
       },
       "output/daily_2026-12-15.pdf": {
         "stage": "18_pdf_design",
-        "sha256": "e7326c6e0647cf8d5527a60f5ca30bcfebc606886ab1a240cc2bb25b4bce6b7b"
+        "sha256": "154a5ff5f29c14c7463046bb4376b61cd3c75ea9359ee4ec1b8c55d116d10581"
       }
     },
     "last_success_stage": "18_pdf_design",
-    "checkpoint_run_id": "49563653237"
+    "checkpoint_run_id": "49585261908",
+    "last_error": "19_pdf_qa: failed after 3 attempt(s): ate Qs:    0\nDistinct stems:  12 (6-word prefixes)\nURLs:            0\nImages:          325\nBlank pages:     none\nSubstantive pgs: 40 (min page chars 691)\nNear-empty pgs:  none\n\n--- Issues ---\n  [ERROR] [truncated_dangling_sentence] PDF contains truncated sentence ending mid-thought: 'को।'\n  [ERROR] [edition_story_shortfall] Edition has 11 stories for 18 selected (floor 15) — reserves could not replace dropped stories\n  [WARN] [title_only_stories] 1 headline-only story (no body/bullets), e.g. '>> Lakshadweep and Andaman & Nicobar Islands to drive India’s Blue Economy push through tu'\n  [INFO] [few_photos] 1 real news photos (target 10)\n========================================================================\n\n2026-12-15 16:22:24 | ERROR    | agent.19_pdf_qa | ✘ PDF QA failed — DO NOT publish; 19_pdf_qa reported passed=False",
+    "failed_stage": "19_pdf_qa"
   }
 }
