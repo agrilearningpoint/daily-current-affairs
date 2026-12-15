@@ -85,7 +85,7 @@ def test_style_sizes_are_in_the_agreed_ranges():
     import src.generate_pdf as gp
     assert gp.PDF_FONT_SCALE == 1.0
     ranges = gp.TYPE_RANGES
-    assert ranges == {"main_title": (24.0, 28.0), "module": (25.5, 28.5), "chapter": (21.0, 22.5),
+    assert ranges == {"main_title": (27.0, 30.0), "module": (24.0, 26.5), "chapter": (21.0, 22.5),
                       "body": (16.5, 17.25), "table": (14.25, 16.0), "footer": (8.0, 10.5)}
     for name, role in gp.STYLE_ROLES.items():
         lo, hi = ranges[role]

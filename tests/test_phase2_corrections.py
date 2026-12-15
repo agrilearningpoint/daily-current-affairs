@@ -20,25 +20,30 @@ from src.generate_pdf import (
 )
 
 
-# 1. Table of Contents: 15 stories fit on one page without splitting onto page 3
+# 1. Table of Contents: <=9 items fit one page at 1.5x mobile scale; >9 split evenly
 def test_toc_layout_fits_one_page():
-    units = [
+    units_9 = [
+        ({"headline_en": f"Story Title Number {i}", "headline_hi": f"कहानी शीर्षक संख्या {i}", "page_num": i + 3}, None)
+        for i in range(1, 10)
+    ]
+    from reportlab.platypus import PageBreak
+    flowables_9 = _toc_story(units_9, {}, "15 November 2026")
+    assert len([f for f in flowables_9 if isinstance(f, PageBreak)]) == 1
+
+    # For >9 items at 1.5x mobile font scale, split cleanly across 2 pages (1 internal + 1 trailing break)
+    units_15 = [
         ({"headline_en": f"Story Title Number {i}", "headline_hi": f"कहानी शीर्षक संख्या {i}", "page_num": i + 3}, None)
         for i in range(1, 16)
     ]
-    flowables = _toc_story(units, {}, "15 November 2026")
-    from reportlab.platypus import PageBreak
-    page_breaks = [f for f in flowables if isinstance(f, PageBreak)]
-    assert len(page_breaks) == 1, "15 items should fit on single TOC page with exactly 1 trailing page break"
+    flowables_15 = _toc_story(units_15, {}, "15 November 2026")
+    assert len([f for f in flowables_15 if isinstance(f, PageBreak)]) == 2
 
-    # For >16 items, it should split evenly across 2 pages (1 internal break + 1 trailing break)
     units_20 = [
         ({"headline_en": f"Story Title Number {i}", "headline_hi": f"कहानी शीर्षक संख्या {i}", "page_num": i + 3}, None)
         for i in range(1, 21)
     ]
     flowables_20 = _toc_story(units_20, {}, "15 November 2026")
-    page_breaks_20 = [f for f in flowables_20 if isinstance(f, PageBreak)]
-    assert len(page_breaks_20) == 2, "20 items should split cleanly across 2 pages with 1 internal + 1 trailing PageBreak"
+    assert len([f for f in flowables_20 if isinstance(f, PageBreak)]) == 2, "20 items should split cleanly across 2 pages with 1 internal + 1 trailing PageBreak"
 
 
 # 2. News in Pictures layout: 8 cards split 4+4, not 6+2
