@@ -25,10 +25,10 @@
       "post": "Chief of the Army Staff",
       "name": "General Upendra Dwivedi",
       "since": null,
-      "source_url": "https://newsonair.gov.in/lt-gen-dhiraj-seth-appointed-as-chief-of-army-staff-with-effect-from-june-30-2026/",
-      "second_source": "https://www.google.com/goto?url=CAEShAEBxCJF19N8_W_ZGB6TenfVWJ0d8P3wDZSmNgQ-fRU_bXVrjaRo5Ujly6s8UZd2vT_n15AKC7qi9TwErCd4gw4eBrad4Oa6odlYISCCpU_Kn2_S9rZao2WwFkEkPySqsmumFHUoiSpsaunipfbx1od0lB4zy9s956Lmx5kdU-SbG60UWmA&gsessionid=pzJ_8Q5Hd45DdpeuzoRWEJdISf-wivr7HGj7J4faD93dsyN0SikbxQ",
-      "verified_on": "2026-11-23",
-      "verified_at": "2026-11-23T00:00:00+00:00",
+      "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2272460&reg=3&lang=1",
+      "second_source": "https://www.google.com/goto?url=CAESpwEBxCJF11mWbdPYrEPZe02ObCxnB024oY6yxtqqNXQ5vNbUApc5V_9enbFxUNwFq6Xi2-nxoWjHblv-eDvhgtlbOcTX09JGaAMY9s4b19Z3yPcxPykoZrYkCx10jbgHJmF_Bk7D_TyNt8s_AnwEAWc-mIpVNvIS2ya8arHnXAsoVrRDL8SowhgNuUUKmkILG1_QH8fGsrcep-eMhgxsat27oYGoPwWhmQ&gsessionid=ovFfjbink4E5NZjjhCgCEuH2RuRnYiKD2yIdG840N87ymo8woHAxfA",
+      "verified_on": "2026-12-15",
+      "verified_at": "2026-12-15T00:00:00+00:00",
       "method": "serper+official-page+llm"
     },
     "chief justice of india": {
@@ -51,5 +51,6 @@
       "verified_at": "2026-12-07T00:00:00+00:00",
       "method": "serper+official-page+llm"
     }
-  }
+  },
+  "updated": "2026-12-15"
 }
