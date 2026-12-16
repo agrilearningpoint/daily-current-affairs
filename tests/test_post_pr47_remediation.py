@@ -324,3 +324,282 @@ def test_mcq_schema_rejects_incomplete_hindi_postposition_ending():
     }
     errs = schema_errors(m, "ISRO operates PSLV rockets in India.")
     assert any("incomplete Hindi explanation" in e for e in errs), errs
+
+
+def test_monthly_legacy_hindi_retains_repairs_and_flags_unresolved_without_fabricating():
+    from pipeline import period_builder as pb
+
+    s_retained = {
+        "event_id": "ev_ret",
+        "headline_en": "RBI keeps repo rate unchanged at 6.5%",
+        "headline_hi": "RBI ने रेपो दर 6.5% पर अपरिवर्तित रखी",
+        "summary_en": "RBI Monetary Policy Committee kept the repo rate unchanged at 6.5 percent.",
+        "summary_hi": "आरबीआई की मौद्रिक नीति समिति ने रेपो दर को 6.5 प्रतिशत पर अपरिवर्तित रखा।",
+        "key_points_en": ["Repo rate remains 6.5%."],
+        "key_points_hi": ["रेपो दर 6.5% पर बनी हुई है।"],
+        "source": {"name": "PIB", "url": "https://pib.gov.in/ev_ret"},
+        "source_url": "https://pib.gov.in/ev_ret",
+        "source_name": "PIB",
+        "summary_pairs": [{"en": "Repo rate remains 6.5%.", "hi": "रेपो दर 6.5% पर बनी हुई है।"}],
+    }
+    s_unres = {
+        "event_id": "ev_unres",
+        "headline_en": "SEBI issues new framework",
+        "headline_hi": "सेबी ने नया ढांचा जारी किया",
+        "summary_en": "SEBI issued a new framework for market intermediaries.",
+        "summary_hi": "उद्योग को…",
+        "key_points_en": ["Market intermediaries must comply."],
+        "key_points_hi": ["बाज़ार मध्यस्थों को…"],
+        "source": {"name": "SEBI", "url": "https://sebi.gov.in/ev_unres"},
+        "source_url": "https://sebi.gov.in/ev_unres",
+        "source_name": "SEBI",
+        "summary_pairs": [],
+    }
+    qa = {}
+    pb._sanitize_legacy_story_fields([s_retained, s_unres], pb.PeriodHindi((None, None)), qa)
+    assert qa["legacy_hindi_retained"] >= 2
+    assert qa["legacy_hindi_unresolved"] >= 2
+    # Unresolved fields must not be counted as repaired or filled with fabricated Hindi
+    assert s_unres["summary_hi"] == ""
+    assert s_unres["key_points_hi"] == []
+    assert "summary_hi" in s_unres["hindi_unresolved_fields"]
+    assert s_unres["source_url"] == "https://sebi.gov.in/ev_unres"
+    assert s_unres["source"]["name"] == "SEBI"
+
+
+def test_monthly_missing_required_mcq_explanation_rejected_and_ai_disabled_not_approved(monkeypatch):
+    from pipeline import period_builder as pb
+    from pipeline.hindi_editor import audit_edition_hindi
+
+    mcqs = [
+        {
+            "event_id": "ev_bad_expl",
+            "question_en": "Which bank launched the scheme?",
+            "question_hi": "यह योजना किस बैंक ने शुरू की?",
+            "options": ["SBI", "RBI", "NABARD", "PNB", "BoB"],
+            "options_hi": ["एसबीआई", "आरबीआई", "नाबार्ड", "पीएनबी", "बीओबी"],
+            "correct": "A",
+            "explanation_en": "SBI launched the scheme for farmers.",
+            "explanation_hi": "किसानों के लिए…",
+        }
+    ]
+    qa = {}
+    pb._sanitize_legacy_mcqs(mcqs, qa)
+    assert mcqs == []
+    assert qa["rejected_mcqs"] == 1
+
+    # Direct Hindi audit fails if explanation_en is present but explanation_hi is missing
+    audit = audit_edition_hindi(
+        {"items": []},
+        [{"event_id": "m1", "question_en": "Q?", "question_hi": "प्र?", "explanation_en": "Because X.", "explanation_hi": ""}],
+    )
+    assert audit["passed"] is False
+    assert audit["critical_count"] >= 1
+
+    # AI-disabled dry-run build_period must NOT mark an incomplete edition as passed=True
+    monkeypatch.setenv("DRY_RUN", "1")
+    monkeypatch.setenv("AI_ROUTER_DISABLED", "1")
+    editions = [
+        {
+            "date": f"2026-11-{d:02d}",
+            "content": {
+                "items": [
+                    {
+                        "event_id": f"ev_{d}",
+                        "headline_en": f"Government approves agriculture mission {d} with verified outlay",
+                        "headline_hi": f"सरकार ने कृषि मिशन {d} को मंजूरी दी",
+                        "summary_en": f"Cabinet approved agriculture mission {d} with Rs 500 crore outlay.",
+                        "summary_hi": "उद्योग को…",
+                        "key_points_en": [f"Mission {d} allocates Rs 500 crore for irrigation."],
+                        "key_points_hi": ["सिंचाई के लिए…"],
+                        "source": {"name": "PIB", "url": f"https://pib.gov.in/{d}"},
+                        "source_url": f"https://pib.gov.in/{d}",
+                        "source_name": "PIB",
+                        "is_verified": True,
+                        "verification_passed": True,
+                    }
+                ]
+            },
+            "mcqs": [],
+        }
+        for d in range(1, 3)
+    ]
+    # Use a single edition with minimum days=1 patched for quick unit test
+    monkeypatch.setitem(pb.SETTINGS["monthly"], "min_days", 1)
+    out = pb.build_period("monthly", "2026-12-02", editions[:1], ["2026-11-01"])
+    assert out["content"]["period_qa"]["passed"] is False
+    assert out["content"]["period_qa"]["edition_hindi_audit"]["passed"] is False
+
+
+# =============================================================================
+# Phase 5: Direct PDF-Rendering Layout Regression Tests
+# =============================================================================
+def _sample_daily_story_and_mcq(idx: int):
+    eid = f"ev_pdf_{idx}"
+    item = {
+        "event_id": eid,
+        "category": "Economy & Banking",
+        "headline_en": f"Reserve Bank announces digital payment framework phase {idx}",
+        "headline_hi": f"भारतीय रिज़र्व बैंक ने डिजिटल भुगतान ढांचा चरण {idx} की घोषणा की",
+        "summary_en": (
+            f"The Reserve Bank of India introduced phase {idx} of the digital payment framework "
+            "to strengthen cyber resilience across non-bank payment operators in India."
+        ),
+        "summary_hi": (
+            f"भारतीय रिज़र्व बैंक ने देश में गैर-बैंक भुगतान प्रणाली ऑपरेटरों की साइबर सुरक्षा को "
+            f"मजबूत करने के लिए डिजिटल भुगतान ढांचा चरण {idx} की घोषणा आधिकारिक रूप से में। "
+            "यह नियम सभी पंजीकृत संस्थाओं पर लागू होगा।"
+        ),
+        "key_points_en": [
+            f"Phase {idx} mandates six-hour cyber incident reporting to RBI.",
+            "Non-bank payment operators must maintain quarterly audit logs.",
+        ],
+        "key_points_hi": [
+            f"चरण {idx} के अंतर्गत छह घंटे में साइबर घटना की रिपोर्ट करना अनिवार्य है।",
+            "गैर-बैंक भुगतान ऑपरेटरों को त्रैमासिक ऑडिट लॉग बनाए रखना होगा।",
+        ],
+        "detailed_explanation_en": (
+            f"Under phase {idx}, payment system operators regulated by RBI must report major "
+            "operational disruptions within six hours to protect retail digital transactions."
+        ),
+        "detailed_explanation_hi": (
+            f"चरण {idx} के तहत आरबीआई द्वारा विनियमित भुगतान प्रणाली ऑपरेटरों को प्रमुख "
+            "परिचालन बाधाओं की सूचना छह घंटे के भीतर देनी होगी ताकि खुदरा डिजिटल लेनदेन सुरक्षित रहें।"
+        ),
+        "static_gk_pairs": [
+            {"en": "Regulator – Reserve Bank of India (RBI)", "hi": "नियामक – भारतीय रिज़र्व बैंक (RBI)"},
+            {"en": "RBI Headquarters – Mumbai, Maharashtra", "hi": "आरबीआई मुख्यालय – मुंबई, महाराष्ट्र"},
+            {"en": "Established – 1 April 1935", "hi": "स्थापना – 1 अप्रैल 1935"},
+        ],
+        "source": {"name": "PIB", "url": f"https://pib.gov.in/{eid}"},
+        "source_url": f"https://pib.gov.in/{eid}",
+        "source_name": "PIB",
+    }
+    mcq = {
+        "q_num": idx,
+        "event_id": eid,
+        "question_en": f"Which institution issued phase {idx} of the digital payment cyber framework?",
+        "question_hi": f"डिजिटल भुगतान साइबर ढांचा चरण {idx} किस संस्था ने जारी किया?",
+        "options": ["Reserve Bank of India", "SEBI", "NABARD", "SIDBI", "NPCI"],
+        "options_hi": ["भारतीय रिज़र्व बैंक", "सेबी", "नाबार्ड", "सिडबी", "एनपीसीआई"],
+        "correct": "A",
+        "explanation_en": item["detailed_explanation_en"],
+        "explanation_hi": item["detailed_explanation_hi"],
+        "static_gk": [
+            {"label_en": "Regulator", "value_en": "Reserve Bank of India", "label_hi": "नियामक", "value_hi": "भारतीय रिज़र्व बैंक"},
+            {"label_en": "Headquarters", "value_en": "Mumbai", "label_hi": "मुख्यालय", "value_hi": "मुंबई"},
+        ],
+    }
+    return item, mcq
+
+
+def test_pdf_render_hindi_postposition_no_widow_line_and_static_gk_attached(tmp_path):
+    import re
+    import importlib
+    from src.generate_pdf import (
+        FS_BODY, FS_CHAPTER, FS_QUESTION, FS_QUICK_BITE, FS_TABLE, PDF_FONT_SCALE, generate_pdf,
+    )
+
+    qa_mod = importlib.import_module("agents.19_pdf_qa")
+    assert qa_mod.MIN_PAGES == 15
+    assert qa_mod.MAX_PAGES == 45
+    assert qa_mod.SUBSTANTIVE_CHARS == 600
+    assert qa_mod.NEAR_EMPTY_CHARS == 260
+    assert (FS_CHAPTER, FS_QUESTION, FS_BODY, FS_TABLE, FS_QUICK_BITE, PDF_FONT_SCALE) == (
+        21.75, 21.0, 16.88, 15.0, 15.75, 1.0
+    )
+
+    items, mcqs = [], []
+    for i in range(1, 5):
+        it, m = _sample_daily_story_and_mcq(i)
+        items.append(it)
+        mcqs.append(m)
+
+    out_pdf = tmp_path / "daily_layout_test.pdf"
+    content = {
+        "job": {"id": "daily_2026-12-15", "type": "daily", "date": "2026-12-15"},
+        "items": items,
+        "quick_bites": [],
+    }
+    rendered = Path(generate_pdf(content, mcqs, output_path=str(out_pdf), date_str="2026-12-15"))
+    assert rendered.exists() and rendered.stat().st_size > 10_000
+
+    doc = qa_mod.open_pdf_document(rendered)
+    try:
+        widow_re = re.compile(r"^\s*(में|को|से|पर|के|का|की|ने|द्वारा)[।!?]*\s*$")
+        for page in doc:
+            assert abs(float(page.rect.width) - 595.28) <= 2.5
+            assert abs(float(page.rect.height) - 841.89) <= 2.5
+            txt = page.get_text("text") or ""
+            lines = [ln.strip() for ln in txt.splitlines() if ln.strip()]
+            for ln in lines:
+                assert not widow_re.match(ln), f"Standalone Hindi postposition widow line: {ln!r}"
+            # Static GK heading must never be orphaned as the very last non-footer line on a page
+            body_lines = [ln for ln in lines if "AGRI LEARNING POINT" not in ln and not ln.startswith("Page ")]
+            if body_lines:
+                assert not body_lines[-1].startswith("Static GK ("), f"Orphan Static GK heading on page: {body_lines[-3:]}"
+    finally:
+        doc.close()
+
+
+def test_pdf_render_monthly_tail_blocks_and_oneliners_clean_pagination(tmp_path):
+    import importlib
+    from src.generate_pdf import generate_pdf
+
+    qa_mod = importlib.import_module("agents.19_pdf_qa")
+    items, mcqs = [], []
+    for i in range(1, 4):
+        it, m = _sample_daily_story_and_mcq(i)
+        it["summary_pairs"] = [
+            {"en": it["summary_en"], "hi": it["summary_hi"]},
+        ]
+        items.append(it)
+        mcqs.append(m)
+
+    content = {
+        "job": {
+            "id": "monthly_2026-12-02",
+            "type": "monthly",
+            "date": "2026-12-02",
+            "date_display": "November 2026",
+            "period_start": "2026-11-01",
+            "period_end": "2026-11-30",
+        },
+        "edition_title": "Monthly Current Affairs November 2026",
+        "items": items,
+        "one_liners": [
+            {
+                "text_en": f"Key November 2026 competitive exam update {k} released by PIB.",
+                "text_hi": f"पीआईबी द्वारा जारी नवंबर 2026 प्रतियोगी परीक्षा अपडेट {k}।",
+            }
+            for k in range(1, 7)
+        ],
+        "agri_corner": {"items": []},
+        "quick_tables": [
+            {
+                "title_en": "Important Regulatory Updates",
+                "title_hi": "महत्वपूर्ण नियामक अद्यतन",
+                "rows": [["RBI", "6-hour cyber reporting"], ["SEBI", "Investor camp framework"]],
+            }
+        ],
+    }
+    out_pdf = tmp_path / "monthly_layout_test.pdf"
+    rendered = Path(generate_pdf(content, mcqs, output_path=str(out_pdf), date_str="2026-12-02"))
+    assert rendered.exists() and rendered.stat().st_size > 10_000
+
+    doc = qa_mod.open_pdf_document(rendered)
+    try:
+        page_texts = []
+        for page in doc:
+            assert abs(float(page.rect.width) - 595.28) <= 2.5
+            assert abs(float(page.rect.height) - 841.89) <= 2.5
+            page_texts.append((page.get_text("text") or "").strip())
+        # No interior page should be blank/near-empty
+        for idx, txt in enumerate(page_texts[:-1], 1):
+            assert len(txt) >= 80, f"Near-empty interior monthly page {idx}: {txt!r}"
+        # IMPORTANT ONE-LINERS heading must not sit alone without at least one numbered bullet
+        for idx, txt in enumerate(page_texts, 1):
+            if "IMPORTANT ONE-LINERS" in txt:
+                assert "1." in txt, f"Orphan IMPORTANT ONE-LINERS heading on page {idx}"
+    finally:
+        doc.close()
