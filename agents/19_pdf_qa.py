@@ -665,7 +665,7 @@ def _check_truncated_dangling_sentences(text: str, report: QAReport) -> None:
     explicit_re = re.compile(
         r"(?:\b(?:worth[ \t]+around|worth|costing|around)[ \t]+Rs\.?(?!\s*\d)|"
         r"लागत[ \t]+लगभग[ \t]+रुपये?(?!\s*\d)|लगभग[ \t]+रुपये?(?!\s*\d)|"
-        r"(?:^|\n)[ \t]*(?:के[ \t]+लिए|में|को|और)[ \t]*(?:[।.]|…))",
+        r"(?<![\u0900-\u097F])(?:के\s+लिए|में|को|और)[ \t]*(?:[।.]|…))",
         re.IGNORECASE,
     )
     m = explicit_re.search(text)
@@ -692,9 +692,7 @@ def _check_truncated_dangling_sentences(text: str, report: QAReport) -> None:
         r"thousand|million|billion|trillion|crore|lakh)?[ \t]*रुपये[ \t]*(?:[।.])?[ \t]*$",
         re.IGNORECASE,
     )
-    dangling_hi_tail_re = re.compile(
-        r"(?:^(?:के[ \t]+लिए|में|को|और)[ \t]*(?:[।.]|…)?|(?:^|[ \t])(?:के[ \t]+लिए|में|को|और)[ \t]*(?:…)?)[ \t]*$"
-    )
+    dangling_hi_tail_re = re.compile(r"(?:^|[ \t])(?:के[ \t]+लिए|में|को|और)[ \t]*(?:[।.]|…)?[ \t]*$")
 
     prev_non_empty = ""
     for i, ln in enumerate(lines):
