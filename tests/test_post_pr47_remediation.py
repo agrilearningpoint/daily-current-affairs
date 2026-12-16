@@ -605,27 +605,68 @@ def test_pdf_render_monthly_tail_blocks_and_oneliners_clean_pagination(tmp_path)
         doc.close()
 
 
-def test_stage19_dangling_check_allows_cross_page_wrap_but_rejects_real_dangling():
+def test_stage19_dangling_check_allows_cross_page_wrap_but_rejects_real_dangling(tmp_path):
     import importlib
+    from reportlab.lib.pagesizes import A4
+    from reportlab.pdfgen import canvas
+    from src.generate_pdf import FONT_SEMI
 
     qa_mod = importlib.import_module("agents.19_pdf_qa")
 
-    # 1. Cross-page wrap across footer chrome must pass
-    valid_text = (
-        "रिपोर्ट ने कहा, जिसमें एशिया, यूएस और यूरोप के वर्तमान और\n"
-        "AGRI LEARNING POINT  |  MONTHLY CURRENT AFFAIRS\n"
-        "Page 22 of 134\n"
-        "पूर्व सुरक्षा एवं खुफिया अधिकारियों के बयानों का हवाला दिया गया है।\n"
-    )
-    rep_ok = qa_mod.QAReport(pdf_path="dummy.pdf", checked_at="2026-12-16T00:00:00Z")
-    qa_mod._check_truncated_dangling_sentences(valid_text, rep_ok)
-    assert not [i for i in rep_ok.issues if i.code == "truncated_dangling_sentence"]
+    def _run_rendered_2page(name: str, p1_line: str, p2_line: str):
+        pdf_path = tmp_path / name
+        c = canvas.Canvas(str(pdf_path), pagesize=A4)
+        c.setFont(FONT_SEMI, 12)
+        c.drawString(40, 800, "Story 1: Test bilingual verification fixture.")
+        c.drawString(40, 120, p1_line)
+        c.drawString(40, 40, "AGRI LEARNING POINT  |  MONTHLY CURRENT AFFAIRS")
+        c.drawString(40, 26, "Page 1 of 2")
+        c.showPage()
+        c.setFont(FONT_SEMI, 12)
+        c.drawString(40, 780, p2_line)
+        c.drawString(40, 40, "AGRI LEARNING POINT  |  MONTHLY CURRENT AFFAIRS")
+        c.drawString(40, 26, "Page 2 of 2")
+        c.showPage()
+        c.save()
+        doc = qa_mod.open_pdf_document(pdf_path)
+        txt = "\n".join((p.get_text("text") or "") for p in doc)
+        doc.close()
+        rep = qa_mod.QAReport(pdf_path=str(pdf_path), checked_at="2026-12-16T00:00:00Z")
+        qa_mod._check_truncated_dangling_sentences(txt, rep)
+        return [i.code for i in rep.issues]
 
-    # 2. Standalone dangling "में।" or block-terminated "... और" must still fail
-    for bad_text in (
-        "यह सामान्य विज्ञान में\nमें।\n",
-        "रिपोर्ट ने कहा, जिसमें एशिया, यूएस और यूरोप के वर्तमान और\nStatic GK | स्थैतिक सामान्य ज्ञान\n",
-    ):
-        rep_bad = qa_mod.QAReport(pdf_path="dummy.pdf", checked_at="2026-12-16T00:00:00Z")
-        qa_mod._check_truncated_dangling_sentences(bad_text, rep_bad)
-        assert any(i.code == "truncated_dangling_sentence" for i in rep_bad.issues), bad_text
+    # A. Split wrap across footer chrome ("... वर्तमान और" -> "पूर्व सुरक्षा...") must pass
+    assert "truncated_dangling_sentence" not in _run_rendered_2page(
+        "a_split_wrap.pdf",
+        "रिपोर्ट ने कहा, जिसमें एशिया, यूएस और यूरोप के वर्तमान और",
+        "पूर्व सुरक्षा एवं खुफिया अधिकारियों के बयानों का हवाला दिया गया है।",
+    )
+    # B. Clean complete sentence before footer chrome + new section must pass
+    assert "truncated_dangling_sentence" not in _run_rendered_2page(
+        "b_clean_end.pdf",
+        "सरकार ने यह कार्य समय पर पूरा किया।",
+        "Static GK | स्थैतिक सामान्य ज्ञान",
+    )
+    # C. Incomplete "... वर्तमान और" followed by footer chrome + unrelated section must fail
+    assert "truncated_dangling_sentence" in _run_rendered_2page(
+        "c_incomplete.pdf",
+        "रिपोर्ट ने कहा, जिसमें एशिया, यूएस और यूरोप के वर्तमान और",
+        "Static GK | स्थैतिक सामान्य ज्ञान",
+    )
+    # D. Cross-page "... किसानों के" -> "लिए नई योजना शुरू की।" passes; D2 "के\nलिए।" still blocks
+    assert "truncated_dangling_sentence" not in _run_rendered_2page(
+        "d_ke_lie_cont.pdf",
+        "सरकार ने किसानों के",
+        "लिए नई योजना शुरू की।",
+    )
+    assert "truncated_dangling_sentence" in _run_rendered_2page(
+        "d_ke_lie_stub.pdf",
+        "सरकार ने किसानों के",
+        "लिए।",
+    )
+    # E. Adversarial incomplete "... किसानों के" with no valid continuation must fail
+    assert "truncated_dangling_sentence" in _run_rendered_2page(
+        "e_incomplete_ke.pdf",
+        "सरकार ने किसानों के",
+        "Static GK | स्थैतिक सामान्य ज्ञान",
+    )
