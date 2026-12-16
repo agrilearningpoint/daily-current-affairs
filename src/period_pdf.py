@@ -486,7 +486,9 @@ def _index(kind: str, stories: List[Dict[str, Any]], sections: List[Tuple[str, s
         members = [s for s in stories if _section_of(s) == sec_en]
         if not members:
             continue
-        out.append(LinkTo(Paragraph(f"<b>{_safe(sec_en.upper())}</b>  ({len(members)})", sec_st), key, min_h=24))
+        sec_heading = LinkTo(Paragraph(f"<b>{_safe(sec_en.upper())}</b>  ({len(members)})", sec_st), key, min_h=24)
+        out.append(CondPageBreak(68 * pt))
+        out.append(sec_heading)
         for s in members:
             n = stories.index(s) + 1
             bg = COLORS["white"] if n % 2 else ROW_ALT

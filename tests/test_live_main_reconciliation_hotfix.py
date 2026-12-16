@@ -285,3 +285,83 @@ class TestPhase7And8IntegrationAndMagazine:
         assert mcq_count >= len(mcqs)
         assert answer_count == mcq_count
         assert dup_count == 0
+
+
+class TestPhase13ProductionReadinessFixes:
+    """Bounded P0/P2 fixes verified during final production readiness audit."""
+
+    def test_requirements_declares_pyyaml(self):
+        reqs = (ROOT / "requirements.txt").read_text(encoding="utf-8").lower()
+        assert "pyyaml" in reqs
+
+    def test_period_pdf_toc_never_orphans_section_heading(self, tmp_path):
+        import re
+        import fitz
+        from src.period_pdf import generate_period_pdf
+
+        cats = ["National", "International", "Economy", "Defence & Science"]
+        items = []
+        idx = 0
+        for ci, cat in enumerate(cats):
+            count = 5 if ci < 3 else 4
+            for _j in range(count):
+                idx += 1
+                items.append({
+                    "event_id": f"toc_{idx}",
+                    "category": cat,
+                    "headline_en": f"Policy update {idx} for {cat} sector agricultural growth and rural infrastructure development",
+                    "headline_hi": f"{cat} क्षेत्र के लिए नीति अद्यतन {idx}",
+                    "summary_en": f"Summary of policy update {idx} for competitive exams.",
+                    "summary_hi": f"नीति अद्यतन {idx} का सारांश।",
+                    "key_points_en": [f"Key point {idx} supports rural productivity and farmers."],
+                    "key_points_hi": [f"मुख्य बिंदु {idx} ग्रामीण उत्पादकता का समर्थन करता है।"],
+                    "source": {"name": "PIB", "url": f"https://pib.gov.in/{idx}", "date": "2026-11-30"},
+                })
+        content = {
+            "job": {"id": "monthly_2026-11-30", "type": "monthly", "date": "2026-11-30", "date_display": "November 2026"},
+            "items": items,
+        }
+        out = tmp_path / "monthly_toc_orphan_check.pdf"
+        generate_period_pdf(content, [], output_path=str(out), date_str="2026-11-30")
+
+        with fitz.open(str(out)) as doc:
+            for page in doc:
+                lines = [ln.strip() for ln in page.get_text("text").splitlines() if ln.strip()]
+                content_lines = [
+                    ln for ln in lines
+                    if not ln.startswith(("AGRI LEARNING POINT", "YouTube", "Page "))
+                ]
+                if "CONTENTS" in content_lines or any(re.match(r"^[A-Z][A-Z &]+\(\d+\)$", ln) for ln in content_lines):
+                    last = content_lines[-1] if content_lines else ""
+                    assert not re.match(r"^[A-Z][A-Z &]+\(\d+\)$", last), (
+                        f"Orphan TOC section heading at bottom of page {page.number + 1}: {last!r}"
+                    )
+
+    def test_ai_router_redacts_provider_key_in_http_error_log(self, caplog, monkeypatch):
+        from unittest.mock import MagicMock, patch
+        import pipeline.ai_router as ar
+
+        secret = "gsk_supersecretkey987654321"
+        monkeypatch.setenv("GROQ_API_KEY", secret)
+        p = ar.Provider(
+            name="groq",
+            url="https://api.groq.com/openai/v1/chat/completions",
+            key=secret,
+            model="llama-3.3-70b-versatile",
+            priority=20,
+            rpm_limit=30,
+            rpd_limit=1000,
+            models=["llama-3.3-70b-versatile"],
+            key_slots=[secret],
+        )
+        resp = MagicMock(status_code=503, text=f"upstream failed Bearer {secret}", headers={})
+        resp.json.side_effect = ValueError("not json")
+        ar.reset()
+        ar.clear_cache()
+        with caplog.at_level("WARNING"):
+            with patch.object(ar, "_get_providers", return_value=[p]), patch("requests.post", return_value=resp):
+                out = ar.route("hello", task="general")
+        assert out is None
+        assert secret not in caplog.text
+        assert "[REDACTED]" in caplog.text
+

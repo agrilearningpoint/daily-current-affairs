@@ -1643,12 +1643,14 @@ def _call_provider(
         return None, FailureType.TRANSIENT
 
     if r.status_code >= 400:
+        from pipeline.persistence import redact
         body = getattr(r, "text", "") or ""
         ft = _classify_error(r.status_code, body[:200])
         if ft == FailureType.RATE_LIMIT:
             _LAST.retry_after = parse_retry_after(getattr(r, "headers", None), body[:4000])
         logger.warning("[Router] %s HTTP %d (%s, model=%s): %s",
-                       provider.name, r.status_code, ft, provider.model, body[:200])
+                       provider.name, r.status_code, ft, provider.model,
+                       redact(body[:200], dict(os.environ)))
         return None, ft
 
     try:
