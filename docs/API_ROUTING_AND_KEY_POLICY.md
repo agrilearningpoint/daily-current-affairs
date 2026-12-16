@@ -43,3 +43,5 @@ Every AI call appends a sanitized record via `pipeline.ai_usage.record_ai_usage(
 `timestamp`, `provider`, `key_slot`, `model`, `task`, `latency_ms`, `tokens_in`, `tokens_out`, `estimated_cost_usd`, `success`, and `error_type`.
 
 `update_provider_observability()` aggregates per-provider and per-slot summaries into `state/metrics/provider_observability.json` for `scripts/run_summary.py` and `pipeline/self_improvement.py`.
+
+5. **400 `BAD_REQUEST` Model Rotation:** When a multi-model provider returns HTTP `400` (e.g., model-specific schema/parameter rejection), `report_failure` cools `provider::model` and rotates immediately to the next healthy model on that provider before falling back to the next provider.

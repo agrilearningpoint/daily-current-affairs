@@ -185,3 +185,13 @@ To secure the `main` branch against accidental direct pushes or merging unverifi
 - The system is architecturally complete, with 994 passing tests and a successful GitHub CI run (`46133251929`) on commit `03308af`.
 - All identified root causes (dangling Hindi sentence detection, numeric MCQ option false positives, Groq HTTP 429 tight-loop hammering, and watchdog recovery reconciliation) have been resolved and verified with regression tests.
 - In accordance with rigorous production engineering standards, the certification verdict cannot be upgraded to `PRODUCTION CERTIFIED` until 7 consecutive real scheduled daily executions and live weekly/monthly runs successfully execute and pass all quality gates.
+
+---
+
+## 9. Consolidation Release Addendum (`fix/complete-pipeline-reconciliation`, 2026-12-16)
+
+- **Scope Reconciled:** P6 (`10b_article_fetch` + `article_fetcher`), P7 (`official_sources`, `domain_policy`, `source_quality`), PR #48 + PR #50 (`19_pdf_qa` page-chrome & wrap handling), cover subtitle spacing (`H - 96`), safe non-publishing dispatch (`ALP_HOLD_PUBLISH` + `resolve_publish_hold`), `ai_router` `BAD_REQUEST` model rotation, SWAYAM/breadcrumb source filters, Stage 04/07 `rejection_telemetry`, `hindi_postfix` proper-noun/brand/ordinal rules, and `period_builder` Devanagari letter verification.
+- **Verification Summary (Directly Observed):**
+  - Full test suite: **1,275 passed, 1 skipped** (`1,268` existing + `7` in `tests/test_discovery_calibration_and_mission_fixes.py`), **0 failed**.
+  - PDF QA & PNG Visual Checks: Daily (`39` pp., `passed=True`), Weekly (`14` pp., `passed=True`), Monthly (`22` pp., `passed=True`) verified on A4 with HarfBuzz Devanagari shaping and clean cover spacing.
+  - **Pending Live Gate:** Live scheduled cron execution (`daily.yml` / `weekly.yml` / `monthly.yml`) and Telegram publish/pin verification await PR review and merge into `main`.

@@ -21,10 +21,10 @@ and monthly have their own groups (`weekly-pipeline`, `monthly-pipeline`) so a
 period edition never delays the daily one. Concurrent state commits are merged
 by `scripts/sync_state.py`.
 
-Pipeline stages (daily): `00 → 01 → 04 → 05 → 06 → 07 → 10 → 11 → 12 → 16 →
+Pipeline stages (daily): `00 → 01 → 04 → 05 → 06 → 07 → 10 → 10b → 11 → 12 → 16 →
 17 → 18 → 19 → 22 → 23 → 24`. Weekly/monthly run `00 → 20/21 → 17c → 18 → 19 → 22 →
 23 → 24`: stage 20/21 builds the edition from the published daily editions
-(fetched by `scripts/fetch_daily_editions.py`; daily artifacts are kept 30 days,
+(fetched by `scripts/fetch_daily_editions.py`; daily artifacts are kept 45 days,
 monthly falls back to the weekly artifacts' copies).
 
 Orchestrator exit codes (`python main.py`):
@@ -109,6 +109,8 @@ Common tuning (Repository **Variables** or workflow `env`):
 | `ALP_ALLOW_EDITION_REVISION` | 0 | allow re-publishing a changed edition |
 | `ALP_ALLOW_FALLBACK_TRANSLATION` | 0 | allow shipping fallback Hindi |
 | `DRY_RUN` | 0 | `1` = never touch Telegram |
+| `ALP_HOLD_PUBLISH` | 0 | `1` = park manual dispatch before Stage 22 without publishing |
+| `PDF_PAGE_SIZE` | `A4` | PDF page geometry (`A4` standardized across Daily/Weekly/Monthly) |
 
 Legacy aliases (`STAGE_TIMEOUT_SECONDS`, `MAX_STAGE_RETRIES`,
 `WATCHDOG_STUCK_HOURS`, `REQUEST_TIMEOUT`) are still honoured; the
