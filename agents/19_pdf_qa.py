@@ -665,7 +665,7 @@ def _check_truncated_dangling_sentences(text: str, report: QAReport) -> None:
     explicit_re = re.compile(
         r"(?:\b(?:worth[ \t]+around|worth|costing|around)[ \t]+Rs\.?(?!\s*\d)|"
         r"लागत[ \t]+लगभग[ \t]+रुपये?(?!\s*\d)|लगभग[ \t]+रुपये?(?!\s*\d)|"
-        r"(?<![\u0900-\u097F])(?:के\s+लिए|में|को|और)[ \t]*(?:[।.]|…))",
+        r"(?:^|\n)[ \t]*(?:के[ \t]+लिए|में|को|और)[ \t]*(?:[।.]|…))",
         re.IGNORECASE,
     )
     m = explicit_re.search(text)
@@ -678,8 +678,12 @@ def _check_truncated_dangling_sentences(text: str, report: QAReport) -> None:
         return
 
     # 2. Line-by-line check distinguishing column wraps ("5 लाख रुपये\nकी योजना")
-    #    from dangling block/sentence endings.
-    lines = [ln.strip() for ln in text.splitlines()]
+    #    from dangling block/sentence endings, ignoring page header/footer chrome across page breaks.
+    page_chrome_re = re.compile(
+        r"^(?:AGRI LEARNING POINT\s*\|.*|INDEX|BY SATYAM SIR & TEAM.*|YouTube|Telegram:.*|Page\s+\d+\s+of\s+\d+)$",
+        re.IGNORECASE,
+    )
+    lines = [ln.strip() for ln in text.splitlines() if not page_chrome_re.match(ln.strip())]
     n = len(lines)
     dangling_rupee_re = re.compile(r"(?:^|[ \t])रुपये[ \t]*(?:[।.]|…)?[ \t]*$")
     valid_numeric_rupee_re = re.compile(
@@ -688,7 +692,9 @@ def _check_truncated_dangling_sentences(text: str, report: QAReport) -> None:
         r"thousand|million|billion|trillion|crore|lakh)?[ \t]*रुपये[ \t]*(?:[।.])?[ \t]*$",
         re.IGNORECASE,
     )
-    dangling_hi_tail_re = re.compile(r"(?:^|[ \t])(?:के[ \t]+लिए|में|को|और)[ \t]*(?:[।.]|…)?[ \t]*$")
+    dangling_hi_tail_re = re.compile(
+        r"(?:^(?:के[ \t]+लिए|में|को|और)[ \t]*(?:[।.]|…)?|(?:^|[ \t])(?:के[ \t]+लिए|में|को|और)[ \t]*(?:…)?)[ \t]*$"
+    )
 
     prev_non_empty = ""
     for i, ln in enumerate(lines):
