@@ -4132,7 +4132,7 @@
     "checkpoint_run_id": "49214301955"
   },
   "daily_2026-12-15": {
-    "run_attempts": 5,
+    "run_attempts": 6,
     "job_id": "daily_2026-12-15",
     "job_type": "daily",
     "job_date": "2026-12-15",
@@ -4142,8 +4142,8 @@
       "end": "2026-12-15T06:00:00+05:30"
     },
     "github_run_id": "49889115816",
-    "status": "running",
-    "updated_at": "2026-12-16T19:50:00.362411+00:00",
+    "status": "failed",
+    "updated_at": "2026-12-16T19:50:31.058406+00:00",
     "started_at": "2026-12-15T14:32:10.345036+00:00",
     "artifacts": {
       "data/raw/daily_2026-12-15.json": {
@@ -4180,8 +4180,8 @@
       }
     },
     "last_success_stage": "18_pdf_design",
-    "checkpoint_run_id": "49649997960",
-    "last_error": "19_pdf_qa: failed after 3 attempt(s): ate Qs:    0\nDistinct stems:  12 (6-word prefixes)\nURLs:            0\nImages:          325\nBlank pages:     none\nSubstantive pgs: 40 (min page chars 691)\nNear-empty pgs:  none\n\n--- Issues ---\n  [ERROR] [truncated_dangling_sentence] PDF contains truncated sentence ending mid-thought: 'को।'\n  [ERROR] [edition_story_shortfall] Edition has 11 stories for 18 selected (floor 15) — reserves could not replace dropped stories\n  [WARN] [title_only_stories] 1 headline-only story (no body/bullets), e.g. '>> Lakshadweep and Andaman & Nicobar Islands to drive India’s Blue Economy push through tu'\n  [INFO] [few_photos] 1 real news photos (target 10)\n========================================================================\n\n2026-12-15 21:20:25 | ERROR    | agent.19_pdf_qa | ✘ PDF QA failed — DO NOT publish; 19_pdf_qa reported passed=False",
+    "checkpoint_run_id": "49889115816",
+    "last_error": "19_pdf_qa: failed after 3 attempt(s): ate Qs:    0\nDistinct stems:  12 (6-word prefixes)\nURLs:            0\nImages:          325\nBlank pages:     none\nSubstantive pgs: 40 (min page chars 691)\nNear-empty pgs:  none\n\n--- Issues ---\n  [ERROR] [truncated_dangling_sentence] PDF contains truncated sentence ending mid-thought: 'को।'\n  [ERROR] [edition_story_shortfall] Edition has 11 stories for 18 selected (floor 15) — reserves could not replace dropped stories\n  [WARN] [title_only_stories] 1 headline-only story (no body/bullets), e.g. '>> Lakshadweep and Andaman & Nicobar Islands to drive India’s Blue Economy push through tu'\n  [INFO] [few_photos] 1 real news photos (target 10)\n========================================================================\n\n2026-12-16 19:50:25 | ERROR    | agent.19_pdf_qa | ✘ PDF QA failed — DO NOT publish; 19_pdf_qa reported passed=False",
     "failed_stage": "19_pdf_qa"
   },
   "daily_2026-12-16": {
