@@ -306,6 +306,15 @@ def schema_errors(m: Dict[str, Any], source_text: str) -> List[str]:
         errs.append("schema: explanation needs 4-5 sentences")
     if any(not _is_hi(p.get("hi")) for p in pairs if isinstance(p, dict)):
         errs.append("schema: explanation sentence without Hindi")
+    else:
+        try:
+            from pipeline.hindi_editor import _INCOMPLETE_HI_RE
+            for p in pairs:
+                if isinstance(p, dict) and _INCOMPLETE_HI_RE.search(str(p.get("hi") or "").strip()):
+                    errs.append("schema: incomplete Hindi explanation ending on postposition")
+                    break
+        except Exception:
+            pass
     gk = m.get("static_gk") or []
     if gk and not (MIN_STATIC_GK <= len(gk) <= MAX_STATIC_GK):
         errs.append("schema: static GK needs 4-6 pairs")

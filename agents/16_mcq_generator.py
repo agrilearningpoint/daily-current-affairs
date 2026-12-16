@@ -77,18 +77,42 @@ class Agent:
         pools = _build_pools(items + reserves)
         reserves_all = list(reserves)
         llm_one_cache = {}
+        recovery_done = [False]
 
         def _llm_for_one(ci):
-            """Memoised single-story LLM pass — the relaxed rebuild below must not
-            pay for the same reserve story twice.  Empty results are NOT cached:
-            a rate-limited single request must stay retryable on the next pass."""
+            """Memoised single-story LLM pass — avoids hammering when all providers are
+            in cooldown on pass 1, while always re-asking after recovery sleep."""
             eid = str(ci.get("event_id", ""))
             got = llm_one_cache.get(eid)
             if got is None:
+                if not recovery_done[0]:
+                    try:
+                        from pipeline import ai_router
+                        if ai_router.all_providers_recovery_wait() is not None:
+                            return {}
+                    except Exception:
+                        pass
                 got = _llm_for([ci])
                 if got.get(eid):
                     llm_one_cache[eid] = got
             return got or {}
+
+        def _classify_drop(reason_list):
+            joined = " ".join(str(r or "").lower() for r in (reason_list or []))
+            try:
+                from pipeline import ai_router
+                fk = ai_router.last_failure_kind()
+            except Exception:
+                fk = None
+            if fk == "rate_limit":
+                return "provider_rate_limit"
+            if fk == "timeout":
+                return "provider_timeout"
+            if "duplicate" in joined:
+                return "duplicate"
+            if "schema:" in joined:
+                return "schema_invalid"
+            return "grounding_failed"
 
         def _build(seed_seen, variant_ctx=None):
             """Assign one validated MCQ per story.
@@ -105,22 +129,23 @@ class Agent:
                 eid = str(ci.get("event_id", ""))
                 llm = (llm_map or {}).get(eid)
                 if llm is None and use_llm:
-                    # The batch pass can lose individual stories to a mid-batch
-                    # rate limit (2026-11-11 re-run: seven stories ended with
-                    # zero candidates and the edition fell below its QA floor).
-                    # Give every missed story one dedicated request, memoised.
+                    # Single-story dedicated request (skipped cleanly if all providers are cooled down).
                     llm = (_llm_for_one(ci) or {}).get(eid)
                 cands = candidates_for_item(ci, _evidence_text(ci), pools, items + reserves_all,
                                             llm, variant_ctx)
                 spare_cands[str(ci.get("event_id", ""))] = cands
                 m, reasons = first_valid(cands, ci, seen_q)
                 if m is None:
-                    # 2026-11-11: one dropped story carried reasons=[] which told
-                    # us nothing; always say why the generators declined.
+                    # Always say why the generators declined and classify provider vs content reason.
                     reasons = reasons or ["no MCQ candidate could be grounded in the story (every generator declined)"]
-                    dropped.append({"event_id": ci.get("event_id"), "headline": ci.get("headline_en", "")[:90],
-                                    "reasons": reasons[:6]})
-                    logging.warning(f"[{self.name}] no valid MCQ for {ci.get('event_id')}: {reasons[:4]}")
+                    cat = _classify_drop(reasons)
+                    dropped.append({
+                        "event_id": ci.get("event_id"),
+                        "headline": ci.get("headline_en", "")[:90],
+                        "category": cat,
+                        "reasons": reasons[:6],
+                    })
+                    logging.warning(f"[{self.name}] no valid MCQ for {ci.get('event_id')} ({cat}): {reasons[:4]}")
                     return False
                 seen_q.add(_qkey(m.get("question_en")))
                 final_items.append(ci)
@@ -207,6 +232,7 @@ class Agent:
                         f"[{self.name}] all AI providers cooled down; waiting {wait_s:.0f}s "
                         f"for recovery, then retrying {floor - len(built['final_items']) + 1}+ missing stor(y/ies)")
                     _time.sleep(wait_s)
+                    recovery_done[0] = True
                     retry_ctx = dict(variant_ctx or {})
                     retry_ctx.setdefault("edition_date", job_date)
                     retry_ctx.setdefault("history", hist)
@@ -287,8 +313,19 @@ class Agent:
         # Content now lists exactly the stories that have a question unit.
         content["items"] = final_items
         content["reserve_items"] = reserves
-        content["mcq_reconciliation"] = {"target": target, "final": len(final_items),
-                                         "promoted_reserves": promoted, "dropped_no_mcq": dropped}
+        provider_outage_drops = sum(
+            1 for d in dropped if d.get("category") in {"provider_rate_limit", "provider_timeout"}
+        )
+        content["mcq_reconciliation"] = {
+            "target": target,
+            "final": len(final_items),
+            "promoted_reserves": promoted,
+            "reserves_remaining": len(reserves),
+            "reserves_exhausted": len(final_items) < target and not reserves,
+            "provider_outage_drops": provider_outage_drops,
+            "content_grounding_drops": len(dropped) - provider_outage_drops,
+            "dropped_no_mcq": dropped,
+        }
         refresh_content_summaries(content)
         write_json_atomic(content_path, content)
 

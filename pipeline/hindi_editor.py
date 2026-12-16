@@ -243,7 +243,16 @@ def audit_edition_hindi(
                 continue
             eid = str(it.get("event_id") or f"item_{idx}")
             _audit(f"item:{eid}:headline_hi", it.get("headline_en"), it.get("headline_hi"))
-            _audit(f"item:{eid}:summary_hi", it.get("summary_en"), it.get("summary_hi"), allow_blank=bool(it.get("key_points_hi")))
+            has_pairs_hi = any(
+                isinstance(p, dict) and DEVA_RE.search(str(p.get("hi") or ""))
+                for p in (it.get("summary_pairs") or [])
+            )
+            _audit(
+                f"item:{eid}:summary_hi",
+                it.get("summary_en"),
+                it.get("summary_hi"),
+                allow_blank=bool(it.get("key_points_hi") or has_pairs_hi),
+            )
             kps_en = it.get("key_points_en") or []
             kps_hi = it.get("key_points_hi") or []
             for j, kp_hi in enumerate(kps_hi if isinstance(kps_hi, list) else []):
@@ -274,7 +283,12 @@ def audit_edition_hindi(
         for j, opt_hi in enumerate(opts_hi if isinstance(opts_hi, list) else []):
             opt_en = opts_en[j] if isinstance(opts_en, list) and j < len(opts_en) else ""
             _audit(f"mcq:{mid}:opt_{j}", opt_en, opt_hi, allow_blank=True)
-        _audit(f"mcq:{mid}:explanation_hi", m.get("explanation_en"), m.get("explanation_hi"), allow_blank=True)
+        _audit(
+            f"mcq:{mid}:explanation_hi",
+            m.get("explanation_en"),
+            m.get("explanation_hi"),
+            allow_blank=not bool(str(m.get("explanation_en") or "").strip()),
+        )
 
     return {
         "passed": critical_count == 0,

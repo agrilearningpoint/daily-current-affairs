@@ -303,11 +303,13 @@ def main() -> int:
     os.environ["ALP_TRANSLATION_STRICT"] = "0" if (dry_run or allow_fallback) else "1"
 
     reserves = []
+    initial_reserves_count = 0
     try:
         raw_sel = json.loads(Path(path).read_text(encoding="utf-8"))
         if isinstance(raw_sel, dict) and isinstance(raw_sel.get("reserves"), list):
             from pipeline.artifacts import news_items
             reserves = news_items({"items": raw_sel["reserves"]})
+            initial_reserves_count = len(reserves)
     except Exception as exc:
         logger.warning("[Content Editor] reserves unavailable: %s", exc)
 
@@ -331,10 +333,11 @@ def main() -> int:
         return [it for it in entries if not (strict and it.get("needs_review"))]
 
     # Backfill: stories dropped by the builder (junk/paywall evidence) or held back
-    # for unreviewed translation are replaced by the next reserve stories, and a few
-    # spare stories are prepared for stage 16 (stories that get no valid MCQ).
+    # for unreviewed translation are replaced by the next reserve stories, and spare
+    # stories are prepared for stage 16 (stories that get no valid MCQ).
     clean = _clean(content["items"])
     flagged = [it for it in content["items"] if strict and it.get("needs_review")]
+    seen = {str(it.get("event_id") or "") for it in clean + flagged}
     rounds = 0
     while reserves and len(clean) < target + spares and rounds < 6:
         need = target + spares - len(clean)
@@ -347,32 +350,115 @@ def main() -> int:
         for k, v in (extra.get("translation_stats") or {}).items():
             if isinstance(v, (int, float)):
                 content["translation_stats"][k] = content["translation_stats"].get(k, 0) + v
-        seen = {it.get("event_id") for it in clean}
-        clean += [it for it in _clean(extra["items"]) if it.get("event_id") not in seen]
-        flagged += [it for it in extra["items"] if strict and it.get("needs_review")]
+        clean_new = []
+        for it in _clean(extra["items"]):
+            eid = str(it.get("event_id") or "")
+            if eid not in seen:
+                seen.add(eid)
+                clean_new.append(it)
+        clean += clean_new
+        for it in extra["items"]:
+            eid = str(it.get("event_id") or "")
+            if strict and it.get("needs_review") and eid not in seen:
+                seen.add(eid)
+                flagged.append(it)
         rounds += 1
     if rounds:
         logger.info("[Content Editor] reserve backfill: %d round(s), %d clean stories available for target %d",
                     rounds, len(clean), target)
 
-    # Production resilience: unreviewed translations are dropped as long as at least
-    # target clean verified items remain (reserves already backfilled).
+    # Overflow replenishment from validated Stage 10 scored candidates when selected
+    # reserves were exhausted, so Stage 16 never enters with 0 reserves while verified
+    # candidates remain unused.
+    overflow_pool = []
+    overflow_used = 0
+    if len(clean) < target + spares:
+        try:
+            scored_path = ctx.find_input("scored")
+        except Exception:
+            scored_path = None
+        if scored_path and str(scored_path) != str(path) and Path(scored_path).is_file():
+            try:
+                from pipeline.artifacts import news_items as _news_items
+                scored_cands = _news_items(json.loads(Path(scored_path).read_text(encoding="utf-8")))
+                seen_urls = {str((it.get("source_url") or "")).strip().lower() for it in clean + flagged if it.get("source_url")}
+                seen_heads = {str(it.get("headline_en") or "").strip().lower()[:60] for it in clean + flagged}
+                for cand in scored_cands:
+                    if not isinstance(cand, dict):
+                        continue
+                    # Only strictly live-verified candidates may replenish production editions.
+                    if strict and not (
+                        cand.get("is_verified") is True
+                        and cand.get("provenance_verified") is True
+                        and cand.get("verification_mode") == "live"
+                    ):
+                        continue
+                    ceid = str(cand.get("event_id") or "")
+                    curl = str(cand.get("source_url") or "").strip().lower()
+                    chead = str(cand.get("headline_en") or "").strip().lower()[:60]
+                    if (ceid and ceid in seen) or (curl and curl in seen_urls) or (chead and chead in seen_heads):
+                        continue
+                    overflow_pool.append(cand)
+                    if ceid:
+                        seen.add(ceid)
+                    if curl:
+                        seen_urls.add(curl)
+                    if chead:
+                        seen_heads.add(chead)
+            except Exception as exc:
+                logger.warning("[Content Editor] scored overflow unavailable: %s", exc)
+
+    overflow_rounds = 0
+    while overflow_pool and len(clean) < target + spares and overflow_rounds < 2:
+        need = target + spares - len(clean)
+        batch, overflow_pool = overflow_pool[:need], overflow_pool[need:]
+        overflow_used += len(batch)
+        extra = build_content(batch, job)
+        if allow_fallback:
+            for item in extra["items"]:
+                item["needs_review"] = False
+        for k, v in (extra.get("translation_stats") or {}).items():
+            if isinstance(v, (int, float)):
+                content["translation_stats"][k] = content["translation_stats"].get(k, 0) + v
+        for it in extra["items"]:
+            if not (strict and it.get("needs_review")):
+                clean.append(it)
+            else:
+                flagged.append(it)
+        overflow_rounds += 1
+    if overflow_used:
+        logger.info("[Content Editor] scored overflow: processed %d extra verified candidate(s), %d clean total",
+                    overflow_used, len(clean))
+
+    # Production resilience: unreviewed translations are dropped as long as enough
+    # clean verified items (primary + spares) remain. Never un-flag an untranslated
+    # story or one that failed provenance verification.
     min_required = int(os.getenv("MIN_VERIFIED_COUNT", "5"))
     floor_required = max(min_required, target)
-    # Never un-flag a story whose Hindi was not produced by a validated AI
-    # translation: in strict mode its Hindi fields still hold English, and
-    # stripping the flag would publish that silently (all-providers-down case).
-    strippable = [it for it in flagged if not it.get("translation_incomplete")]
+    reserve_goal = target + spares
+    strippable = [
+        it for it in flagged
+        if not it.get("translation_incomplete") and it.get("verification_passed") is not False
+    ]
     untranslated = [it for it in flagged if it.get("translation_incomplete")]
-    if flagged and len(clean) < floor_required:
-        needed = floor_required - len(clean)
-        logger.warning("[Content Editor] Clean items short of target (%d < %d); stripping the "
-                       "provenance flag from %d item(s) with complete Hindi; %d item(s) with "
-                       "untranslated Hindi stay excluded", len(clean), floor_required,
-                       min(needed, len(strippable)), len(untranslated))
-        for item in strippable[:needed]:
+    unverified_flagged = [it for it in flagged if it.get("verification_passed") is False]
+    promoted_strippable = 0
+    if strippable and len(clean) < reserve_goal:
+        needed_primary = max(0, floor_required - len(clean))
+        needed_total = reserve_goal - len(clean)
+        take_count = min(needed_total, len(strippable))
+        if needed_primary:
+            logger.warning("[Content Editor] Clean items short of target (%d < %d); stripping the "
+                           "provenance flag from %d item(s) with complete Hindi; %d item(s) with "
+                           "untranslated Hindi stay excluded", len(clean), floor_required,
+                           min(needed_primary, len(strippable)), len(untranslated))
+        else:
+            logger.info("[Content Editor] Promoting %d complete-Hindi flagged reserve item(s) to sustain "
+                        "Stage 16 reserve pool (%d -> %d)", take_count, len(clean), len(clean) + take_count)
+        for item in strippable[:take_count]:
             item["needs_review"] = False
             clean.append(item)
+            promoted_strippable += 1
     elif flagged:
         logger.warning("[Content Editor] Dropped %d unreviewed item(s); proceeding with %d verified clean items",
                        len(flagged), len(clean))
@@ -389,6 +475,16 @@ def main() -> int:
         logger.warning("[Content Editor] only %d/%d stories after reserve backfill", len(clean), target)
     content["items"] = clean[:target]
     content["reserve_items"] = clean[target:]
+    content["stage12_stats"] = {
+        "target": target,
+        "spares_target": spares,
+        "reserves_initial": initial_reserves_count,
+        "overflow_scored_used": overflow_used,
+        "strippable_promoted": promoted_strippable,
+        "untranslated_excluded": len(untranslated),
+        "unverified_excluded": len(unverified_flagged),
+        "reserves_available": len(content["reserve_items"]),
+    }
     try:
         from pipeline.hindi_editor import audit_edition_hindi, edit_edition_hindi
         edit_edition_hindi(content)

@@ -557,14 +557,26 @@ class MasterSupervisor:
             # Factual contradictions originate in story/MCQ generation rather than PDF rendering.
             "factual_contradiction", "unqualified_conflicting_dates", "conflicting_policy_rates",
             "incorrect_nodal_ministry", "unrelated_static_gk_attached", "hindi_scale_mismatch",
-            # 2026-11-30: `edition_story_shortfall` fell through to the default
-            # 18_pdf_design route, so every repair cycle re-rendered the *same*
-            # 12 items and re-failed identically — a loop that could never fix
-            # the defect it was aiming at.  The stories were dropped by stage 16
-            # (no groundable MCQ), and stage 16 owns the reserve pool.
             "edition_story_shortfall",
         }:
             target = "16_mcq_generator"
+            if "edition_story_shortfall" in codes and not (codes - {"edition_story_shortfall", "truncated_dangling_sentence", "near_empty_pages", "orphan_heading", "few_photos"}):
+                # Do not loop 16_mcq_generator endlessly when Stage 16 already ran on shortfall
+                # or exhausted its reserves; route once to 12_content_editor to replenish from scored.
+                history = (getattr(self, "state", None) or {}).get("repair_history") or []
+                tried_16 = any(h.get("target_stage") == "16_mcq_generator" and "edition_story_shortfall" in str(h.get("defect_key") or "") for h in history)
+                reserves_empty = False
+                root = getattr(self, "root", None)
+                job_id = str(getattr(self, "job_id", "") or "")
+                if root and job_id:
+                    c_snap = _safe_json(root / "data" / "content" / f"{job_id}.json") or {}
+                    rec = c_snap.get("mcq_reconciliation") if isinstance(c_snap, dict) else None
+                    if isinstance(rec, dict) and rec.get("reserves_exhausted"):
+                        reserves_empty = True
+                if tried_16 or reserves_empty:
+                    tried_12 = any(h.get("target_stage") == "12_content_editor" and "edition_story_shortfall" in str(h.get("defect_key") or "") for h in history)
+                    if not tried_12:
+                        target = "12_content_editor"
         elif codes & {
             "untitled_content", "insufficient_hindi", "missing_hindi_dry_run",
             "html_leakage", "paywall_ui_leakage", "boilerplate_filler",
@@ -617,7 +629,25 @@ class MasterSupervisor:
             logger.warning("[Supervisor] repair budget exhausted for this run (%d total cycles)", total)
             return False
         used = int((self.state.get("repair_attempts") or {}).get(defect_key, 0))
-        return used < self.max_repairs_for(defect_key)
+        if used >= self.max_repairs_for(defect_key):
+            return False
+        # Stop repeated identical shortfall loops when real content data confirms
+        # reserves are exhausted AND 12_content_editor already tried replenishing.
+        if "edition_story_shortfall" in defect_key:
+            history = self.state.get("repair_history") or []
+            targets_tried = {
+                h.get("target_stage") for h in history
+                if "edition_story_shortfall" in str(h.get("defect_key") or "")
+            }
+            if {"16_mcq_generator", "12_content_editor"}.issubset(targets_tried):
+                root = getattr(self, "root", None)
+                job_id = str(getattr(self, "job_id", "") or "")
+                if root and job_id:
+                    c_snap = _safe_json(root / "data" / "content" / f"{job_id}.json")
+                    rec = c_snap.get("mcq_reconciliation") if isinstance(c_snap, dict) else None
+                    if isinstance(rec, dict) and rec.get("reserves_exhausted"):
+                        return False
+        return True
 
     def max_total_repairs(self) -> int:
         raw = os.getenv("ALP_MAX_TOTAL_REPAIR_CYCLES", "").strip()

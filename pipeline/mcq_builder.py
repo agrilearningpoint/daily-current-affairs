@@ -96,14 +96,36 @@ def _strip_term(text: str, terms: Iterable[str]) -> str:
     out = text
     for t in sorted((t for t in terms if t), key=len, reverse=True):
         if t:
-            # Also clean preceding preposition if term is preceded by in/at/from/to/for/near/across
-            out = re.sub(r"(?:\b(?:in|at|from|to|for|near|across|around)\s+)?(?<![A-Za-z\u0900-\u097F])" + re.escape(t) + r"(?:'s|’s)?(?![A-Za-z])", "", out, flags=re.I)
+            # Also clean preceding English preposition or trailing Hindi postposition
+            # attached to the masked entity ("in Pune" / "दिल्ली में").
+            out = re.sub(
+                r"(?:\b(?:in|at|from|to|for|near|across|around)\s+)?(?<![A-Za-z\u0900-\u097F])"
+                + re.escape(t)
+                + r"(?:'s|’s)?(?![A-Za-z])(?:[ \t,]+(?:में|पर|को|से|तक|स्थित)(?![\u0900-\u097F]))?",
+                "",
+                out,
+                flags=re.I,
+            )
             out = re.sub(r"(?<![A-Za-z\u0900-\u097F])" + re.escape(t) + r"(?:'s|’s)?(?![A-Za-z])", "", out, flags=re.I)
     out = re.sub(r"\s+([,.;:])", r"\1", out)
     out = re.sub(r"\s*\|.*$", "", out)  # "... | The Hindu Editorial" publisher suffix
-    out = re.sub(r"\s{2,}", " ", out).strip(" ,;:-–—'\"‘’")
-    # Collapse double prepositions left behind like 'in to', 'with to', 'for to', etc.
-    out = re.sub(r"\b(?:in|at|from|to|for|with|by|on|of|across)\s+(?:to|in|of|at|for|from|with|by|on)\b", " ", out, flags=re.I)
+    # Collapse repeated / stranded prepositions left by masked locations ("in  to Empower" -> "to Empower")
+    for _ in range(3):
+        out = re.sub(r"\s{2,}", " ", out).strip(" ,;:-–—'\"‘’")
+        out = re.sub(
+            r"\b(?:in|at|from|for|with|by|on|of|across)\s+(to|into|Empower|promote|boost|discuss|review)\b",
+            r"\1",
+            out,
+            flags=re.I,
+        )
+        out = re.sub(
+            r"\b(?:in|at|from|to|for|with|by|on|of|across)\s+(?:in|of|at|for|from|with|by|on)\b",
+            " ",
+            out,
+            flags=re.I,
+        )
+        out = re.sub(r"\b(?:और|व|तथा)\s+(?=में|को|पर|से(?![\u0900-\u097F]))", "", out)
+        out = re.sub(r"(?<![A-Za-z\u0900-\u097F])SEBI\s+में\s+(?=[‘'\"(]|निवेशक)", "SEBI ", out)
     out = re.sub(r"\s{2,}", " ", out).strip(" ,;:-–—'\"‘’")
     # A stem must not end on a dangling preposition after the answer was removed
     # ("Official visit of Foreign Secretary to" -> "Official visit of Foreign Secretary").
@@ -248,9 +270,14 @@ def _place_mcq(ci: Dict[str, Any], evidence: str, table: Dict[str, str], aliases
               and not any(a.lower() in low_ev for a, c in aliases.items() if c == n)]
     distractors = [(n, table[n]) for n in _salt_order(others, str(ci.get("event_id", "")))[:4]]
     e_en, e_hi = _expl_lines(ci)
+    q_en = q_en_tpl.format(stem=_clip(stem_en, 110))
+    q_hi = q_hi_tpl.format(stem=_clip(stem_hi, 110))
+    from pipeline.mcq_quality import DANGLING_PREP_RE
+    if DANGLING_PREP_RE.search(q_en):
+        return None
     return _make(ci, mtype,
-                 q_en_tpl.format(stem=_clip(stem_en, 110)),
-                 q_hi_tpl.format(stem=_clip(stem_hi, 110)),
+                 q_en,
+                 q_hi,
                  (canon, hi_name), distractors,
                  expl_en_tpl.format(val=canon, point=e_en.rstrip(".")),
                  expl_hi_tpl.format(val=hi_name, point=e_hi.rstrip("।. ")))

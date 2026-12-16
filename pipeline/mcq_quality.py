@@ -439,6 +439,14 @@ def explanation_is_headline_only(expl: str, headline: str, answer: str, src_name
     return len(extra) < 3
 
 
+_AGENCY_STEM_QUALITY_RE = re.compile(
+    r"\b(?:Which\s+(?:news\s+agency|media\s+outlet|portal|newspaper|publication)|"
+    r"किस\s+(?:समाचार\s+एजेंसी|मीडिया\s+आउटलेट|अखबार))\s+"
+    r"(?:reported|published|covered|carried|broadcast(?:ed)?|ने\s+रिपोर्ट\s+किया|ने\s+खबर)",
+    re.I,
+)
+
+
 def quality_errors(m: Dict[str, Any], ci: Optional[Dict[str, Any]] = None, evidence: str = "") -> List[str]:
     """Audit checks shared by stages 16/17. Empty list = OK."""
     ci = ci or {}
@@ -458,6 +466,10 @@ def quality_errors(m: Dict[str, Any], ci: Optional[Dict[str, Any]] = None, evide
         errs.append("question stem has a missing number")
     if PHRASE_RECOG_RE.search(q_en):
         errs.append("phrase-recognition question stem: tests press-release phrasing instead of exam facts")
+    if _AGENCY_STEM_QUALITY_RE.search(q_en) or _AGENCY_STEM_QUALITY_RE.search(str(m.get("question_hi") or "")):
+        errs.append("forbidden news-agency recognition question stem")
+    if DANGLING_PREP_RE.search(q_en):
+        errs.append("dangling preposition or malformed syntax in question stem")
     if any(URL_RE.search(t) for t in (m.get("explanation_en") or "", m.get("explanation_hi") or "")):
         errs.append("raw URL found in explanation")
     if any(HINDI_BROKEN_RE.search(t) for t in (m.get("question_hi") or "", m.get("explanation_hi") or "")):
