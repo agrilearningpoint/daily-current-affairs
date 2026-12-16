@@ -603,3 +603,31 @@ def test_pdf_render_monthly_tail_blocks_and_oneliners_clean_pagination(tmp_path)
                 assert "1." in txt, f"Orphan IMPORTANT ONE-LINERS heading on page {idx}"
     finally:
         doc.close()
+
+
+def test_stage19_dangling_check_allows_valid_postposition_and_cross_page_wrap_but_rejects_real_dangling():
+    import importlib
+
+    qa_mod = importlib.import_module("agents.19_pdf_qa")
+
+    # 1. Valid Hindi sentence ending in "अन्वेषण में।" + cross-page wrap across footer chrome must pass
+    valid_text = (
+        "यह सामान्य विज्ञान और इंजीनियरिंग में विशेषज्ञता रखता है, नहीं अंतरिक्ष\n"
+        "अन्वेषण में।\n"
+        "रिपोर्ट ने कहा, जिसमें एशिया, यूएस और यूरोप के वर्तमान और\n"
+        "AGRI LEARNING POINT  |  MONTHLY CURRENT AFFAIRS\n"
+        "Page 22 of 134\n"
+        "पूर्व सुरक्षा एवं खुफिया अधिकारियों के बयानों का हवाला दिया गया है।\n"
+    )
+    rep_ok = qa_mod.QAReport(pdf_path="dummy.pdf", checked_at="2026-12-16T00:00:00Z")
+    qa_mod._check_truncated_dangling_sentences(valid_text, rep_ok)
+    assert not [i for i in rep_ok.issues if i.code == "truncated_dangling_sentence"]
+
+    # 2. Standalone dangling "में।" or block-terminated "... और" must still fail
+    for bad_text in (
+        "यह सामान्य विज्ञान में\nमें।\n",
+        "रिपोर्ट ने कहा, जिसमें एशिया, यूएस और यूरोप के वर्तमान और\nStatic GK | स्थैतिक सामान्य ज्ञान\n",
+    ):
+        rep_bad = qa_mod.QAReport(pdf_path="dummy.pdf", checked_at="2026-12-16T00:00:00Z")
+        qa_mod._check_truncated_dangling_sentences(bad_text, rep_bad)
+        assert any(i.code == "truncated_dangling_sentence" for i in rep_bad.issues), bad_text
