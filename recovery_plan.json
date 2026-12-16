@@ -1,6 +1,8 @@
 {
-  "generated_at": "2026-12-15T21:19:13.978162+00:00",
-  "stuck_running": [],
+  "generated_at": "2026-12-16T09:43:05.983539+00:00",
+  "stuck_running": [
+    "daily_2026-12-16"
+  ],
   "recent_failed_final": [
     "daily_2026-12-15",
     "monthly_2026-12-02"
@@ -9,6 +11,10 @@
   "actions": [
     {
       "job_id": "daily_2026-12-15",
+      "action": "retry"
+    },
+    {
+      "job_id": "daily_2026-12-16",
       "action": "retry"
     },
     {
