@@ -426,6 +426,7 @@ def enforce_mcq_distribution(
     )
 
     report = {
+        "dimension": "content_category",
         "total_mcqs": len(work_mcqs),
         "rounding_method": final_quotas["rounding_method"],
         "tie_break_order": final_quotas["tie_break_order"],
@@ -438,3 +439,433 @@ def enforce_mcq_distribution(
         "reserve_pool_counts": {k: len(v) for k, v in reserve_pool.items()},
     }
     return work_mcqs, work_items, work_reserves, report
+
+
+# ---------------------------------------------------------------------------
+# Dimension B: Independent Question Format Distribution (85 / 5 / 5 / 5)
+#   - straight          : 85%
+#   - statement_based   :  5%
+#   - correctly_matched :  5%
+#   - not_incorrect     :  5%
+# ---------------------------------------------------------------------------
+
+VALID_QUESTION_FORMATS: Tuple[str, ...] = (
+    "straight",
+    "statement_based",
+    "correctly_matched",
+    "not_incorrect",
+)
+
+FORMAT_TARGET_RATIOS: Dict[str, float] = {
+    "straight": 0.85,
+    "statement_based": 0.05,
+    "correctly_matched": 0.05,
+    "not_incorrect": 0.05,
+}
+
+FORMAT_PRIORITY: Tuple[str, ...] = VALID_QUESTION_FORMATS
+
+_MATCH_STEM_RE = re.compile(
+    r"(?:\bcorrectly\s+matched\b|\bmatch\s+the\s+following\b|\bmatched\s+pair|\bpair(?:s)?\s+(?:is|are)\s+correctly\b|सही\s+सुमेलित|सुमेलित\s+युग्म)",
+    re.I,
+)
+_NOT_INCORRECT_STEM_RE = re.compile(
+    r"(?:\bwhich\s+of\s+the\s+following\b.*\bnot\b|\bis\s+not\s+(?:correct|true|associated|mentioned|part\s+of)\b|\bare\s+not\s+(?:correct|true)\b|\bincorrectly\b|\bnot\s+true\b|सही\s+नहीं|संबद्ध\s+नहीं|उल्लिखित\s+नहीं|असत्य)",
+    re.I,
+)
+_STATEMENT_STEM_RE = re.compile(
+    r"(?:\bconsider\s+the\s+following\s+statements\b|\bstatement\s*(?:1|2|i|ii)\b|निम्नलिखित\s+कथनों\s+पर\s+विचार\s+करें|कथन\s*(?:\(I\)|\(II\)|1|2))",
+    re.I,
+)
+
+
+def compute_format_quotas(total: int) -> Dict[str, Any]:
+    """Allocate `total` MCQs across 85/5/5/5 question formats via Hamilton rounding."""
+    n = max(0, int(total or 0))
+    if n == 0:
+        return {
+            "dimension": "question_format",
+            "total": 0,
+            "rounding_method": "largest_remainder_hamilton",
+            "tie_break_order": list(FORMAT_PRIORITY),
+            "target_ratios": dict(FORMAT_TARGET_RATIOS),
+            "raw_targets": {k: 0.0 for k in FORMAT_PRIORITY},
+            "target_counts": {k: 0 for k in FORMAT_PRIORITY},
+            "remainders": {k: 0.0 for k in FORMAT_PRIORITY},
+            "small_sample_note": "empty_set",
+        }
+    raw = {k: n * FORMAT_TARGET_RATIOS[k] for k in FORMAT_PRIORITY}
+    floors = {k: int(math.floor(raw[k])) for k in FORMAT_PRIORITY}
+    remainders = {k: round(raw[k] - floors[k], 6) for k in FORMAT_PRIORITY}
+    leftover = n - sum(floors.values())
+    ranked = sorted(
+        FORMAT_PRIORITY,
+        key=lambda k: (-remainders[k], FORMAT_PRIORITY.index(k)),
+    )
+    for k in ranked[:leftover]:
+        floors[k] += 1
+    note = (
+        f"small_sample_n={n} (<20): 5% raw target={round(n * 0.05, 2)} rounded via Hamilton largest-remainder"
+        if n < 20
+        else f"n={n}: Hamilton largest-remainder rounding applied"
+    )
+    return {
+        "dimension": "question_format",
+        "total": n,
+        "rounding_method": "largest_remainder_hamilton",
+        "tie_break_order": list(FORMAT_PRIORITY),
+        "target_ratios": dict(FORMAT_TARGET_RATIOS),
+        "raw_targets": {k: round(raw[k], 4) for k in FORMAT_PRIORITY},
+        "target_counts": floors,
+        "remainders": remainders,
+        "small_sample_note": note,
+    }
+
+
+def infer_stem_question_format(mcq: Dict[str, Any]) -> str:
+    """Mutually exclusive stem classifier into one of VALID_QUESTION_FORMATS."""
+    q_en = str(mcq.get("question_en") or "")
+    q_hi = str(mcq.get("question_hi") or "")
+    blob = f"{q_en} {q_hi}"
+    if _NOT_INCORRECT_STEM_RE.search(blob):
+        return "not_incorrect"
+    if _MATCH_STEM_RE.search(blob):
+        return "correctly_matched"
+    if _STATEMENT_STEM_RE.search(blob):
+        return "statement_based"
+    return "straight"
+
+
+def classify_question_format(mcq: Dict[str, Any]) -> str:
+    """Return the single canonical question format for `mcq`.
+
+    Stem cues take precedence for structured formats (not_incorrect,
+    correctly_matched, statement_based) so a mis-tagged question is never
+    counted twice or misclassified.
+    """
+    stem_fmt = infer_stem_question_format(mcq)
+    if stem_fmt != "straight":
+        return stem_fmt
+    explicit = str(mcq.get("question_type") or "").strip().lower()
+    if explicit in VALID_QUESTION_FORMATS:
+        return explicit
+    return "straight"
+
+
+def validate_question_formats(
+    mcqs: List[Dict[str, Any]],
+    *,
+    strict: bool = False,
+) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]], Dict[str, Any]]:
+    """Validate `question_type` on every MCQ and produce non-overlapping format metrics.
+
+    - Every valid MCQ is counted in EXACTLY ONE format bucket.
+    - Rejects any MCQ with an invalid `question_type` value or mismatched stem tag.
+    - When `strict=True`, rejects MCQs missing `question_type`.
+    """
+    valid: List[Dict[str, Any]] = []
+    rejected: List[Dict[str, Any]] = []
+    counts: Dict[str, int] = {k: 0 for k in FORMAT_PRIORITY}
+
+    for m in (mcqs or []):
+        if not isinstance(m, dict):
+            continue
+        errs: List[str] = []
+        raw_qt = m.get("question_type")
+        qt = str(raw_qt or "").strip().lower()
+        stem_fmt = infer_stem_question_format(m)
+
+        if not raw_qt:
+            if strict:
+                errs.append("missing question_type")
+            qt = stem_fmt
+        elif qt not in VALID_QUESTION_FORMATS:
+            errs.append(f"invalid question_type={raw_qt!r}")
+        elif stem_fmt != "straight" and qt != stem_fmt:
+            errs.append(f"question_type={qt!r} contradicts stem format={stem_fmt!r}")
+
+        if errs:
+            rejected.append({**m, "errors": list(m.get("errors") or []) + errs})
+            continue
+        counts[qt] = counts.get(qt, 0) + 1
+        valid.append(m)
+
+    assert sum(counts.values()) == len(valid), "Format counts must partition valid MCQs with zero overlap"
+
+    n_valid = len(valid)
+    denom = max(1, n_valid)
+    actual_ratios = {k: round(counts[k] / denom, 4) for k in FORMAT_PRIORITY}
+    quotas = compute_format_quotas(n_valid)
+    deviations = {k: counts[k] - quotas["target_counts"][k] for k in FORMAT_PRIORITY}
+    max_dev_pct = max(
+        round(abs(actual_ratios[k] - FORMAT_TARGET_RATIOS[k]) * 100.0, 2)
+        for k in FORMAT_PRIORITY
+    )
+
+    report = {
+        "dimension": "question_format",
+        "total_mcqs": n_valid,
+        "rejected_count": len(rejected),
+        "rounding_method": quotas["rounding_method"],
+        "tie_break_order": quotas["tie_break_order"],
+        "target_ratios": dict(FORMAT_TARGET_RATIOS),
+        "raw_targets": quotas["raw_targets"],
+        "target_counts": quotas["target_counts"],
+        "actual_counts": counts,
+        "actual_ratios": actual_ratios,
+        "count_deviations": deviations,
+        "max_ratio_deviation_pct": max_dev_pct,
+        "small_sample_note": quotas["small_sample_note"],
+    }
+    return valid, rejected, report
+
+
+def _headline_clean(ci: Dict[str, Any]) -> Tuple[str, str]:
+    en = re.sub(r"^\s*>>\s*", "", str(ci.get("headline_en") or "")).strip()
+    hi = re.sub(r"^\s*>>\s*", "", str(ci.get("headline_hi") or "")).strip()
+    return en, hi
+
+
+def build_statement_based_from_mcq(
+    base_mcq: Dict[str, Any],
+    ci: Dict[str, Any],
+    seen_q: Set[str],
+    validator_fn: Callable[[Dict[str, Any], Dict[str, Any], Set[str]], bool],
+) -> Optional[Dict[str, Any]]:
+    """Transform a validated straight MCQ into a grounded `statement_based` MCQ without inventing facts."""
+    if not isinstance(base_mcq, dict) or not isinstance(ci, dict):
+        return None
+    opts = list(base_mcq.get("options") or [])
+    letter = str(base_mcq.get("correct") or "")
+    if len(opts) != 5 or letter not in "ABCDE":
+        return None
+    ans_en = str(opts["ABCDE".index(letter)]).split(" / ")[0].strip()
+
+    kps_en = [str(p).strip() for p in (ci.get("key_points_en") or []) if str(p).strip()]
+    kps_hi = [str(p).strip() for p in (ci.get("key_points_hi") or []) if str(p).strip()]
+    fact1_en = ""
+    fact1_hi = ""
+    for idx_k, kp in enumerate(kps_en):
+        if len(kp) >= 25 and ans_en.lower() not in kp.lower():
+            fact1_en = kp.rstrip(".")
+            if idx_k < len(kps_hi) and re.search(r"[\u0900-\u097F]", kps_hi[idx_k]) and ans_en.lower() not in kps_hi[idx_k].lower():
+                fact1_hi = kps_hi[idx_k].rstrip("।.")
+            break
+    if not fact1_en:
+        hl_en, hl_hi = _headline_clean(ci)
+        if len(hl_en) >= 20 and ans_en.lower() not in hl_en.lower():
+            fact1_en = hl_en.rstrip(".")
+            fact1_hi = hl_hi.rstrip("।.") if re.search(r"[\u0900-\u097F]", hl_hi) and ans_en.lower() not in hl_hi.lower() else ""
+    if not fact1_en or not fact1_hi:
+        return None
+
+    cand = dict(base_mcq)
+    cand["question_type"] = "statement_based"
+    cand["question_en"] = (
+        f"Consider the following statements: (I) {fact1_en}. "
+        f"(II) Which option correctly completes the associated detail: {str(base_mcq.get('question_en') or '').strip()}"
+    )[:260]
+    cand["question_hi"] = (
+        f"निम्नलिखित कथनों पर विचार करें: (I) {fact1_hi}। "
+        f"(II) इससे जुड़ा सही विवरण चुनें: {str(base_mcq.get('question_hi') or '').strip()}"
+    )[:280]
+    if cand["question_en"] == base_mcq.get("question_en"):
+        return None
+    if validator_fn(cand, ci, seen_q):
+        return cand
+    return None
+
+
+def build_correctly_matched_from_mcq(
+    base_mcq: Dict[str, Any],
+    ci: Dict[str, Any],
+    seen_q: Set[str],
+    validator_fn: Callable[[Dict[str, Any], Dict[str, Any], Set[str]], bool],
+) -> Optional[Dict[str, Any]]:
+    """Transform a validated straight MCQ into a grounded `correctly_matched` MCQ."""
+    if not isinstance(base_mcq, dict) or not isinstance(ci, dict):
+        return None
+    opts = list(base_mcq.get("options") or [])
+    letter = str(base_mcq.get("correct") or "")
+    if len(opts) != 5 or letter not in "ABCDE":
+        return None
+    ans_en = str(opts["ABCDE".index(letter)]).split(" / ")[0].strip()
+    hl_en, hl_hi = _headline_clean(ci)
+    if len(hl_en) < 20 or not re.search(r"[\u0900-\u097F]", hl_hi):
+        return None
+    if ans_en.lower() in hl_en.lower():
+        return None
+
+    cand = dict(base_mcq)
+    cand["question_type"] = "correctly_matched"
+    cand["question_en"] = (
+        f"With reference to the development '{hl_en[:110]}', which of the following is correctly matched as the associated entity/value?"
+    )
+    cand["question_hi"] = (
+        f"घटनाक्रम '{hl_hi[:110]}' के संदर्भ में निम्नलिखित में से कौन-सा सही सुमेलित है?"
+    )
+    if validator_fn(cand, ci, seen_q):
+        return cand
+    return None
+
+
+def build_not_incorrect_from_item(
+    ci: Dict[str, Any],
+    evidence: str,
+    seen_q: Set[str],
+    validator_fn: Callable[[Dict[str, Any], Dict[str, Any], Set[str]], bool],
+) -> Optional[Dict[str, Any]]:
+    """Build a grounded `not_incorrect` MCQ ONLY if >=4 same-type entities appear in `evidence`.
+
+    Never fabricates facts: if fewer than 4 real entities of the same typed pool
+    (Indian States/UTs or Countries) are present in the item's evidence text,
+    returns None rather than inventing statements.
+    """
+    from pipeline.mcq_builder import COUNTRIES, COUNTRY_ALIASES, INDIAN_STATES, STATE_ALIASES, _all_named
+
+    if not isinstance(ci, dict) or not evidence:
+        return None
+    hl_en, hl_hi = _headline_clean(ci)
+    if len(hl_en) < 20 or not re.search(r"[\u0900-\u097F]", hl_hi):
+        return None
+
+    ev_low = evidence.lower()
+    for table, aliases in ((INDIAN_STATES, STATE_ALIASES), (COUNTRIES, COUNTRY_ALIASES)):
+        present = sorted(_all_named(evidence, table, aliases))
+        if len(present) < 4:
+            continue
+        absent = [
+            name for name in table
+            if name not in present
+            and name.lower() not in ev_low
+            and not any(a.lower() in ev_low for a, canon in aliases.items() if canon == name)
+        ]
+        if not absent:
+            continue
+        eid = str(ci.get("event_id") or "")
+        picked_true = _salt_pick(present, f"notinc-t|{eid}", 4)
+        outlier = _salt_pick(absent, f"notinc-f|{eid}", 1)[0]
+        if any(p.lower() in hl_en.lower() for p in picked_true) or outlier.lower() in hl_en.lower():
+            continue
+        opts_pairs = [(outlier, table[outlier])] + [(p, table[p]) for p in picked_true]
+        shift = int(hashlib.sha1(f"notinc|{eid}|{outlier}".encode("utf-8")).hexdigest(), 16) % 5
+        opts_pairs = opts_pairs[shift:] + opts_pairs[:shift]
+        ans_letter = "ABCDE"[opts_pairs.index((outlier, table[outlier]))]
+        cand = {
+            "type": "not-incorrect",
+            "question_type": "not_incorrect",
+            "mcq_category": "agriculture" if is_agriculture_item(ci) else "current_affairs",
+            "question_en": f"Which of the following is NOT mentioned or associated with the report '{hl_en[:105]}'?",
+            "question_hi": f"निम्नलिखित में से कौन-सा रिपोर्ट '{hl_hi[:105]}' में उल्लिखित या उससे संबद्ध नहीं है?",
+            "options": [f"{e} / {h}" for e, h in opts_pairs],
+            "correct": ans_letter,
+            "explanation_en": (
+                f"{outlier} is not mentioned in this report; {', '.join(picked_true)} are referenced in the verified text."
+            ),
+            "explanation_hi": (
+                f"{table[outlier]} का इस रिपोर्ट में उल्लेख नहीं है; सत्यापित पाठ में {', '.join(table[p] for p in picked_true)} का उल्लेख है।"
+            ),
+            "exam_point": f"Not associated: {outlier}",
+            "event_id": eid,
+            "source_url": (ci.get("source") or {}).get("url", "") if isinstance(ci.get("source"), dict) else "",
+        }
+        if validator_fn(cand, ci, seen_q):
+            return cand
+    return None
+
+
+def enforce_format_distribution(
+    mcqs: List[Dict[str, Any]],
+    items: List[Dict[str, Any]],
+    *,
+    evidence_fn: Callable[[Dict[str, Any]], str],
+    validator_fn: Callable[[Dict[str, Any], Dict[str, Any], Set[str]], bool],
+    qkey_fn: Callable[[Any], str],
+) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    """Enforce 85/5/5/5 question-format targets independently of `mcq_category`.
+
+    - Stamps `question_type` on every MCQ via `classify_question_format`.
+    - Preserves `mcq_category` on every slot (never substitutes a content category
+      for a question format).
+    - Converts eligible `straight` current_affairs/item slots only when a
+      grounded, validator-approved format candidate succeeds; invalid questions
+      are NEVER fabricated to force a quota.
+    """
+    work_mcqs = [dict(m) for m in (mcqs or []) if isinstance(m, dict)]
+    ci_by_id = {str(ci.get("event_id") or ""): ci for ci in (items or []) if isinstance(ci, dict)}
+    seen_q: Set[str] = set()
+
+    for m in work_mcqs:
+        m["question_type"] = classify_question_format(m)
+        if m.get("question_en"):
+            seen_q.add(qkey_fn(m["question_en"]))
+
+    quotas = compute_format_quotas(len(work_mcqs))
+    target_counts = quotas["target_counts"]
+
+    def _fmt_counts() -> Dict[str, int]:
+        c = {k: 0 for k in FORMAT_PRIORITY}
+        for m in work_mcqs:
+            fmt = classify_question_format(m)
+            c[fmt] = c.get(fmt, 0) + 1
+        return c
+
+    used_indices: Set[int] = set()
+
+    def _eligible_straight_indices() -> List[int]:
+        counts = _fmt_counts()
+        if counts["straight"] <= target_counts["straight"] and target_counts["straight"] >= len(work_mcqs):
+            return []
+        return [
+            idx for idx, m in enumerate(work_mcqs)
+            if idx not in used_indices and m.get("question_type") == "straight"
+        ]
+
+    # 1. Fill statement_based quota from grounded straight MCQs (preserving mcq_category)
+    for idx in _eligible_straight_indices():
+        if _fmt_counts()["statement_based"] >= target_counts["statement_based"]:
+            break
+        m = work_mcqs[idx]
+        ci = ci_by_id.get(str(m.get("event_id") or ""))
+        if not ci:
+            continue
+        cand = build_statement_based_from_mcq(m, ci, seen_q, validator_fn)
+        if cand is not None:
+            cand["mcq_category"] = m.get("mcq_category", classify_mcq_category(m, ci))
+            seen_q.add(qkey_fn(cand["question_en"]))
+            work_mcqs[idx] = cand
+            used_indices.add(idx)
+
+    # 2. Fill correctly_matched quota from grounded straight MCQs (preserving mcq_category)
+    for idx in _eligible_straight_indices():
+        if _fmt_counts()["correctly_matched"] >= target_counts["correctly_matched"]:
+            break
+        m = work_mcqs[idx]
+        ci = ci_by_id.get(str(m.get("event_id") or ""))
+        if not ci:
+            continue
+        cand = build_correctly_matched_from_mcq(m, ci, seen_q, validator_fn)
+        if cand is not None:
+            cand["mcq_category"] = m.get("mcq_category", classify_mcq_category(m, ci))
+            seen_q.add(qkey_fn(cand["question_en"]))
+            work_mcqs[idx] = cand
+            used_indices.add(idx)
+
+    # 3. Fill not_incorrect quota ONLY from genuinely grounded negative-set items (no fabrication)
+    for idx in _eligible_straight_indices():
+        if _fmt_counts()["not_incorrect"] >= target_counts["not_incorrect"]:
+            break
+        m = work_mcqs[idx]
+        ci = ci_by_id.get(str(m.get("event_id") or ""))
+        if not ci:
+            continue
+        cand = build_not_incorrect_from_item(ci, evidence_fn(ci), seen_q, validator_fn)
+        if cand is not None:
+            cand["mcq_category"] = m.get("mcq_category", classify_mcq_category(m, ci))
+            seen_q.add(qkey_fn(cand["question_en"]))
+            work_mcqs[idx] = cand
+            used_indices.add(idx)
+
+    _, _, report = validate_question_formats(work_mcqs, strict=True)
+    return work_mcqs, report
+

@@ -94,7 +94,7 @@ Rules:
 - one_liner: one exam-ready sentence summarising the story, English and Hindi.
 
 Respond with ONLY this JSON (no markdown):
-{{"mcq": {{"question": {{"en": "", "hi": ""}}, "options": [{{"en": "", "hi": ""}}, {{"en": "", "hi": ""}}, {{"en": "", "hi": ""}}, {{"en": "", "hi": ""}}, {{"en": "", "hi": ""}}], "correct": "A"}},
+{{"mcq": {{"question_type": "straight", "question": {{"en": "", "hi": ""}}, "options": [{{"en": "", "hi": ""}}, {{"en": "", "hi": ""}}, {{"en": "", "hi": ""}}, {{"en": "", "hi": ""}}, {{"en": "", "hi": ""}}], "correct": "A"}},
  "explanation": [{{"en": "", "hi": ""}}],
  "static_gk": [{{"label_en": "", "value_en": "", "label_hi": "", "value_hi": ""}}],
  "theme": "",
@@ -192,9 +192,18 @@ def normalize_item_mcq(data: Dict[str, Any], item: Dict[str, Any]) -> Optional[D
 
     ol_en, ol_hi = _pair(data.get("one_liner"))
     theme = _ws(data.get("theme"))[:40]
+    from pipeline.mcq_distribution import classify_question_format
+    raw_qt = _ws(mcq.get("question_type") or data.get("question_type")).lower()
+    probe_fmt = {
+        "question_type": raw_qt,
+        "question_en": q_en,
+        "question_hi": q_hi,
+    }
+    q_fmt = classify_question_format(probe_fmt)
 
     return {
         "type": "llm-schema",
+        "question_type": q_fmt,
         "event_id": item.get("event_id", ""),
         "question_en": q_en,
         "question_hi": q_hi,

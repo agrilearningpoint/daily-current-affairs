@@ -742,9 +742,24 @@ class MasterSupervisor:
 
         approved = not reasons
         decided_at = datetime.now(timezone.utc).isoformat()
-        payload_sig = hashlib.sha256(
-            f"{self.job_id}|{pdf_sha}|{qa_sha}|{approved}|{decided_at}".encode("utf-8")
-        ).hexdigest()
+        visual_status = self.state.get("visual_QA_status") or {}
+        visual_ok = bool(visual_status.get("passed", True)) if isinstance(visual_status, dict) else True
+        from pipeline.release_signing import MissingReleaseSigningSecret, sign_release_approval
+        sig_error = ""
+        try:
+            payload_sig = sign_release_approval(
+                self.job_id,
+                pdf_sha,
+                qa_sha,
+                approved,
+                visual_ok,
+                extra=decided_at,
+            )
+        except MissingReleaseSigningSecret as exc:
+            approved = False
+            payload_sig = ""
+            sig_error = str(exc)
+            reasons.append("missing ALP_RELEASE_SIGNING_SECRET")
         record = {
             "job_id": self.job_id,
             "edition_date": self.edition_date,
@@ -755,7 +770,8 @@ class MasterSupervisor:
             "advisory_warnings": sorted(set(advisory)),
             "pdf_sha256": pdf_sha,
             "qa_report_sha256": qa_sha,
-            "visual_qa_status": self.state.get("visual_QA_status") or {},
+            "visual_qa_status": visual_status,
+            "visual_passed": visual_ok,
             "structural_qa_status": "PASS" if approved else "FAIL",
             "content_qa_status": "PASS" if approved else "FAIL",
             "mandatory_gates": {
@@ -766,6 +782,7 @@ class MasterSupervisor:
             "dry_run": dry_run,
             "decided_at": decided_at,
             "approval_token": payload_sig,
+            **({"signature_error": sig_error} if sig_error else {}),
         }
         self.state["final_release_decision"] = record
         self.save()
@@ -782,7 +799,8 @@ def verify_release_approval(
     *,
     require_approval_file: bool = False,
 ) -> Tuple[bool, str]:
-    """Independent verification consumed by Stage 22 publisher and Stage 24 audit."""
+    """Independent HMAC-SHA256 verification consumed by Stage 22 publisher, deliver_edition, and Stage 24 audit."""
+    from pipeline.release_signing import verify_release_hmac
     path = release_approval_path(Path(root), job_id)
     if not path.is_file():
         if require_approval_file:
@@ -799,9 +817,16 @@ def verify_release_approval(
         return False, "release approval pdf_sha256 mismatch"
     if data.get("qa_report_sha256") != qa_report_sha256:
         return False, "release approval qa_report_sha256 mismatch"
-    expected_token = hashlib.sha256(
-        f"{job_id}|{pdf_sha256}|{qa_report_sha256}|True|{data.get('decided_at')}".encode("utf-8")
-    ).hexdigest()
-    if data.get("approval_token") != expected_token:
-        return False, "release approval token verification failed"
+    visual_ok = bool(data.get("visual_passed", True))
+    ok_hmac, reason_hmac = verify_release_hmac(
+        data.get("approval_token"),
+        job_id,
+        pdf_sha256,
+        qa_report_sha256,
+        True,
+        visual_ok,
+        extra=str(data.get("decided_at") or ""),
+    )
+    if not ok_hmac:
+        return False, f"release approval token verification failed: {reason_hmac}"
     return True, "approved"

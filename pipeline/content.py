@@ -1543,7 +1543,11 @@ def renumber_mcqs(mcqs):
     return mcqs
 
 
-def validate_mcqs(mcqs, content_items):
+def validate_mcqs(mcqs, content_items, *, require_question_type: bool = False):
+    from pipeline.mcq_distribution import (
+        VALID_QUESTION_FORMATS,
+        infer_stem_question_format,
+    )
     from pipeline.mcq_quality import known_mapping_supports, quality_errors
     from pipeline.mcq_schema import _in_text
     src_by_event, ci_by_event = {}, {}
@@ -1557,6 +1561,18 @@ def validate_mcqs(mcqs, content_items):
         errs = []
         opts = [str(o) for o in (m.get("options") or [])]
 
+        raw_qt = m.get("question_type")
+        qt_norm = str(raw_qt or "").strip().lower()
+        stem_fmt = infer_stem_question_format(m)
+        if raw_qt is not None and str(raw_qt).strip() != "":
+            if qt_norm not in VALID_QUESTION_FORMATS:
+                errs.append(f"invalid question_type={raw_qt!r}")
+            elif stem_fmt != "straight" and qt_norm != stem_fmt:
+                errs.append(f"question_type={qt_norm!r} mismatches stem format={stem_fmt!r}")
+        elif require_question_type:
+            errs.append("missing question_type")
+        effective_fmt = qt_norm if qt_norm in VALID_QUESTION_FORMATS else stem_fmt
+
         if len(set(o.lower() for o in opts)) != len(opts):
             errs.append("duplicate options")
         if not (MIN_OPTIONS <= len(opts) <= MAX_OPTIONS):
@@ -1564,6 +1580,7 @@ def validate_mcqs(mcqs, content_items):
 
         letter = m.get("correct", "")
         ci_idx = ord(letter) - ord("A") if isinstance(letter, str) and len(letter) == 1 else -1
+        base_correct = ""
         if not (0 <= ci_idx < len(opts)):
             errs.append("answer index out of range")
         else:
@@ -1574,11 +1591,23 @@ def validate_mcqs(mcqs, content_items):
             def _in_src(needle: str, text: str) -> bool:
                 return _in_text(needle, text)
 
-            if (not _in_src(base_correct, src_text) and not _in_src(correct, src_text)
-                    and not known_mapping_supports(m.get("question_en") or "", base_correct)):
-                errs.append("answer not supported by source text")
-            if any(_in_src(o.split(" / ")[0].strip(), src_text) for i, o in enumerate(opts) if i != ci_idx and len(o.split(" / ")[0].strip()) > 4):
-                errs.append("a distractor also appears in the source text (ambiguous answer)")
+            if effective_fmt == "not_incorrect":
+                # Fail-closed polarity check for NOT/incorrectly stated MCQs:
+                # either (a) negative-set: 4 distractors are in src_text and correct outlier is NOT in src_text,
+                # or (b) positive-exclusion: correct answer is supported in src_text and no distractor is.
+                other_opts = [o.split(" / ")[0].strip() for i, o in enumerate(opts) if i != ci_idx]
+                neg_set_ok = (not _in_src(base_correct, src_text)) and all(_in_src(oo, src_text) for oo in other_opts)
+                pos_excl_ok = _in_src(base_correct, src_text) and not any(
+                    _in_src(oo, src_text) for oo in other_opts if len(oo) > 4
+                )
+                if not (neg_set_ok or pos_excl_ok):
+                    errs.append("not_incorrect MCQ options fail polarity grounding check")
+            else:
+                if (not _in_src(base_correct, src_text) and not _in_src(correct, src_text)
+                        and not known_mapping_supports(m.get("question_en") or "", base_correct)):
+                    errs.append("answer not supported by source text")
+                if any(_in_src(o.split(" / ")[0].strip(), src_text) for i, o in enumerate(opts) if i != ci_idx and len(o.split(" / ")[0].strip()) > 4):
+                    errs.append("a distractor also appears in the source text (ambiguous answer)")
             if m.get("explanation_en"):
                 if not _in_src(base_correct, m["explanation_en"]) and not _in_src(correct, m["explanation_en"]):
                     errs.append("explanation missing correct option value")
@@ -1670,7 +1699,10 @@ def _ai_mcq_for_item(ci, pools, existing_q, route):
     if len(distractors) < MIN_OPTIONS - 1:
         return None
     opts, idx = _shuffle_options(fact, distractors, salt=str(ci.get("event_id", "")) + q)
-    return {"type": "ai-direct", "question_en": q[:200], "question_hi": "",
+    from pipeline.mcq_distribution import classify_question_format
+    return {"type": "ai-direct",
+            "question_type": classify_question_format({"question_en": q[:200]}),
+            "question_en": q[:200], "question_hi": "",
             "options": opts[:MAX_OPTIONS], "correct": "ABCDE"[idx],
             "explanation_en": 'Verbatim from verified source: "%s".' % fact,
             "explanation_hi": "", "exam_point": ep[:120],

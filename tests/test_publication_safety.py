@@ -30,6 +30,20 @@ def load_agent(number):
     return module
 
 
+def _write_signed_qa(path: Path, job_id: str, pdf_sha: str) -> None:
+    from pipeline.release_signing import canonical_qa_report_sha256, sign_release_approval
+    qa_doc = {"passed": True, "job_id": job_id, "file_sha256": pdf_sha}
+    qa_sha = canonical_qa_report_sha256(qa_doc)
+    qa_doc["qa_report_sha256"] = qa_sha
+    qa_doc["release_approval"] = {
+        "approved": True,
+        "visual_passed": True,
+        "qa_report_sha256": qa_sha,
+        "signature": sign_release_approval(job_id, pdf_sha, qa_sha, True, True),
+    }
+    write_json_atomic(path, qa_doc)
+
+
 @pytest.fixture
 def publication_tail(tmp_path, monkeypatch):
     publisher, pin, health = (load_agent(number) for number in ("22", "23", "24"))
@@ -37,7 +51,8 @@ def publication_tail(tmp_path, monkeypatch):
     monkeypatch.setattr(main, "JOBS_STATE_PATH", tmp_path / "state/jobs.json")
     for key, value in {"DRY_RUN": "0", "ALP_ROOT": str(tmp_path), "ALP_JOB_ID": JOB,
                        "ALP_JOB_TYPE": "daily", "ALP_JOB_DATE": "2026-10-05",
-                       "ALP_OUTPUT_PREFIX": JOB, "TELEGRAM_CHAT_ID": CHAT}.items():
+                       "ALP_OUTPUT_PREFIX": JOB, "TELEGRAM_CHAT_ID": CHAT,
+                       "ALP_RELEASE_SIGNING_SECRET": "test-publication-safety-hmac-01"}.items():
         monkeypatch.setenv(key, value)
     for agent in (publisher, pin):
         monkeypatch.setattr(agent, "REPO_ROOT", tmp_path)
@@ -58,7 +73,7 @@ def publication_tail(tmp_path, monkeypatch):
         if template:
             path = tmp_path / template.format(job=JOB)
             if stage == "19_pdf_qa":
-                write_json_atomic(path, {"passed": True, "job_id": JOB, "file_sha256": digest})
+                _write_signed_qa(path, JOB, digest)
             elif stage != "18_pdf_design":
                 write_json_atomic(path, {"items": [{"needs_review": False, "verification_passed": True}]})
             artifacts = capture(tmp_path, JOB, stage, artifacts)
@@ -288,7 +303,9 @@ def test_revision_of_already_published_edition_requires_reconciliation(publicati
     pdf = root / f"output/{JOB}.pdf"
     pdf.write_bytes(pdf.read_bytes() + b"\nchanged revision")
     digest = hashlib.sha256(pdf.read_bytes()).hexdigest()
-    write_json_atomic(root / f"logs/qa/{JOB}_qa.json", {"passed": True, "job_id": JOB, "file_sha256": digest})
+    _write_signed_qa(root / f"logs/qa/{JOB}_qa.json", JOB, digest)
+    from pipeline.supervisor import MasterSupervisor
+    assert MasterSupervisor(root, JOB, "daily", "2026-10-05").issue_release_decision(strict_files=True)["approved"]
     assert not publisher.publish_pdf(pdf, publisher.load_ledger())
     assert remote["calls"].count("sendDocument") == 1
     assert any(record["status"] == "blocked_revision" for record in publisher.load_ledger()["records"].values())
@@ -318,7 +335,8 @@ def test_killed_orchestrator_releases_lock_and_resumes_tail(publication_tail):
     env = {key: value for key, value in os.environ.items()
            if not key.endswith(("_API_KEY", "_TOKEN")) and key not in {"LLM_API_URL", "TELEGRAM_CHAT_ID"}}
     env.update(DRY_RUN="1", ALP_ROOT=str(root), ALP_MAX_RETRIES="0", ALP_DISABLE_POLISH="1",
-               ALP_DISABLE_LLM_VERIFY="1", ORCHESTRATOR_SKIP_HEALTHCHECK="1")
+               ALP_DISABLE_LLM_VERIFY="1", ORCHESTRATOR_SKIP_HEALTHCHECK="1",
+               ALP_RELEASE_SIGNING_SECRET="test-publication-safety-hmac-01")
     command = [sys.executable, str(root / "main.py"), "--type", "daily", "--date", "2026-10-05"]
     with (root / "logs/killed-orchestrator.log").open("w") as log:
         process = subprocess.Popen(command, cwd=root, env=env, stdout=log, stderr=subprocess.STDOUT,
@@ -373,13 +391,14 @@ def test_explicit_revision_approval_allows_changed_pdf(publication_tail, monkeyp
     assert main.execute_job("daily", "2026-10-05") == 0
     pdf = root / f"output/{JOB}.pdf"
     pdf.write_bytes(pdf.read_bytes() + b"\noperator-approved correction")
-    write_json_atomic(root / f"logs/qa/{JOB}_qa.json", {"passed": True, "job_id": JOB,
-                       "file_sha256": hashlib.sha256(pdf.read_bytes()).hexdigest()})
+    _write_signed_qa(root / f"logs/qa/{JOB}_qa.json", JOB, hashlib.sha256(pdf.read_bytes()).hexdigest())
     state = main.load_jobs_state(strict=True)
     state[JOB]["status"], state[JOB]["last_success_stage"] = "running", "19_pdf_qa"
     for stage in ("18_pdf_design", "19_pdf_qa"):
         state[JOB]["artifacts"] = capture(root, JOB, stage, state[JOB]["artifacts"])
     main.save_jobs_state(state)
+    from pipeline.supervisor import MasterSupervisor
+    assert MasterSupervisor(root, JOB, "daily", "2026-10-05").issue_release_decision(strict_files=True)["approved"]
     assert not publisher.publish_pdf(pdf, publisher.load_ledger())
     monkeypatch.setenv("ALP_ALLOW_EDITION_REVISION", "1")
     assert publisher.publish_pdf(pdf, publisher.load_ledger())

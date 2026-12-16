@@ -112,19 +112,27 @@ def _check_distractors_and_key(m: Dict[str, Any], ci: Optional[Dict[str, Any]]) 
     if ci:
         try:
             from pipeline.content import _evidence_text
+            from pipeline.mcq_distribution import classify_question_format
             from pipeline.mcq_quality import key_check, giveaway_errors
             from pipeline.mcq_schema import _in_text
             ev = _evidence_text(ci)
-            action, _new_idx, why = key_check(m, ev)
-            if action == "rekey":
-                crit.append(f"examiner: miskeyed answer ({why})")
-            elif action == "drop":
-                # If multiple figures appear in the story (e.g. repo rate 6.50% AND GDP 7.1%) or
-                # `_in_text` confirms grounding, record as warning unless completely unsupported.
-                if "ambiguous" in why or _in_text(opts[idx], ev):
-                    warn.append(f"examiner: {why}")
-                else:
-                    crit.append(f"examiner: {why}")
+            if classify_question_format(m) == "not_incorrect":
+                other_opts = [o for i, o in enumerate(opts) if i != idx]
+                neg_ok = (not _in_text(opts[idx], ev)) and all(_in_text(oo, ev) for oo in other_opts)
+                pos_ok = _in_text(opts[idx], ev) and not any(_in_text(oo, ev) for oo in other_opts if len(oo) > 4)
+                if not (neg_ok or pos_ok):
+                    crit.append("examiner: not_incorrect MCQ fails polarity grounding")
+            else:
+                action, _new_idx, why = key_check(m, ev)
+                if action == "rekey":
+                    crit.append(f"examiner: miskeyed answer ({why})")
+                elif action == "drop":
+                    # If multiple figures appear in the story (e.g. repo rate 6.50% AND GDP 7.1%) or
+                    # `_in_text` confirms grounding, record as warning unless completely unsupported.
+                    if "ambiguous" in why or _in_text(opts[idx], ev):
+                        warn.append(f"examiner: {why}")
+                    else:
+                        crit.append(f"examiner: {why}")
             for ge in giveaway_errors(m):
                 warn.append(f"examiner: {ge}")
         except Exception as exc:

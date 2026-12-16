@@ -26,12 +26,26 @@ def test_ist_delivery_and_generation_cutoff_simulated_clock():
     at_0100 = datetime(2026, 10, 15, 1, 0, tzinfo=IST)
     at_0559 = datetime(2026, 10, 15, 5, 59, 59, tzinfo=IST)
     at_0600 = datetime(2026, 10, 15, 6, 0, 0, tzinfo=IST)
-    at_0650 = datetime(2026, 10, 15, 6, 50, tzinfo=IST)
+    at_065959 = datetime(2026, 10, 15, 6, 59, 59, tzinfo=IST)
+    at_0700 = datetime(2026, 10, 15, 7, 0, 0, tzinfo=IST)
+    at_0715 = datetime(2026, 10, 15, 7, 15, 0, tzinfo=IST)
+    next_day_0630 = datetime(2026, 10, 16, 6, 30, 0, tzinfo=IST)
 
-    assert rsm.is_delivery_window_open(ed, now=at_0100) is False
+    # Strict 06:00:00 IST <= now < 07:00:00 IST
+    assert rsm.delivery_window_status(ed, now=at_0100) == (False, "before_window")
+    assert rsm.delivery_window_status(ed, now=at_0559) == (False, "before_window")
+    assert rsm.delivery_window_status(ed, now=at_0600) == (True, "in_window")
+    assert rsm.delivery_window_status(ed, now=at_065959) == (True, "in_window")
+    assert rsm.delivery_window_status(ed, now=at_0700) == (False, "missed_window")
+    assert rsm.delivery_window_status(ed, now=at_0715) == (False, "missed_window")
+    assert rsm.delivery_window_status(ed, now=next_day_0630) == (False, "missed_window")
+
     assert rsm.is_delivery_window_open(ed, now=at_0559) is False
     assert rsm.is_delivery_window_open(ed, now=at_0600) is True
-    assert rsm.is_delivery_window_open(ed, now=at_0650) is True
+    assert rsm.is_delivery_window_open(ed, now=at_065959) is True
+    assert rsm.is_delivery_window_open(ed, now=at_0700) is False
+    assert rsm.is_delivery_window_open(ed, now=at_0715) is False
+    assert rsm.is_delivery_window_open(ed, now=next_day_0630) is False
 
     assert rsm.is_generation_cutoff_passed(ed, now=at_0100) is False
     assert rsm.is_generation_cutoff_passed(ed, now=at_0559) is False
@@ -87,6 +101,8 @@ def test_stale_lock_lease_acquisition_rejection_and_reclamation(tmp_path):
 
 
 def _write_signed_bundle(root: Path, job_id: str, *, passed: bool = True, visual_passed: bool = True):
+    from pipeline.release_signing import canonical_qa_report_sha256, sign_release_approval
+
     (root / "output").mkdir(parents=True, exist_ok=True)
     (root / "logs" / "qa").mkdir(parents=True, exist_ok=True)
     (root / "state" / "locks").mkdir(parents=True, exist_ok=True)
@@ -94,21 +110,26 @@ def _write_signed_bundle(root: Path, job_id: str, *, passed: bool = True, visual
     pdf_bytes = b"%PDF-1.4\n%MockVerifiedPDF\n"
     pdf_path.write_bytes(pdf_bytes)
     sha = hashlib.sha256(pdf_bytes).hexdigest()
-    sig = hashlib.sha256(f"alp-release-v1|{job_id}|{sha}|{passed}|{visual_passed}".encode("utf-8")).hexdigest()
     qa_doc = {
         "job_id": job_id,
         "passed": passed,
         "file_sha256": sha,
-        "release_approval": {"approved": passed, "visual_passed": visual_passed, "signature": sig},
+    }
+    qa_sha = canonical_qa_report_sha256(qa_doc)
+    sig = sign_release_approval(job_id, sha, qa_sha, passed, visual_passed)
+    qa_doc["qa_report_sha256"] = qa_sha
+    qa_doc["release_approval"] = {
+        "approved": passed,
+        "visual_passed": visual_passed,
+        "qa_report_sha256": qa_sha,
+        "signature": sig,
     }
     (root / "logs" / "qa" / f"{job_id}_qa.json").write_text(json.dumps(qa_doc), encoding="utf-8")
-    (root / "logs" / "qa" / f"{job_id}_release_approval.json").write_text(
-        json.dumps({"job_id": job_id, "file_sha256": sha, **qa_doc["release_approval"]}), encoding="utf-8"
-    )
     return sha
 
 
 def test_separated_delivery_gates_and_happy_path(tmp_path, monkeypatch):
+    monkeypatch.setenv("ALP_RELEASE_SIGNING_SECRET", "test-delivery-hmac-secret-01")
     job_id = "daily_2026-10-15"
     sha = _write_signed_bundle(tmp_path, job_id, passed=True)
     jobs_file = tmp_path / "state" / "jobs.json"
@@ -128,6 +149,7 @@ def test_separated_delivery_gates_and_happy_path(tmp_path, monkeypatch):
     monkeypatch.delenv("DRY_RUN", raising=False)
     monkeypatch.setenv("ALP_HOLD_PUBLISH", "0")
     monkeypatch.setenv("ALP_PUBLISH_NOT_BEFORE", "06:00")
+    monkeypatch.setenv("ALP_PUBLISH_NOT_AFTER", "07:00")
 
     called_stages = []
     def fake_run_stage(name, script, critical, extra_env):
@@ -138,7 +160,7 @@ def test_separated_delivery_gates_and_happy_path(tmp_path, monkeypatch):
     monkeypatch.setattr(de, "capture", lambda root, jid, st, arts: arts)
 
     # 1. Before 06:00 IST -> skipped cleanly, zero Telegram calls
-    rc_early = de.deliver_edition("2026-10-15", now=datetime(2026, 10, 15, 5, 55, tzinfo=IST))
+    rc_early = de.deliver_edition("2026-10-15", now=datetime(2026, 10, 15, 5, 59, 59, tzinfo=IST))
     assert rc_early == 0
     assert called_stages == []
 
@@ -162,21 +184,72 @@ def test_separated_delivery_gates_and_happy_path(tmp_path, monkeypatch):
     assert st_after_unc.get("recovery_blocked")
     assert called_stages == []
 
-    # Clear uncertain block & verify happy path at 06:05 IST
+    # 4. DRY_RUN=1 inside window simulates without Telegram send and stays READY_FOR_DELIVERY
     (tmp_path / "state" / "published_events.json").unlink()
     jobs_data = json.loads(jobs_file.read_text(encoding="utf-8"))
     jobs_data[job_id].pop("recovery_blocked", None)
     jobs_data[job_id]["status"] = "awaiting_publish"
     jobs_data[job_id]["lifecycle_state"] = "READY_FOR_DELIVERY"
     jobs_file.write_text(json.dumps(jobs_data), encoding="utf-8")
+    monkeypatch.setenv("DRY_RUN", "1")
+    rc_dry = de.deliver_edition("2026-10-15", now=datetime(2026, 10, 15, 6, 10, tzinfo=IST))
+    assert rc_dry == 0
+    assert called_stages == ["22_telegram_publisher", "23_telegram_pin_verifier", "24_final_health_audit"]
+    assert json.loads(jobs_file.read_text(encoding="utf-8"))[job_id]["lifecycle_state"] == "READY_FOR_DELIVERY"
+    called_stages.clear()
+    monkeypatch.delenv("DRY_RUN", raising=False)
 
-    rc_ok = de.deliver_edition("2026-10-15", now=datetime(2026, 10, 15, 6, 5, tzinfo=IST))
+    # 5. Live happy path at 06:59:59 IST (upper boundary inclusive-below-07:00)
+    rc_ok = de.deliver_edition("2026-10-15", now=datetime(2026, 10, 15, 6, 59, 59, tzinfo=IST))
     assert rc_ok == 0
     assert called_stages == ["22_telegram_publisher", "23_telegram_pin_verifier", "24_final_health_audit"]
     st_final = json.loads(jobs_file.read_text(encoding="utf-8"))[job_id]
     assert st_final["status"] == "success"
     assert st_final["lifecycle_state"] == "DELIVERED"
     assert st_final["pdf_sha256"] == sha
+
+
+def test_delivery_blocked_at_and_after_0700_ist_and_no_next_day_send(tmp_path, monkeypatch):
+    monkeypatch.setenv("ALP_RELEASE_SIGNING_SECRET", "test-delivery-hmac-secret-02")
+    job_id = "daily_2026-10-15"
+    sha = _write_signed_bundle(tmp_path, job_id, passed=True)
+    jobs_file = tmp_path / "state" / "jobs.json"
+    jobs_file.write_text(json.dumps({
+        job_id: {
+            "job_id": job_id,
+            "job_type": "daily",
+            "job_date": "2026-10-15",
+            "status": "awaiting_publish",
+            "lifecycle_state": "READY_FOR_DELIVERY",
+            "dry_run": False,
+            "artifacts": {"output/daily_2026-10-15.pdf": {"stage": "19_pdf_qa", "sha256": sha}},
+        }
+    }), encoding="utf-8")
+    monkeypatch.setattr(main, "JOBS_STATE_PATH", jobs_file)
+    monkeypatch.setattr(de, "JOBS_STATE_PATH", jobs_file)
+    monkeypatch.setenv("ALP_HOLD_PUBLISH", "0")
+    monkeypatch.setenv("ALP_PUBLISH_NOT_BEFORE", "06:00")
+    monkeypatch.setenv("ALP_PUBLISH_NOT_AFTER", "07:00")
+
+    called = []
+    monkeypatch.setattr(de, "run_stage", lambda n, *a, **k: called.append(n) or (True, "ok"))
+
+    # Exactly 07:00:00 IST -> blocked, records MISSED_DELIVERY_WINDOW
+    assert de.deliver_edition("2026-10-15", now=datetime(2026, 10, 15, 7, 0, 0, tzinfo=IST)) == 1
+    assert called == []
+    st = json.loads(jobs_file.read_text(encoding="utf-8"))[job_id]
+    assert st["lifecycle_state"] == "MISSED_DELIVERY_WINDOW"
+    assert st["missed_delivery_window"] is True
+
+    # 07:30:00 IST and even DRY_RUN=1 -> still blocked, zero calls
+    monkeypatch.setenv("DRY_RUN", "1")
+    assert de.deliver_edition("2026-10-15", now=datetime(2026, 10, 15, 7, 30, 0, tzinfo=IST)) == 1
+    monkeypatch.delenv("DRY_RUN", raising=False)
+    assert called == []
+
+    # Next day at 06:30:00 IST -> old edition 2026-10-15 still blocked (no next-day auto-delivery)
+    assert de.deliver_edition("2026-10-15", now=datetime(2026, 10, 16, 6, 30, 0, tzinfo=IST)) == 1
+    assert called == []
 
 
 def test_workflow_ist_schedule_and_separated_delivery_contracts():
@@ -194,8 +267,11 @@ def test_workflow_ist_schedule_and_separated_delivery_contracts():
     deliver_crons = [c["cron"] for c in deliver_on["schedule"]]
     assert deliver_crons[0] == "30 0 * * *"  # 06:00 IST
     assert "20 1 * * *" in deliver_crons     # 06:50 IST
+    assert deliver_wf["env"]["ALP_PUBLISH_NOT_BEFORE"] == "06:00"
+    assert deliver_wf["env"]["ALP_PUBLISH_NOT_AFTER"] == "07:00"
     assert deliver_wf["concurrency"]["cancel-in-progress"] is False
-    # Delivery workflow must remain lightweight (no apt-get HarfBuzz install)
+    # Delivery workflow must remain lightweight (no apt-get HarfBuzz install) and enforce 07:00 cutoff
     deliver_steps_text = json.dumps(deliver_wf["jobs"]["deliver-daily"]["steps"])
     assert "apt-get" not in deliver_steps_text
     assert "deliver_edition.py" in deliver_steps_text
+    assert "MISSED_DELIVERY_WINDOW" in deliver_steps_text

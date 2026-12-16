@@ -107,6 +107,7 @@ def test_daily_publish_false_runs_pdf_qa_parks_and_leaves_journal_unchanged(tmp_
     monkeypatch.setattr(main, "resume_after", lambda *a, **k: None)
     monkeypatch.setattr(main, "capture", lambda root, job, stage, previous: dict(previous))
     monkeypatch.setenv("DRY_RUN", "0")
+    monkeypatch.setenv("ALP_RELEASE_SIGNING_SECRET", "test-daily-publish-safety-hmac-01")
     monkeypatch.delenv("ALP_PUBLISH_NOT_BEFORE", raising=False)
 
     monkeypatch.setitem(
@@ -237,9 +238,20 @@ def test_duplicate_prevention_intact_across_republish(tmp_path, monkeypatch):
     pdf.write_bytes(pdf_bytes)
     sha = hashlib.sha256(pdf_bytes).hexdigest()
 
+    from pipeline.release_signing import canonical_qa_report_sha256, sign_release_approval
+    monkeypatch.setenv("ALP_RELEASE_SIGNING_SECRET", "test-daily-publish-safety-hmac-02")
     (tmp_path / "logs" / "qa").mkdir(parents=True)
+    qa_doc = {"passed": True, "job_id": "daily_2026-12-15", "file_sha256": sha}
+    qa_sha = canonical_qa_report_sha256(qa_doc)
+    qa_doc["qa_report_sha256"] = qa_sha
+    qa_doc["release_approval"] = {
+        "approved": True,
+        "visual_passed": True,
+        "qa_report_sha256": qa_sha,
+        "signature": sign_release_approval("daily_2026-12-15", sha, qa_sha, True, True),
+    }
     (tmp_path / "logs" / "qa" / "daily_2026-12-15_qa.json").write_text(
-        json.dumps({"passed": True, "job_id": "daily_2026-12-15", "file_sha256": sha}),
+        json.dumps(qa_doc),
         encoding="utf-8",
     )
     (tmp_path / "data" / "content").mkdir(parents=True)

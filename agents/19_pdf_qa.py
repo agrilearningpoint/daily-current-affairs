@@ -1387,24 +1387,43 @@ def run_qa(pdf_path: Path | str, min_mcq_count: int = MIN_MCQ_COUNT,
     return report
 
 
-def release_signature_for(job_id: str, file_sha256: str, passed: bool, visual_passed: bool) -> str:
-    """Compute tamper-evident SHA-256 release gate signature binding job, PDF hash, and verdicts."""
-    payload = f"alp-release-v1|{job_id}|{file_sha256}|{bool(passed)}|{bool(visual_passed)}"
-    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+def release_signature_for(
+    job_id: str,
+    file_sha256: str,
+    passed: bool,
+    visual_passed: bool,
+    qa_report_sha256: str = "",
+) -> str:
+    """Compute HMAC-SHA256 release gate signature binding job, PDF hash, QA hash, and verdicts."""
+    from pipeline.release_signing import sign_release_approval
+    return sign_release_approval(
+        job_id,
+        file_sha256,
+        qa_report_sha256,
+        passed,
+        visual_passed,
+    )
 
 
 def verify_release_signature(qa_data: Dict[str, Any]) -> bool:
-    """Verify release_approval block if present inside QA JSON."""
+    """Verify HMAC-SHA256 release_approval block inside QA JSON (fail-closed)."""
+    from pipeline.release_signing import canonical_qa_report_sha256, verify_release_hmac
     app = qa_data.get("release_approval")
-    if not isinstance(app, dict):
+    if not isinstance(app, dict) or app.get("approved") is not True:
         return False
-    expected = release_signature_for(
+    expected_qa_sha = canonical_qa_report_sha256(qa_data)
+    recorded_qa_sha = str(app.get("qa_report_sha256") or qa_data.get("qa_report_sha256") or "")
+    if recorded_qa_sha != expected_qa_sha:
+        return False
+    ok, _reason = verify_release_hmac(
+        app.get("signature"),
         str(qa_data.get("job_id") or ""),
         str(qa_data.get("file_sha256") or ""),
+        expected_qa_sha,
         bool(qa_data.get("passed")),
         bool(app.get("visual_passed", True)),
     )
-    return app.get("signature") == expected and app.get("approved") is True
+    return ok
 
 
 def print_summary(report: QAReport) -> None:
@@ -1526,7 +1545,8 @@ def main() -> int:
     check_story_contradictions(report, edition_items, mcq_list_for_audit or None)
     check_pdf_metadata(report, pdf)
 
-    # Save report + signed release gate approval
+    # Save report + HMAC-SHA256 signed release gate approval
+    from pipeline.release_signing import MissingReleaseSigningSecret, canonical_qa_report_sha256
     report_file = ctx.qa_report_path()
     report_file.parent.mkdir(parents=True, exist_ok=True)
     data = report.to_dict()
@@ -1534,13 +1554,29 @@ def main() -> int:
     file_sha = hashlib.sha256(pdf.read_bytes()).hexdigest()
     data["file_sha256"] = file_sha
     visual_ok = bool((report.visual_qa or {}).get("passed", True))
-    data["release_approval"] = {
-        "approved": bool(report.passed),
-        "strict": bool(STRICT or os.getenv("PDF_QA_STRICT", "0") == "1"),
-        "visual_passed": visual_ok,
-        "approved_at": datetime.now(timezone.utc).isoformat(),
-        "signature": release_signature_for(ctx.job_id, file_sha, report.passed, visual_ok),
-    }
+    qa_report_sha = canonical_qa_report_sha256(data)
+    data["qa_report_sha256"] = qa_report_sha
+    try:
+        sig = release_signature_for(ctx.job_id, file_sha, report.passed, visual_ok, qa_report_sha)
+        data["release_approval"] = {
+            "approved": bool(report.passed),
+            "strict": bool(STRICT or os.getenv("PDF_QA_STRICT", "0") == "1"),
+            "visual_passed": visual_ok,
+            "qa_report_sha256": qa_report_sha,
+            "approved_at": datetime.now(timezone.utc).isoformat(),
+            "signature": sig,
+        }
+    except MissingReleaseSigningSecret as exc:
+        logger.warning("Release approval left unsigned (fail-closed): %s", exc)
+        data["release_approval"] = {
+            "approved": False,
+            "strict": bool(STRICT or os.getenv("PDF_QA_STRICT", "0") == "1"),
+            "visual_passed": visual_ok,
+            "qa_report_sha256": qa_report_sha,
+            "dry_run_unsigned": os.getenv("DRY_RUN", "0") == "1",
+            "signature_error": "ALP_RELEASE_SIGNING_SECRET not configured",
+            "signature": "",
+        }
     report_file.write_text(
         json.dumps(data, ensure_ascii=False, indent=2),
         encoding="utf-8",

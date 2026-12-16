@@ -26,7 +26,7 @@ stale-lock leases via `pipeline/run_state_machine.py` and track explicit lifecyc
 states (`SCHEDULED → FETCHING → … → PDF_QA → READY_FOR_DELIVERY → DELIVERING → DELIVERED`,
 plus `FAILED` / `MANUAL_REVIEW_REQUIRED`).
 
-Pipeline stages (daily generation with `ALP_SEPARATE_DELIVERY=1`): `00 → 01 → 04 → 05 → 06 → 07 → 10 → 10b → 11 → 12 → 16 → 17 → 18 → 19` (parks at `READY_FOR_DELIVERY` / `awaiting_publish` with signed release approval + PDF SHA-256). Stage 16 enforces the `85/5/5/5` MCQ distribution (`current_affairs` / `static_gk` / `agriculture` / `quick_bites`) via `pipeline/mcq_distribution.py`. Daily delivery (`scripts/deliver_edition.py`) enforces `06:00 IST`, verifies QA + release signature + uncertain ledger, and executes `22 → 23 → 24`. Weekly/monthly run `00 → 20/21 → 17c → 18 → 19 → 22 → 23 → 24`.
+Pipeline stages (daily generation with `ALP_SEPARATE_DELIVERY=1`): `00 → 01 → 04 → 05 → 06 → 07 → 10 → 10b → 11 → 12 → 16 → 17 → 18 → 19` (parks at `READY_FOR_DELIVERY` / `awaiting_publish` with HMAC-SHA256 signed release approval + PDF SHA-256 + QA report SHA-256). Stage 16 enforces two independent dimensions: content category (`current_affairs` / `static_gk` / `agriculture` / `quick_bites`) and the `85/5/5/5` question-format distribution (`straight` / `statement_based` / `correctly_matched` / `not_incorrect`) via `pipeline/mcq_distribution.py`, validated in Stage 17. Daily delivery (`scripts/deliver_edition.py`) enforces strict `06:00:00 <= IST < 07:00:00` (recording `MISSED_DELIVERY_WINDOW` at/after `07:00` IST and never auto-delivering an expired edition next day), verifies QA + HMAC-SHA256 release signature + uncertain ledger, and executes `22 → 23 → 24`. Weekly/monthly run `00 → 20/21 → 17c → 18 → 19 → 22 → 23 → 24`.
 
 Orchestrator exit codes (`python main.py`):
 
@@ -109,7 +109,10 @@ Common tuning (Repository **Variables** or workflow `env`):
 | `MIN_CONFIDENCE_THRESHOLD` | 0.3 | verification pass bar |
 | `ALP_ALLOW_EDITION_REVISION` | 0 | allow re-publishing a changed edition |
 | `ALP_ALLOW_FALLBACK_TRANSLATION` | 0 | allow shipping fallback Hindi |
-| `DRY_RUN` | 0 | `1` = never touch Telegram |
+| `DRY_RUN` | 0 | `1` = preview-only; never sends to Telegram, never bypasses `06:00–07:00` IST window, and leaves `READY_FOR_DELIVERY` unconsumed |
+| `ALP_PUBLISH_NOT_BEFORE` | `06:00` | earliest IST delivery time (inclusive) |
+| `ALP_PUBLISH_NOT_AFTER` | `07:00` | strict IST delivery cutoff (exclusive; at/after `07:00` records `MISSED_DELIVERY_WINDOW`) |
+| `ALP_RELEASE_SIGNING_SECRET` | *(secret)* | dedicated HMAC-SHA256 signing secret for release approvals (missing secret fails closed) |
 | `ALP_HOLD_PUBLISH` | 0 | `1` = park manual dispatch before Stage 22 without publishing |
 | `PDF_PAGE_SIZE` | `A4` | PDF page geometry (`A4` standardized across Daily/Weekly/Monthly) |
 

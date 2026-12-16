@@ -42,6 +42,7 @@ def fake_pipeline(tmp_path, monkeypatch):
 
     monkeypatch.setattr(main, "run_stage", fake_run_stage)
     monkeypatch.setenv("DRY_RUN", "0")
+    monkeypatch.setenv("ALP_RELEASE_SIGNING_SECRET", "test-schedule-repeats-hmac-01")
     return ran
 
 

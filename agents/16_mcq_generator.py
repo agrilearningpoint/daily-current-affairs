@@ -258,27 +258,35 @@ class Agent:
         promoted = built["promoted"]
         reserves = built["reserves_left"]
 
-        # Programmatic 85/5/5/5 category distribution (Current Affairs / Static GK / Agriculture / Quick Bites)
-        distribution_report = {}
-        if os.getenv("ALP_MCQ_DISTRIBUTION_85_5_5_5", "1") == "1":
+        # Dimension A: Content category balancing (Current Affairs / Static GK / Agriculture / Quick Bites)
+        # Only applied when editorially enabled (`ALP_MCQ_CATEGORY_DISTRIBUTION=1`) and kept strictly
+        # independent from Dimension B (question format).
+        category_distribution_report = {}
+        format_distribution_report = {}
+        from pipeline.mcq_distribution import (
+            classify_question_format,
+            enforce_format_distribution,
+            enforce_mcq_distribution,
+        )
+
+        def _dist_valid(cand, ci, sq):
+            if _qkey(cand.get("question_en")) in sq:
+                return False
+            ok_v, _ = validate_mcqs([cand], [ci])
+            if not ok_v:
+                return False
+            verdict = examine_mcq(cand, ci, blind_verify=False)
+            return bool(verdict.get("passed", True))
+
+        if os.getenv("ALP_MCQ_CATEGORY_DISTRIBUTION", os.getenv("ALP_MCQ_DISTRIBUTION_85_5_5_5", "1")) == "1":
             try:
-                from pipeline.mcq_distribution import enforce_mcq_distribution
                 try:
                     goal_n = int(os.getenv("ALP_TARGET_MCQS_DAILY", str(len(mcqs))) or len(mcqs))
                 except ValueError:
                     goal_n = len(mcqs)
                 target_n = min(max(len(mcqs), min(2 * max(len(final_items), 1), goal_n)), max(len(mcqs), goal_n))
 
-                def _dist_valid(cand, ci, sq):
-                    if _qkey(cand.get("question_en")) in sq:
-                        return False
-                    ok_v, _ = validate_mcqs([cand], [ci])
-                    if not ok_v:
-                        return False
-                    verdict = examine_mcq(cand, ci, blind_verify=False)
-                    return bool(verdict.get("passed", True))
-
-                mcqs, final_items, reserves, distribution_report = enforce_mcq_distribution(
+                mcqs, final_items, reserves, category_distribution_report = enforce_mcq_distribution(
                     mcqs,
                     final_items,
                     reserves,
@@ -288,9 +296,29 @@ class Agent:
                     validator_fn=_dist_valid,
                     qkey_fn=_qkey,
                 )
-                logging.info(f"[{self.name}] MCQ distribution (85/5/5/5): {distribution_report.get('actual_counts')} vs target {distribution_report.get('target_counts')}")
+                logging.info(f"[{self.name}] Content category distribution: {category_distribution_report.get('actual_counts')} vs target {category_distribution_report.get('target_counts')}")
             except Exception as exc:
-                logging.warning(f"[{self.name}] MCQ 85/5/5/5 distribution skipped: {exc}")
+                logging.warning(f"[{self.name}] Content category distribution skipped: {exc}")
+
+        # Dimension B: Question-format 85/5/5/5 distribution
+        #   (straight / statement_based / correctly_matched / not_incorrect)
+        # Always independent of content category; invalid questions are never fabricated.
+        if os.getenv("ALP_MCQ_FORMAT_DISTRIBUTION_85_5_5_5", "1") == "1":
+            try:
+                mcqs, format_distribution_report = enforce_format_distribution(
+                    mcqs,
+                    final_items,
+                    evidence_fn=_evidence_text,
+                    validator_fn=_dist_valid,
+                    qkey_fn=_qkey,
+                )
+                logging.info(f"[{self.name}] Question format distribution (85/5/5/5): {format_distribution_report.get('actual_counts')} vs target {format_distribution_report.get('target_counts')}")
+            except Exception as exc:
+                logging.warning(f"[{self.name}] Question format distribution fallback: {exc}")
+
+        for m in mcqs:
+            if isinstance(m, dict) and not m.get("question_type"):
+                m["question_type"] = classify_question_format(m)
 
         self.context["mcq_history_recent"] = len(recent)
         if recent:
@@ -376,9 +404,17 @@ class Agent:
             "content_grounding_drops": len(dropped) - provider_outage_drops,
             "dropped_no_mcq": dropped,
         }
-        if distribution_report:
-            content["mcq_distribution"] = distribution_report
-            self.context["mcq_distribution"] = distribution_report
+        if category_distribution_report:
+            content["mcq_category_distribution"] = category_distribution_report
+        if format_distribution_report:
+            content["mcq_format_distribution"] = format_distribution_report
+            self.context["mcq_format_distribution"] = format_distribution_report
+        if category_distribution_report or format_distribution_report:
+            content["mcq_distribution"] = {
+                "content_category": category_distribution_report,
+                "question_format": format_distribution_report,
+            }
+            self.context["mcq_distribution"] = content["mcq_distribution"]
         refresh_content_summaries(content)
         write_json_atomic(content_path, content)
 

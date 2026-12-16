@@ -33,11 +33,12 @@ LIFECYCLE_STATES: Tuple[str, ...] = (
     "READY_FOR_DELIVERY",
     "DELIVERING",
     "DELIVERED",
+    "MISSED_DELIVERY_WINDOW",
     "FAILED",
     "MANUAL_REVIEW_REQUIRED",
 )
 
-TERMINAL_STATES = frozenset({"DELIVERED", "MANUAL_REVIEW_REQUIRED"})
+TERMINAL_STATES = frozenset({"DELIVERED", "MISSED_DELIVERY_WINDOW", "MANUAL_REVIEW_REQUIRED"})
 
 # Stage-to-lifecycle mapping for all daily stages
 STAGE_TO_LIFECYCLE: Dict[str, str] = {
@@ -63,17 +64,18 @@ STAGE_TO_LIFECYCLE: Dict[str, str] = {
 }
 
 ALLOWED_TRANSITIONS: Dict[str, frozenset[str]] = {
-    "SCHEDULED": frozenset({"FETCHING", "FAILED", "MANUAL_REVIEW_REQUIRED"}),
-    "FETCHING": frozenset({"FETCHING", "PROCESSING", "FAILED", "MANUAL_REVIEW_REQUIRED"}),
-    "PROCESSING": frozenset({"PROCESSING", "EDITORIAL_QA", "FAILED", "MANUAL_REVIEW_REQUIRED"}),
-    "EDITORIAL_QA": frozenset({"EDITORIAL_QA", "MCQ_GENERATION", "FAILED", "MANUAL_REVIEW_REQUIRED"}),
-    "MCQ_GENERATION": frozenset({"MCQ_GENERATION", "EDITORIAL_QA", "PDF_RENDERING", "FAILED", "MANUAL_REVIEW_REQUIRED"}),
-    "PDF_RENDERING": frozenset({"PDF_RENDERING", "PDF_QA", "FAILED", "MANUAL_REVIEW_REQUIRED"}),
-    "PDF_QA": frozenset({"PDF_QA", "EDITORIAL_QA", "MCQ_GENERATION", "PDF_RENDERING", "READY_FOR_DELIVERY", "DELIVERING", "FAILED", "MANUAL_REVIEW_REQUIRED"}),
-    "READY_FOR_DELIVERY": frozenset({"READY_FOR_DELIVERY", "DELIVERING", "FETCHING", "FAILED", "MANUAL_REVIEW_REQUIRED"}),
-    "DELIVERING": frozenset({"DELIVERING", "DELIVERED", "FAILED", "MANUAL_REVIEW_REQUIRED"}),
+    "SCHEDULED": frozenset({"FETCHING", "MISSED_DELIVERY_WINDOW", "FAILED", "MANUAL_REVIEW_REQUIRED"}),
+    "FETCHING": frozenset({"FETCHING", "PROCESSING", "MISSED_DELIVERY_WINDOW", "FAILED", "MANUAL_REVIEW_REQUIRED"}),
+    "PROCESSING": frozenset({"PROCESSING", "EDITORIAL_QA", "MISSED_DELIVERY_WINDOW", "FAILED", "MANUAL_REVIEW_REQUIRED"}),
+    "EDITORIAL_QA": frozenset({"EDITORIAL_QA", "MCQ_GENERATION", "MISSED_DELIVERY_WINDOW", "FAILED", "MANUAL_REVIEW_REQUIRED"}),
+    "MCQ_GENERATION": frozenset({"MCQ_GENERATION", "EDITORIAL_QA", "PDF_RENDERING", "MISSED_DELIVERY_WINDOW", "FAILED", "MANUAL_REVIEW_REQUIRED"}),
+    "PDF_RENDERING": frozenset({"PDF_RENDERING", "PDF_QA", "MISSED_DELIVERY_WINDOW", "FAILED", "MANUAL_REVIEW_REQUIRED"}),
+    "PDF_QA": frozenset({"PDF_QA", "EDITORIAL_QA", "MCQ_GENERATION", "PDF_RENDERING", "READY_FOR_DELIVERY", "DELIVERING", "MISSED_DELIVERY_WINDOW", "FAILED", "MANUAL_REVIEW_REQUIRED"}),
+    "READY_FOR_DELIVERY": frozenset({"READY_FOR_DELIVERY", "DELIVERING", "FETCHING", "MISSED_DELIVERY_WINDOW", "FAILED", "MANUAL_REVIEW_REQUIRED"}),
+    "DELIVERING": frozenset({"DELIVERING", "DELIVERED", "MISSED_DELIVERY_WINDOW", "FAILED", "MANUAL_REVIEW_REQUIRED"}),
     "DELIVERED": frozenset({"DELIVERED", "FETCHING", "MANUAL_REVIEW_REQUIRED"}),
-    "FAILED": frozenset({"SCHEDULED", "FETCHING", "PROCESSING", "EDITORIAL_QA", "MCQ_GENERATION", "PDF_RENDERING", "PDF_QA", "READY_FOR_DELIVERY", "DELIVERING", "MANUAL_REVIEW_REQUIRED"}),
+    "MISSED_DELIVERY_WINDOW": frozenset({"MISSED_DELIVERY_WINDOW", "MANUAL_REVIEW_REQUIRED", "SCHEDULED", "FETCHING"}),
+    "FAILED": frozenset({"SCHEDULED", "FETCHING", "PROCESSING", "EDITORIAL_QA", "MCQ_GENERATION", "PDF_RENDERING", "PDF_QA", "READY_FOR_DELIVERY", "DELIVERING", "MISSED_DELIVERY_WINDOW", "MANUAL_REVIEW_REQUIRED"}),
     "MANUAL_REVIEW_REQUIRED": frozenset({"MANUAL_REVIEW_REQUIRED", "SCHEDULED", "FETCHING"}),
 }
 
@@ -96,18 +98,49 @@ def ist_datetime_for(edition_date: str, hhmm: str, default: Tuple[int, int]) -> 
     return datetime.combine(day, parse_hhmm(hhmm, default), tzinfo=IST)
 
 
+def delivery_window_status(
+    edition_date: str,
+    *,
+    now: Optional[datetime] = None,
+    not_before_hhmm: Optional[str] = None,
+    not_after_hhmm: Optional[str] = None,
+) -> Tuple[bool, str]:
+    """Check strict delivery window: 06:00:00 IST <= cur < 07:00:00 IST.
+
+    Returns ``(allowed, reason)`` where ``reason`` is one of:
+      - ``"in_window"``      : inside ``[06:00:00, 07:00:00)`` on ``edition_date`` (IST)
+      - ``"before_window"``  : strictly before ``06:00:00`` IST
+      - ``"missed_window"``  : at or after ``07:00:00`` IST (including next-day dates)
+    """
+    if not_before_hhmm is None:
+        not_before_hhmm = os.getenv("ALP_PUBLISH_NOT_BEFORE", "06:00")
+    if not_after_hhmm is None:
+        not_after_hhmm = os.getenv("ALP_PUBLISH_NOT_AFTER", "07:00")
+    start = ist_datetime_for(edition_date, not_before_hhmm, (6, 0))
+    end = ist_datetime_for(edition_date, not_after_hhmm, (7, 0))
+    cur = (now or datetime.now(IST)).astimezone(IST)
+    if cur < start:
+        return False, "before_window"
+    if cur >= end:
+        return False, "missed_window"
+    return True, "in_window"
+
+
 def is_delivery_window_open(
     edition_date: str,
     *,
     now: Optional[datetime] = None,
     not_before_hhmm: Optional[str] = None,
+    not_after_hhmm: Optional[str] = None,
 ) -> bool:
-    """Return True when wall clock (IST) has reached the edition's delivery start (06:00 IST)."""
-    if not_before_hhmm is None:
-        not_before_hhmm = os.getenv("ALP_PUBLISH_NOT_BEFORE", "06:00")
-    gate = ist_datetime_for(edition_date, not_before_hhmm, (6, 0))
-    cur = (now or datetime.now(IST)).astimezone(IST)
-    return cur >= gate
+    """Return True iff 06:00:00 IST <= current IST time < 07:00:00 IST for edition_date."""
+    allowed, _ = delivery_window_status(
+        edition_date,
+        now=now,
+        not_before_hhmm=not_before_hhmm,
+        not_after_hhmm=not_after_hhmm,
+    )
+    return allowed
 
 
 def is_generation_cutoff_passed(
@@ -147,6 +180,8 @@ def infer_lifecycle(entry: Dict[str, Any]) -> str:
     if isinstance(explicit, str) and explicit in LIFECYCLE_STATES:
         return explicit
     status = str(entry.get("status") or "").lower()
+    if entry.get("missed_delivery_window"):
+        return "MISSED_DELIVERY_WINDOW"
     if entry.get("recovery_blocked"):
         return "MANUAL_REVIEW_REQUIRED"
     if status == "success":
@@ -163,6 +198,30 @@ def infer_lifecycle(entry: Dict[str, Any]) -> str:
     if status == "running":
         return "FETCHING"
     return "SCHEDULED"
+
+
+def mark_missed_delivery_window(
+    entry: Dict[str, Any],
+    *,
+    reason: str = "missed 06:00-07:00 IST delivery window",
+    run_id: Optional[str] = None,
+    now: Optional[datetime] = None,
+) -> Dict[str, Any]:
+    """Record terminal MISSED_DELIVERY_WINDOW state so delayed runners never auto-deliver later."""
+    cur_utc = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    entry["missed_delivery_window"] = True
+    entry["missed_delivery_at"] = cur_utc.isoformat()
+    entry["status"] = "failed"
+    entry["error"] = reason
+    entry["updated_at"] = cur_utc.isoformat()
+    return record_lifecycle_transition(
+        entry,
+        "MISSED_DELIVERY_WINDOW",
+        reason=reason,
+        run_id=run_id,
+        now=cur_utc,
+        strict=False,
+    )
 
 
 def validate_transition(prev_state: Optional[str], next_state: str, *, strict: bool = False) -> bool:
