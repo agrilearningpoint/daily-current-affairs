@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-16T15:46:20.720611+05:30",
+  "updated": "2026-12-16T23:28:43.188483+05:30",
   "questions": {
     "whichministryorganisationisresponsibleforimplementingvisitof": {
       "count": 2,
@@ -8,186 +8,6 @@
       "type": "scheme-ministry",
       "q": "Which ministry / organisation is responsible for implementing \"Visit of H.E. Mr. Lars Lokke Rasmussen, Ministe",
       "published": true
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinmorningdigestpl": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Morning Digest: places next-generation navigation satell"
-    },
-    "whichministryorganisationisresponsibleforimplementing12throu": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "scheme-ministry",
-      "q": "Which ministry / organisation is responsible for implementing \"12th round of India-Armenia Foreign Office Cons"
-    },
-    "whatisthekeyfigurefinancialoutlayassociatedwithbeyondgullibi": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "static-number",
-      "q": "What is the key figure / financial outlay associated with: \"Beyond gullibility: On digital arrest scams\"?"
-    },
-    "whatisthekeyfigurefinancialoutlayassociatedwithjapansomronhe": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "static-number",
-      "q": "What is the key figure / financial outlay associated with: \"Japan’s Omron Healthcare opens first India manufac"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedin03launchedsucce": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"03 launched successfully; satellite placed in intended o"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinkarnatakahighco": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Karnataka High Court to nominate new head for to probe K"
-    },
-    "whatisthekeyfigurefinancialoutlayassociatedwithheavypollingi": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "static-number",
-      "q": "What is the key figure / financial outlay associated with: \"Heavy polling in second phase panchayat elections "
-    },
-    "whatisthekeyfigurefinancialoutlayassociatedwithdelhiblostore": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "static-number",
-      "q": "What is the key figure / financial outlay associated with: \"Delhi BLOs to record reasons for removing names of"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedincallsforprotect": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"calls for protecting Vembanad lake system\"?"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedindamagesroadswas": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"damages roads, washes away bridge in Bhutan\"?"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedin17issue15dayult": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"17 issue 15-day ultimatum to address ‘coterie culture’, "
-    },
-    "whatisthekeyfigurefinancialoutlayassociatedwithelectorsdelet": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "static-number",
-      "q": "What is the key figure / financial outlay associated with: \"electors deleted in Kolkata; West Bengal Congress "
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinhighcourtdirect": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"High Court directs to collect charges from autonomous co"
-    },
-    "whichinstitutionorentityiscentrallyfeaturedinmansetshouseabl": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "who-org",
-      "q": "Which institution or entity is centrally featured in \"Man sets house ablaze; firefighter injured in cylinder b"
-    },
-    "whatisthekeyfigurefinancialoutlayassociatedwithsevenpackaged": {
-      "count": 1,
-      "last_seen": "2026-10-31",
-      "type": "static-number",
-      "q": "What is the key figure / financial outlay associated with: \"Seven packaged drinking water units closed for vio"
-    },
-    "whichlocationhasbeennotifiedasindiasfirstorganicfisheriesclu": {
-      "count": 1,
-      "last_seen": "2026-11-03",
-      "type": "llm-schema",
-      "q": "Which location has been notified as India's first Organic Fisheries Cluster under the Pradhan Mantri Matsya Sa"
-    },
-    "whichorganisationisassociatedwiththenewsipofundraisingrises3": {
-      "count": 1,
-      "last_seen": "2026-11-03",
-      "type": "org-pool",
-      "q": "Which organisation is associated with the news \"IPO fundraising rises 30% to record ₹84,400 crore in H1FY27: R"
-    },
-    "whichcitywasselectedfortheestablishmentoftheskillindiaintern": {
-      "count": 1,
-      "last_seen": "2026-11-03",
-      "type": "llm-schema",
-      "q": "Which city was selected for the establishment of the Skill India International Centre following an MoU signed "
-    },
-    "howmanynextgenerationcorvettesfortheindiannavyaretobeprocure": {
-      "count": 1,
-      "last_seen": "2026-11-03",
-      "type": "llm-schema",
-      "q": "How many Next Generation Corvettes for the Indian Navy are to be procured under the contracts worth Rs 53,866."
-    },
-    "whohasbeenappointedasthenextambassadorofindiatotherepublicof": {
-      "count": 1,
-      "last_seen": "2026-11-03",
-      "type": "llm-schema",
-      "q": "Who has been appointed as the next Ambassador of India to the Republic of Senegal?"
-    },
-    "whichorganisationisassociatedwiththenewsmodinksrs4106croreco": {
-      "count": 1,
-      "last_seen": "2026-11-03",
-      "type": "org-pool",
-      "q": "Which organisation is associated with the news \"MoD inks Rs 4,106 crore contracts for GSAT-7C communication sa"
-    },
-    "whichorganisationisassociatedwiththenewsncscinterventionresu": {
-      "count": 1,
-      "last_seen": "2026-11-03",
-      "type": "org-pool",
-      "q": "Which organisation is associated with the news \"NCSC Intervention Results in Mandatory Reporting of SC Benefic"
-    },
-    "inwhichdistrictofbihardidthenhrcrecentlytakesuomotucognizanc": {
-      "count": 1,
-      "last_seen": "2026-11-03",
-      "type": "llm-schema",
-      "q": "In which district of Bihar did the NHRC recently take suo motu cognizance of a dilapidated Government Primary "
-    },
-    "whichauthorityhasbeenapprovedbythecabinetforsettingupaccordi": {
-      "count": 1,
-      "last_seen": "2026-11-03",
-      "type": "llm-schema",
-      "q": "Which authority has been approved by the Cabinet for setting up according to recent government updates?"
-    },
-    "accordingtotheofficialbulletinfromtheindiameteorologicaldepa": {
-      "count": 1,
-      "last_seen": "2026-11-03",
-      "type": "llm-schema",
-      "q": "According to the official bulletin from the India Meteorological Department, near which place did the landfall"
-    },
-    "wherewasthebharatrenewableenergysummitexpoinauguratedwhereth": {
-      "count": 1,
-      "last_seen": "2026-11-03",
-      "type": "llm-schema",
-      "q": "Where was the Bharat Renewable Energy Summit & Expo inaugurated, where the Prime Minister delivered an address"
-    },
-    "whicheventrecentlycalledforhigherproductivityinnovativebreed": {
-      "count": 1,
-      "last_seen": "2026-11-03",
-      "type": "llm-schema",
-      "q": "Which event recently called for higher productivity, innovative breeding and farmer-centric research?"
-    },
-    "inwhichvillageofthesouthernzaporizhzhiaregiondidtherussianst": {
-      "count": 1,
-      "last_seen": "2026-11-03",
-      "type": "llm-schema",
-      "q": "In which village of the southern Zaporizhzhia region did the Russian strikes on an aid centre and shelter occu"
-    },
-    "thenewsamitshahbackssiralleges3croreillegalinfiltratorsident": {
-      "count": 1,
-      "last_seen": "2026-11-03",
-      "type": "place-state",
-      "q": "The news \"Amit Shah backs SIR, alleges 3 crore ‘illegal infiltrators’ identified in 13 crore deleted voters\" i"
-    },
-    "whichsummitwasinauguratedbytheprimeministerin2026": {
-      "count": 1,
-      "last_seen": "2026-11-03",
-      "type": "llm-schema",
-      "q": "Which summit was inaugurated by the Prime Minister in 2026?"
     },
     "whichresearchinstitutescultivarsarefeaturedonthekisansarathi": {
       "count": 1,
@@ -7861,6 +7681,111 @@
       "type": "llm-schema",
       "q": "The recent government approval of subsidy rates concerned which two categories of fertilizers?",
       "published": true
+    },
+    "withreferencetothedevelopmentretailinflationcontinuesrisinghits25monthhighof62innovember2026whichofthefollowingiscorrectlymatchedastheassociatedentityvalue": {
+      "count": 1,
+      "last_seen": "2026-12-15",
+      "type": "org-pool",
+      "q": "With reference to the development 'Retail inflation continues rising, hits 25-month high of 6.2% in November 2",
+      "published": false
+    },
+    "considerthefollowingstatementsiinafirstthecrpfhasaskeditsunitstostatethespecificcastesofthejawansandofficersnominatedforthepresidentsmedalfordistinguishedserviceandthemedalformeritoriousservicewhichareannounced": {
+      "count": 1,
+      "last_seen": "2026-12-15",
+      "type": "llm-schema",
+      "q": "Consider the following statements: (I) In a first, the CRPF has asked its units to state the specific castes o",
+      "published": false
+    },
+    "whichorganisationisassociatedwiththenewscrpfseeksspecificcastedetailsforrepublicdaymedalnominees": {
+      "count": 1,
+      "last_seen": "2026-12-15",
+      "type": "org-pool",
+      "q": "Which organisation is associated with the news \"CRPF seeks specific caste details for Republic Day medal nomin",
+      "published": false
+    },
+    "whichjudicialinstitutionrecentlydismissedanautomakerschallengeagainstasignificantcustomsdemandnoticeinvolvingthemisclassificationofimportedvehicleparts": {
+      "count": 1,
+      "last_seen": "2026-12-15",
+      "type": "llm-schema",
+      "q": "Which judicial institution recently dismissed an automaker's challenge against a significant customs demand no",
+      "published": false
+    },
+    "whichpastlargescalepublicreceptioneventhostedinindiawasfondlyrecalledbytheuspresidentwhilediscussingfuturediplomaticengagements": {
+      "count": 1,
+      "last_seen": "2026-12-15",
+      "type": "llm-schema",
+      "q": "Which past large-scale public reception event hosted in India was fondly recalled by the US President while di",
+      "published": false
+    },
+    "accordingtotherecentreportswhichspecificmilitarycomponentexperiencedasecuritybreachwhereaforeignadversaryaccessedtwointernalnetworks": {
+      "count": 1,
+      "last_seen": "2026-12-15",
+      "type": "llm-schema",
+      "q": "According to the recent reports, which specific military component experienced a security breach where a forei",
+      "published": false
+    },
+    "whichstateunionterritoryisassociatedwiththefollowingdevelopmentahmedabadstargazerscampoutformeteorshower": {
+      "count": 1,
+      "last_seen": "2026-12-15",
+      "type": "place-state",
+      "q": "Which State / Union Territory is associated with the following development: \"Ahmedabad: Stargazers camp out fo",
+      "published": false
+    },
+    "whichcountryisassociatedwiththefollowingbilateralinternationaldevelopmentindiatradeagreementamajorbreakthroughwillboostexportsjobspiyushgoyal": {
+      "count": 1,
+      "last_seen": "2026-12-15",
+      "type": "place-country",
+      "q": "Which country is associated with the following bilateral/international development: \"India- trade agreement a ",
+      "published": false
+    },
+    "whichstateunionterritoryisassociatedwiththefollowingdevelopmentusandindiaannouncetradedealatg20summit": {
+      "count": 1,
+      "last_seen": "2026-12-15",
+      "type": "place-state",
+      "q": "Which State / Union Territory is associated with the following development: \"US and India announce trade deal ",
+      "published": false
+    },
+    "considerthemarketindicatorsdiscussedinthetradingsessionbywhatpercentagedidtheindiavixriseduringmondayssession": {
+      "count": 1,
+      "last_seen": "2026-12-15",
+      "type": "llm-schema",
+      "q": "Consider the market indicators discussed in the trading session, by what percentage did the India VIX rise dur",
+      "published": false
+    },
+    "whichorganisationisassociatedwiththenewsstreetpoisedforapositivestartasgiftniftytradesfirmlyhigher": {
+      "count": 1,
+      "last_seen": "2026-12-15",
+      "type": "org-pool",
+      "q": "Which organisation is associated with the news \"Street poised for a positive start as GIFT Nifty trades firmly",
+      "published": false
+    },
+    "whichstateunionterritoryisassociatedwiththefollowingdevelopmentfiles2271firsoverstubbleburningrecovers36fine": {
+      "count": 1,
+      "last_seen": "2026-12-15",
+      "type": "place-state",
+      "q": "Which State / Union Territory is associated with the following development: \"files 2,271 FIRs over stubble bur",
+      "published": false
+    },
+    "whichtechnologycompanyhaslaunchedanewfreetouseagentandthenextgenerationofitslivefeature": {
+      "count": 1,
+      "last_seen": "2026-12-15",
+      "type": "llm-schema",
+      "q": "Which technology company has launched a new free-to-use agent and the next generation of its Live feature?",
+      "published": false
+    },
+    "inwhichyearwasthereservebankofindiarbiestablished": {
+      "count": 1,
+      "last_seen": "2026-12-15",
+      "type": "static-gk",
+      "q": "In which year was The Reserve Bank of India (RBI) established?",
+      "published": false
+    },
+    "whichministryorganisationisresponsibleforimplementingcrpfseeksspecificcastedetailsforrepublicdaymedalnominees": {
+      "count": 1,
+      "last_seen": "2026-12-15",
+      "type": "quick-bite",
+      "q": "Which ministry / organisation is responsible for implementing \"CRPF seeks specific caste details for Republic ",
+      "published": false
     }
   },
   "concepts": {
