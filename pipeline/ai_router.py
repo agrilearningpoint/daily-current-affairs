@@ -793,6 +793,8 @@ def _live_model_ids(provider: Provider) -> List[str]:
 
 
 def _is_retired(provider_name: str, model: str) -> bool:
+    if re.search(r"\ballam\b", model or "", re.I):
+        return True
     return model in _RETIRED_MODELS.get(provider_name, ()) or is_blocked(f"{provider_name}::{model}")
 
 
@@ -1567,7 +1569,14 @@ def _classify_error(status: int, body: str) -> str:
         return FailureType.AUTH_ERROR
     if status in (404, 410):
         return FailureType.MODEL_ERROR
-    if 400 <= status < 500:
+    if status == 400:
+        low = (body or "").lower()
+        if ("json_validate_failed" in low
+                or "failed to generate json" in low
+                or "failed to validate json" in low):
+            return FailureType.MALFORMED
+        return FailureType.BAD_REQUEST
+    if 400 < status < 500:
         return FailureType.BAD_REQUEST
     if 500 <= status < 600:
         return FailureType.TRANSIENT

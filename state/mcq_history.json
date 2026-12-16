@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-16T23:28:43.188483+05:30",
+  "updated": "2026-12-16T15:46:20.720611+05:30",
   "questions": {
     "whichministryorganisationisresponsibleforimplementingvisitof": {
       "count": 2,
@@ -7861,111 +7861,6 @@
       "type": "llm-schema",
       "q": "The recent government approval of subsidy rates concerned which two categories of fertilizers?",
       "published": true
-    },
-    "withreferencetothedevelopmentretailinflationcontinuesrisinghits25monthhighof62innovember2026whichofthefollowingiscorrectlymatchedastheassociatedentityvalue": {
-      "count": 1,
-      "last_seen": "2026-12-15",
-      "type": "org-pool",
-      "q": "With reference to the development 'Retail inflation continues rising, hits 25-month high of 6.2% in November 2",
-      "published": false
-    },
-    "considerthefollowingstatementsiinafirstthecrpfhasaskeditsunitstostatethespecificcastesofthejawansandofficersnominatedforthepresidentsmedalfordistinguishedserviceandthemedalformeritoriousservicewhichareannounced": {
-      "count": 1,
-      "last_seen": "2026-12-15",
-      "type": "llm-schema",
-      "q": "Consider the following statements: (I) In a first, the CRPF has asked its units to state the specific castes o",
-      "published": false
-    },
-    "whichorganisationisassociatedwiththenewscrpfseeksspecificcastedetailsforrepublicdaymedalnominees": {
-      "count": 1,
-      "last_seen": "2026-12-15",
-      "type": "org-pool",
-      "q": "Which organisation is associated with the news \"CRPF seeks specific caste details for Republic Day medal nomin",
-      "published": false
-    },
-    "whichjudicialinstitutionrecentlydismissedanautomakerschallengeagainstasignificantcustomsdemandnoticeinvolvingthemisclassificationofimportedvehicleparts": {
-      "count": 1,
-      "last_seen": "2026-12-15",
-      "type": "llm-schema",
-      "q": "Which judicial institution recently dismissed an automaker's challenge against a significant customs demand no",
-      "published": false
-    },
-    "whichpastlargescalepublicreceptioneventhostedinindiawasfondlyrecalledbytheuspresidentwhilediscussingfuturediplomaticengagements": {
-      "count": 1,
-      "last_seen": "2026-12-15",
-      "type": "llm-schema",
-      "q": "Which past large-scale public reception event hosted in India was fondly recalled by the US President while di",
-      "published": false
-    },
-    "accordingtotherecentreportswhichspecificmilitarycomponentexperiencedasecuritybreachwhereaforeignadversaryaccessedtwointernalnetworks": {
-      "count": 1,
-      "last_seen": "2026-12-15",
-      "type": "llm-schema",
-      "q": "According to the recent reports, which specific military component experienced a security breach where a forei",
-      "published": false
-    },
-    "whichstateunionterritoryisassociatedwiththefollowingdevelopmentahmedabadstargazerscampoutformeteorshower": {
-      "count": 1,
-      "last_seen": "2026-12-15",
-      "type": "place-state",
-      "q": "Which State / Union Territory is associated with the following development: \"Ahmedabad: Stargazers camp out fo",
-      "published": false
-    },
-    "whichcountryisassociatedwiththefollowingbilateralinternationaldevelopmentindiatradeagreementamajorbreakthroughwillboostexportsjobspiyushgoyal": {
-      "count": 1,
-      "last_seen": "2026-12-15",
-      "type": "place-country",
-      "q": "Which country is associated with the following bilateral/international development: \"India- trade agreement a ",
-      "published": false
-    },
-    "whichstateunionterritoryisassociatedwiththefollowingdevelopmentusandindiaannouncetradedealatg20summit": {
-      "count": 1,
-      "last_seen": "2026-12-15",
-      "type": "place-state",
-      "q": "Which State / Union Territory is associated with the following development: \"US and India announce trade deal ",
-      "published": false
-    },
-    "considerthemarketindicatorsdiscussedinthetradingsessionbywhatpercentagedidtheindiavixriseduringmondayssession": {
-      "count": 1,
-      "last_seen": "2026-12-15",
-      "type": "llm-schema",
-      "q": "Consider the market indicators discussed in the trading session, by what percentage did the India VIX rise dur",
-      "published": false
-    },
-    "whichorganisationisassociatedwiththenewsstreetpoisedforapositivestartasgiftniftytradesfirmlyhigher": {
-      "count": 1,
-      "last_seen": "2026-12-15",
-      "type": "org-pool",
-      "q": "Which organisation is associated with the news \"Street poised for a positive start as GIFT Nifty trades firmly",
-      "published": false
-    },
-    "whichstateunionterritoryisassociatedwiththefollowingdevelopmentfiles2271firsoverstubbleburningrecovers36fine": {
-      "count": 1,
-      "last_seen": "2026-12-15",
-      "type": "place-state",
-      "q": "Which State / Union Territory is associated with the following development: \"files 2,271 FIRs over stubble bur",
-      "published": false
-    },
-    "whichtechnologycompanyhaslaunchedanewfreetouseagentandthenextgenerationofitslivefeature": {
-      "count": 1,
-      "last_seen": "2026-12-15",
-      "type": "llm-schema",
-      "q": "Which technology company has launched a new free-to-use agent and the next generation of its Live feature?",
-      "published": false
-    },
-    "inwhichyearwasthereservebankofindiarbiestablished": {
-      "count": 1,
-      "last_seen": "2026-12-15",
-      "type": "static-gk",
-      "q": "In which year was The Reserve Bank of India (RBI) established?",
-      "published": false
-    },
-    "whichministryorganisationisresponsibleforimplementingcrpfseeksspecificcastedetailsforrepublicdaymedalnominees": {
-      "count": 1,
-      "last_seen": "2026-12-15",
-      "type": "quick-bite",
-      "q": "Which ministry / organisation is responsible for implementing \"CRPF seeks specific caste details for Republic ",
-      "published": false
     }
   },
   "concepts": {
