@@ -625,6 +625,16 @@ def publish_pdf(pdf_path: Path, ledger: Dict[str, Any]) -> bool:
 # Main
 # --------------------------------------------------------------------------- #
 def _main_locked() -> int:
+    from pipeline.publication import resolve_publish_hold
+
+    hold_active, hold_error = resolve_publish_hold()
+    if hold_error or hold_active:
+        logger.error(
+            "Telegram publication blocked (%s); refusing send and leaving publication ledger unchanged",
+            hold_error or "ALP_HOLD_PUBLISH active",
+        )
+        return 1
+
     if not DRY_RUN:
         if not TELEGRAM_BOT_TOKEN:
             logger.error("TELEGRAM_BOT_TOKEN not set")

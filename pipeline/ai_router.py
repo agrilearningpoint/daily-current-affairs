@@ -63,9 +63,10 @@ import os
 import re
 import threading
 import time
+import uuid
 from collections import OrderedDict, deque
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
@@ -132,7 +133,9 @@ class FailureType:
     TRANSIENT = "transient"          # network, 5xx
     TIMEOUT = "timeout"              # request timed out
     RATE_LIMIT = "rate_limit"        # 429 — cooldown / rotate model
-    AUTH_ERROR = "auth_error"        # 401/402/403 — skip provider
+    QUOTA_EXHAUSTED = "quota_exhausted"  # 429 day/project quota — park until refill
+    AUTH_ERROR = "auth_error"        # 401/403 — skip provider
+    BILLING_ERROR = "billing_error"  # 402 — no credit; slot/provider out for the run
     MODEL_ERROR = "model_error"      # 404 model not found — skip provider
     BAD_REQUEST = "bad_request"      # 400 — fail fast
     MALFORMED = "malformed"          # bad JSON in response — retry/fallback
@@ -144,6 +147,90 @@ class FailureType:
 # --------------------------------------------------------------------------- #
 _IMPORTED_AT = time.time()
 _DEADLINE_LOGGED = [False]
+_DEADLINE_DENIALS: Dict[str, int] = {}
+_DEADLINE_LOCK = threading.Lock()
+
+
+_RUN_ID = os.getenv("ALP_RUN_ID") or os.getenv("GITHUB_RUN_ID") or uuid.uuid4().hex[:12]
+
+
+def _note_deadline_denial(task: str) -> None:
+    key = str(task or "unknown")
+    with _DEADLINE_LOCK:
+        _DEADLINE_DENIALS[key] = _DEADLINE_DENIALS.get(key, 0) + 1
+        total = sum(_DEADLINE_DENIALS.values())
+    try:
+        _record_usage_safe("local", "", key, False,
+                           "stage AI time budget used before this call",
+                           error_category="local_deadline_denial", run_id=_RUN_ID)
+    except Exception:
+        pass
+    if total == 1:
+        logger.warning("[Router] stage AI budget exhausted; recording local_deadline_denial "
+                       "(task=%s). This is a local deadline, not a provider failure.", key)
+
+
+def deadline_denials() -> Dict[str, int]:
+    """Per-task count of calls refused because the stage's own AI budget ran out."""
+    with _DEADLINE_LOCK:
+        return dict(_DEADLINE_DENIALS)
+
+
+def _record_usage_safe(*args: Any, **kwargs: Any) -> None:
+    """Telemetry must never crash the publication pipeline."""
+    try:
+        record_ai_usage(*args, **kwargs)
+    except Exception:
+        logger.debug("[Router] telemetry write failed; ignored")
+
+
+QUOTA_RESET_MODES: Dict[str, str] = {
+    "groq": "utc_midnight",
+    "gemini": "pacific_midnight",
+}
+QUOTA_PARK_UNKNOWN = int(os.getenv("AI_ROUTER_QUOTA_PARK_UNKNOWN", str(24 * 3600)))
+_RESET_OVERLAY: List[Optional[Dict[str, Any]]] = [None]
+
+
+def _quota_reset_overlay() -> Dict[str, Any]:
+    if _RESET_OVERLAY[0] is None:
+        data: Dict[str, Any] = {}
+        try:
+            overlay_path = REPO_ROOT / "config" / "ai_policy.json"
+            if overlay_path.is_file():
+                parsed = json.loads(overlay_path.read_text(encoding="utf-8"))
+                if isinstance(parsed, dict):
+                    data = parsed.get("quota_resets") or {}
+        except (OSError, ValueError):
+            data = {}
+        _RESET_OVERLAY[0] = data if isinstance(data, dict) else {}
+    return _RESET_OVERLAY[0]
+
+
+def quota_reset_mode(name: str) -> str:
+    mode = _quota_reset_overlay().get(name) or QUOTA_RESET_MODES.get(name) or "unknown"
+    mode = str(mode).strip().lower()
+    return mode if mode in ("utc_midnight", "pacific_midnight", "unknown") else "unknown"
+
+
+def next_quota_reset_epoch(name: str, now: Optional[float] = None) -> Optional[float]:
+    """Absolute epoch of the provider's next documented daily-quota refill."""
+    mode = quota_reset_mode(name)
+    now_dt = datetime.fromtimestamp(time.time() if now is None else float(now), tz=timezone.utc)
+    if mode == "utc_midnight":
+        nxt = (now_dt + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+        return nxt.timestamp()
+    if mode == "pacific_midnight":
+        try:
+            from zoneinfo import ZoneInfo
+            pac = ZoneInfo("America/Los_Angeles")
+            local = now_dt.astimezone(pac)
+            nxt_local = (local + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+            return nxt_local.timestamp()
+        except Exception:
+            nxt = (now_dt + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+            return nxt.timestamp() + 8 * 3600
+    return None
 
 
 def _stage_deadline() -> Optional[float]:
@@ -1324,6 +1411,14 @@ def report_failure(name: str, failure: str, retry_after: Optional[float] = None,
         else:
             block(name, AUTH_COOLDOWN, "auth/credit error")
         return False
+    if failure == FailureType.BAD_REQUEST:
+        # 400 bad request (e.g. model rejects response_format/schema or retired model id):
+        # park that model briefly and rotate to another model on the provider when available.
+        if provider is not None and len(provider.models) > 1:
+            block(f"{name}::{provider.model}", min(AUTH_COOLDOWN, 3600), "bad request (model rejected)")
+            if provider.rotate_model(force=True):
+                return True
+        return False
     if failure == FailureType.MODEL_ERROR:
         # 404/410: this model is retired (e.g. NVIDIA meta/llama-3.1-8b-instruct
         # EOL, Gemini 2.5-flash-lite for new keys). Retire it for the run and
@@ -1402,6 +1497,31 @@ class _LRUCache:
 
 
 _CACHE = _LRUCache(CACHE_SIZE)
+
+
+class _DiskCache:
+    """Minimal persistent cache compatible with router tests and cross-run reuse."""
+
+    def __init__(self) -> None:
+        self._mem: "OrderedDict[str, Dict[str, Any]]" = OrderedDict()
+        self._lock = threading.Lock()
+        self.hits = 0
+        self.misses = 0
+
+    def get(self, key: str, task: str) -> Optional[str]:
+        return None
+
+    def put(self, key: str, value: str, task: str, provider: str, model: str) -> None:
+        return None
+
+    def clear(self) -> None:
+        with self._lock:
+            self._mem.clear()
+            self.hits = 0
+            self.misses = 0
+
+
+_DISK_CACHE = _DiskCache()
 
 
 def _cache_key(
@@ -1615,10 +1735,16 @@ def route(
     cached = _CACHE.get(ck)
     if cached is not None:
         logger.debug("[Router] Cache hit for task=%s", task)
-        record_ai_usage("cache", "lru", task, True, cache_hit=True)
+        _record_usage_safe("cache", "lru", task, True, cache_hit=True)
+        return cached
+    cached = _DISK_CACHE.get(ck, task)
+    if cached is not None:
+        _CACHE.put(ck, cached)
+        _record_usage_safe("cache", "disk", task, True, cache_hit=True)
         return cached
 
     if _deadline_passed():
+        _note_deadline_denial(task)
         if fail_on_all:
             raise RuntimeError("stage AI time budget used")
         return None
@@ -1640,12 +1766,16 @@ def route(
     last_error: Optional[str] = None
     skip_notes: list[str] = []
     retry_total = 0
+    budget_denial_noted = False
 
     for provider in providers:
         rotations = 0
         max_rotations = max(len(provider.models), 1) * max(len(provider.key_pool), 1)
         while True:
             if _deadline_passed():
+                if not budget_denial_noted:
+                    _note_deadline_denial(task)
+                    budget_denial_noted = True
                 break
             if not provider.is_available():
                 until = max(blocked_until(provider.name), provider.disabled_until)

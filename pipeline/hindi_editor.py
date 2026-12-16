@@ -113,10 +113,15 @@ _TERMINOLOGY_RULES: List[Tuple[re.Pattern, str]] = [
 
 
 def edit_hindi_text(text: Any, english_ref: str = "") -> str:
-    """Apply Devanagari matra/nukta cleanup, grammar/agreement fixes, and terminology rules."""
+    """Apply Devanagari matra/nukta cleanup, grammar/agreement fixes, markup & dangling repair."""
     if not text:
         return ""
-    s = unicodedata.normalize("NFC", str(text))
+    from pipeline.content_sanitizer import (
+        is_dangling_sentence,
+        repair_dangling_sentence,
+        strip_untrusted_markup,
+    )
+    s = unicodedata.normalize("NFC", strip_untrusted_markup(str(text)))
     if not DEVA_RE.search(s):
         return s.strip()
 
@@ -129,6 +134,10 @@ def edit_hindi_text(text: Any, english_ref: str = "") -> str:
 
     # Collapse spaces
     s = re.sub(r"[ \t]{2,}", " ", s).strip()
+    if is_dangling_sentence(s):
+        repaired = repair_dangling_sentence(s, drop_if_unrepairable=True)
+        if repaired:
+            s = repaired
     return s
 
 

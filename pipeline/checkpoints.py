@@ -10,6 +10,7 @@ STAGE_FILES = {
     "06_news_importance": "data/scored/{job}.json",
     "07_student_domain_relevance": "data/scored/{job}.json",
     "10_final_news_selection": "data/selected/{job}.json",
+    "10b_article_fetch": "data/article_evidence/{job}.json",
     "11_importance_memory": "data/selected/{job}.json",
     "20_weekly_editor": "data/selected/{job}.json",
     "21_monthly_editor": "data/selected/{job}.json",

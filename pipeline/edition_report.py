@@ -107,6 +107,22 @@ def build_edition_report(
         "supervisor_repairs": sup.get("repairs_run", 0),
     }
 
+    aa_metrics: Dict[str, Any] = {}
+    evidence = _read_json(root / "data" / "article_evidence" / f"{job_id}.json", {})
+    if isinstance(evidence, dict) and isinstance(evidence.get("metrics"), dict):
+        aa_metrics = dict(evidence["metrics"])
+    if aa_metrics:
+        recon = content.get("mcq_reconciliation") or {}
+        dropped = recon.get("dropped_no_mcq")
+        dropped_list = [d for d in dropped if isinstance(d, dict)] if isinstance(dropped, list) else []
+        aa_metrics["grounded_story_count"] = recon.get("final")
+        aa_metrics["insufficient_evidence_drops"] = sum(
+            1 for d in dropped_list
+            if "insufficient source evidence" in " ".join(str(r) for r in (d.get("reasons") or []))
+        )
+        aa_metrics["fetch_enabled"] = evidence.get("fetch_enabled")
+    report["article_acquisition"] = aa_metrics or None
+
     json_path = reports_dir / f"{job_id}_edition_report.json"
     write_json_atomic(json_path, report)
 
@@ -139,6 +155,23 @@ def build_edition_report(
         f"- **Release Approved:** `{report['pdf_qa']['release_approved']}`",
         f"- **Supervisor Repairs:** `{report['supervisor_repairs']}`",
     ]
+    aa = report.get("article_acquisition")
+    if aa:
+        md_lines += [
+            "",
+            "## P6 Article Acquisition",
+            "",
+            f"- **Fetch Enabled:** `{aa.get('fetch_enabled')}`",
+            f"- **Discovered / Planned / Attempted:** `{aa.get('discovered')}` / `{aa.get('selected_for_fetch')}` / `{aa.get('attempted')}`",
+            f"- **Full / Partial / RSS-only:** `{aa.get('full_article')}` / `{aa.get('partial_article')}` / `{aa.get('rss_only')}`",
+            f"- **Fetch / Extraction Failed:** `{aa.get('fetch_failed')}` / `{aa.get('extraction_failed')}`",
+            f"- **Robots-denied / Blocked-unsafe:** `{aa.get('robots_denied')}` / `{aa.get('blocked_unsafe')}`",
+            f"- **Cache hits / misses:** `{aa.get('cache_hits')}` / `{aa.get('cache_misses')}`",
+            f"- **Avg / Median evidence chars:** `{aa.get('avg_evidence_chars')}` / `{aa.get('median_evidence_chars')}`",
+            f"- **Reserves recovered:** `{aa.get('recovered_reserves')}`",
+            f"- **Grounded stories / insufficient-evidence drops:** `{aa.get('grounded_story_count')}` / `{aa.get('insufficient_evidence_drops')}`",
+            f"- **Top failure domains:** `{aa.get('top_failure_domains')}`",
+        ]
     md_path = reports_dir / f"{job_id}_edition_report.md"
     tmp_md = md_path.with_suffix(".md.tmp")
     tmp_md.write_text("\n".join(md_lines) + "\n", encoding="utf-8")

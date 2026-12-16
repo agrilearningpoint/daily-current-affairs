@@ -449,7 +449,12 @@ HINDI_EDITORIAL_CORRECTIONS = [
 def clean_hindi_editorial(text: str) -> str:
     if not text:
         return ""
-    out = str(text)
+    from pipeline.content_sanitizer import (
+        repair_dangling_sentence,
+        strip_source_fragments,
+        strip_untrusted_markup,
+    )
+    out = strip_source_fragments(strip_untrusted_markup(str(text)))
     for pat, repl in HINDI_EDITORIAL_CORRECTIONS:
         out = pat.sub(repl, out)
     try:
@@ -457,30 +462,27 @@ def clean_hindi_editorial(text: str) -> str:
         out = edit_hindi_text(out)
     except Exception:
         pass
-    try:
-        from pipeline.content_sanitizer import DANGLING_SENTENCE_ENDINGS, _last_complete_sentence
-        clean_tail = re.sub(r"[.!?।…|\s]+$", "", out).strip()
-        if clean_tail and DANGLING_SENTENCE_ENDINGS.search(clean_tail):
-            complete_prefix = _last_complete_sentence(out, min_chars=20)
-            if complete_prefix:
-                out = complete_prefix
-    except Exception:
-        pass
+    out = repair_dangling_sentence(out, drop_if_unrepairable=True)
     return out
 
 
 def exam_fact(item):
     item = item or {}
-    cand = str(item.get("exam_fact_en") or "").strip()
-    from pipeline.content_sanitizer import repair_dangling_sentence
-    headline = _plain_headline(item.get("headline_en") or "").strip()
-    
+    from pipeline.content_sanitizer import (
+        repair_dangling_sentence,
+        strip_source_fragments,
+        strip_untrusted_markup,
+    )
+    cand = strip_source_fragments(strip_untrusted_markup(str(item.get("exam_fact_en") or "").strip()))
+    headline = strip_source_fragments(strip_untrusted_markup(_plain_headline(item.get("headline_en") or "").strip()))
+
     if cand and not any(phrase.lower() in cand.lower() for phrase in [
         "key statutory bodies", "implementing ministries", "macroeconomic indicators",
         "key crop statistics", "key entities, regulatory"
     ]):
-        cand = repair_dangling_sentence(cand, headline)
-        return cand
+        repaired_cand = repair_dangling_sentence(cand, drop_if_unrepairable=True)
+        if repaired_cand:
+            return repaired_cand
     try:
         from pipeline.static_gk_db import lookup_static_gk_for_text
         pairs = lookup_static_gk_for_text(str(item.get("headline_en") or "") + " " + str(item.get("raw_facts") or ""))
@@ -490,16 +492,21 @@ def exam_fact(item):
         pass
     kps = item.get("key_points_en") or []
     if kps:
-        repaired = repair_dangling_sentence(str(kps[0]), headline)
+        repaired = repair_dangling_sentence(
+            strip_source_fragments(strip_untrusted_markup(str(kps[0]))),
+            drop_if_unrepairable=True,
+        )
         if len(repaired) > 20:
             return repaired
-    summary = str(item.get("summary_en") or "").strip()
+    summary = strip_source_fragments(strip_untrusted_markup(str(item.get("summary_en") or "").strip()))
     if summary:
-        repaired = repair_dangling_sentence(summary, headline)
+        repaired = repair_dangling_sentence(summary, drop_if_unrepairable=True)
         if len(repaired) > 20:
             return repaired
     if headline:
-        return repair_dangling_sentence(headline)
+        repaired_hl = repair_dangling_sentence(headline, drop_if_unrepairable=True)
+        if repaired_hl:
+            return repaired_hl
     return "Key exam fact"
 
 
@@ -729,8 +736,10 @@ def _track(stats, flags, method):
 
 
 def _translate_tracked(text, task, stats, flags):
-    hindi, method, _conf = translate_with_ai_or_fallback(text, task=task)
-    hindi = clean_hindi_editorial(hindi)
+    hindi_raw, method, _conf = translate_with_ai_or_fallback(text, task=task)
+    hindi = clean_hindi_editorial(hindi_raw)
+    if hindi_raw and str(hindi_raw).strip() and not hindi:
+        flags.append("incomplete_hindi")
     _track(stats, flags, method)
     return hindi
 
@@ -900,12 +909,15 @@ def _build_entry(it, stats):
     flags = []
     # Polish English wording BEFORE Hindi translation so both languages express
     # identical, clarified facts rather than translating stale pre-polish text.
-    title_en = polish_with_ai(title, raw_facts)
-    kps_en = [polish_with_ai(p, raw_facts) for p in kps]
+    from pipeline.content_sanitizer import strip_source_fragments as _strip_frags, strip_untrusted_markup as _strip_markup
+    title_en = _strip_frags(_strip_markup(polish_with_ai(title, raw_facts)))
+    kps_en = [x for x in (_strip_frags(_strip_markup(polish_with_ai(p, raw_facts))) for p in kps) if x]
     headline_hi = _translate_tracked(title_en, "headline", stats, flags)
 
     # Detailed explanation (bilingual)
-    det_en = it.get("detailed_explanation_en") or _build_detailed_explanation(title_en, raw_facts, kps_en, sf, ef)
+    det_en = _strip_frags(_strip_markup(
+        it.get("detailed_explanation_en") or _build_detailed_explanation(title_en, raw_facts, kps_en, sf, ef)
+    ))
 
     # Hindi body: one batched request per story (free-tier request limits), then
     # per-line translation for anything the batch did not validate.  Every line
@@ -986,6 +998,7 @@ def _build_entry(it, stats):
         "importance_score": it.get("importance_score", 0),
         "image_path": it.get("image_path", ""),
         "image_url": it.get("image_url", ""),
+        "article_evidence": dict(it["article_evidence"]) if isinstance(it.get("article_evidence"), dict) else {},
         # Hindi that is not AI-validated (strict: English left in place; dev: dictionary).
         "translation_incomplete": any(f in ("untranslated", "deterministic_fallback") for f in flags),
         # Source too thin to support a story (scored down at stage 10 already).
@@ -1309,7 +1322,7 @@ def _build_statement_variants(correct: str, own_text: str) -> list[str]:
     all_pools = []
     for k in ["ministries", "agri_orgs", "financial_regulators", "defence_tech", "global_orgs"]:
         all_pools.extend([x[0] for x in SEMANTIC_OPTION_POOLS.get(k, [])])
-    
+
     found_org = None
     for org_name in sorted(all_pools, key=len, reverse=True):
         if org_name in correct:
@@ -1319,7 +1332,7 @@ def _build_statement_variants(correct: str, own_text: str) -> list[str]:
         if m_paren and m_paren.group(1) in correct:
             found_org = m_paren.group(1)
             break
-            
+
     if found_org:
         for alt_org in all_pools:
             alt_rep = alt_org
@@ -1356,10 +1369,10 @@ def _build_item_candidates(ci, pools, all_items):
         same_kind = [n for n in pools["nums"] if _num_kind(n) == _num_kind(fact)]
         distractor_pool = same_kind[:2] + _num_variants(fact) + same_kind[2:]
         distractors = _filter_distractors(fact, distractor_pool, own_text)
-        
+
         q_stem_en = _clean_stem_for_mcq(h80, fact)
         q_stem_hi = _clean_stem_for_mcq(hh80, fact)
-        
+
         # Verify no answer leak in stem
         if len(q_stem_en) >= 10 and fact.lower() not in q_stem_en.lower():
             q_en = 'What is the key figure / financial outlay associated with: "%s"?' % q_stem_en
@@ -1721,10 +1734,11 @@ from pipeline.agent_context import JobContext, agent_main, get_context  # noqa: 
 
 # --- EXAM GENIUS BILINGUAL PDF ITEM ENRICHMENT ---
 def sanitize_text(text: str) -> str:
-    """Removes bad characters, extra whitespace, and normalizes unicode."""
+    """Removes untrusted markup, markdown emphasis, bad characters, extra whitespace, and normalizes text."""
     if not text:
         return ""
-    return " ".join(str(text).strip().split())
+    from pipeline.content_sanitizer import strip_untrusted_markup
+    return " ".join(strip_untrusted_markup(str(text)).split())
 
 
 def format_bilingual_option(opt_en: str, opt_hi: str = "") -> str:
@@ -1809,7 +1823,7 @@ def enrich_item_for_exam_genius_pdf(item: Dict[str, Any], mcq: Dict[str, Any] | 
     # Ensure 5 options (A to E)
     options = list(merged.get("options") or [])
     while len(options) < 5:
-        options.append(f"None of the above / उपर्युक्त में से कोई नहीं" if len(options) == 4 else f"Option {chr(65 + len(options))}")
+        options.append("None of the above / उपर्युक्त में से कोई नहीं" if len(options) == 4 else f"Option {chr(65 + len(options))}")
     merged["options"] = options[:5]
 
     merged["explanation_pairs"] = normalize_explanation_pairs(merged)

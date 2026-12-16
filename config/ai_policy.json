@@ -1,0 +1,51 @@
+{
+  "_comment": "P2 task-policy overlay for pipeline/ai_router.py::task_policy(). Built-in defaults live in TASK_POLICIES; values here win. timeout=per-attempt HTTP ceiling (s), fallback_budget=max providers one route() call may walk, cache_ttl=persistent-cache lifetime (s), allow_cache=false for prompts whose answers must never be reused.",
+  "version": 1,
+  "task_policies": {
+    "fact_verification": {
+      "timeout": 20,
+      "fallback_budget": 4,
+      "cache_ttl": 21600,
+      "allow_cache": true,
+      "notes": "Time-sensitive: 6h TTL. Quality order = _TASK_PROVIDER_PREFS (gemini first); fallback never silently downgrades below the prefs tail."
+    },
+    "mcq": {
+      "timeout": 60,
+      "fallback_budget": 5,
+      "cache_ttl": 43200,
+      "allow_cache": true,
+      "notes": "Structured output; malformed groq replies (25 on 2026-11-30) are retried via rotation, not cached."
+    },
+    "mcq_verification": {
+      "timeout": 60,
+      "fallback_budget": 4,
+      "cache_ttl": 43200,
+      "allow_cache": true
+    },
+    "edit": {
+      "timeout": 60,
+      "fallback_budget": 4,
+      "cache_ttl": 43200,
+      "allow_cache": true,
+      "notes": "Content-editor rewrites are idempotent per source text; a changed source changes the fingerprint automatically."
+    },
+    "bilingual_body_batch": {
+      "timeout": 90,
+      "fallback_budget": 4,
+      "cache_ttl": 86400,
+      "allow_cache": true
+    },
+    "news_research": {
+      "timeout": 45,
+      "fallback_budget": 4,
+      "cache_ttl": 10800,
+      "allow_cache": true,
+      "notes": "Freshest TTL: research answers feed selection decisions."
+    }
+  },
+  "quota_resets": {
+    "_comment": "Documented daily-quota refill semantics per provider (verified 2026-10-03; never invent reset times). utc_midnight=groq console docs (daily limits reset 00:00 UTC). pacific_midnight=Google AI Studio RPD (resets 00:00 America/Los_Angeles = 07:00/08:00 UTC). Providers absent here are 'unknown': parked AI_ROUTER_QUOTA_PARK_UNKNOWN (24h) and only HALF_OPEN probes may test them.",
+    "groq": "utc_midnight",
+    "gemini": "pacific_midnight"
+  }
+}

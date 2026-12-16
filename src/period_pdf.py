@@ -644,7 +644,7 @@ def _build_once(content: Dict[str, Any], mcqs: List[Dict[str, Any]], output_path
     for key in sorted(wanted - defined):
         story.append(Anchor(key))
 
-    doc = SimpleDocTemplate(output_path, pagesize=A4, leftMargin=30 * pt, rightMargin=30 * pt,
+    doc = SimpleDocTemplate(output_path, pagesize=G.resolve_pagesize(G.PDF_PAGE_SIZE), leftMargin=30 * pt, rightMargin=30 * pt,
                             topMargin=62 * pt, bottomMargin=44 * pt,
                             title=title, author="Agri Learning Point — By Satyam Sir & Team",
                             subject=f"{kind.title()} Bilingual Current Affairs (All Competitive Exams) — {date_display or title}",

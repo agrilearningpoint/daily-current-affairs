@@ -40,6 +40,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCES_DIRNAME = "data/period_sources"
 
 DEVANAGARI_RE = re.compile(r"[\u0900-\u097F]")
+DEVANAGARI_LETTER_RE = re.compile(r"[\u0904-\u0939\u0958-\u0961]")
 _PREFIX_RE = re.compile(r"^(?:\s|&gt;|>)+")
 _UNTITLED_RE = re.compile(r"\buntitled\b", re.IGNORECASE)
 
@@ -85,7 +86,7 @@ def clean_headline(text: Any) -> str:
 
 
 def has_devanagari(text: Any) -> bool:
-    return bool(DEVANAGARI_RE.search(str(text or "")))
+    return bool(DEVANAGARI_LETTER_RE.search(str(text or "")))
 
 
 def _norm(text: str) -> str:

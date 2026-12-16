@@ -31,6 +31,8 @@ PIPELINE_FLOW = """00 MODEL ORCHESTRATOR
    ↓
 10 FINAL NEWS SELECTION
    ↓        (weekly/monthly: 20/21 period assembly from published daily editions)
+10b ARTICLE FETCH (full source body + evidence extraction)
+   ↓
 11 IMPORTANCE MEMORY
    ↓
 12 CONTENT EDITOR (EN + HI + strict Hindi validation)
@@ -83,7 +85,7 @@ AGENT_INVENTORY = {
     "essential": [
         "00_model_orchestrator", "01_source_fetch", "04_fact_verification",
         "05_deduplication", "06_news_importance", "07_student_domain_relevance",
-        "10_final_news_selection", "11_importance_memory", "12_content_editor",
+        "10_final_news_selection", "10b_article_fetch", "11_importance_memory", "12_content_editor",
         "16_mcq_generator", "17_mcq_validator", "17b_auto_sections",
         "17c_static_gk_validator", "18_pdf_design", "19_pdf_qa",
         "20_weekly_editor", "21_monthly_editor", "22_telegram_publisher",

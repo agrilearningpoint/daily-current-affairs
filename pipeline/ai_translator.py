@@ -125,6 +125,65 @@ _COOLDOWN_UNTIL: Dict[str, float] = {}
 RATE_LIMIT_COOLDOWN = int(os.getenv("ALP_TRANSLATION_RATE_LIMIT_COOLDOWN", "65"))
 _HARD_FAIL_STATUSES = {401, 402, 403, 404, 410}
 
+LOCAL_BUDGET_ISSUE = "stage AI time budget used (local deadline, not a provider failure)"
+
+FAILURE_LOCAL_DEADLINE = "local_deadline_denial"
+FAILURE_NO_PROVIDERS = "no_providers_configured"
+FAILURE_ALL_PARKED = "all_providers_parked"
+FAILURE_RATE_LIMIT = "provider_rate_limit"
+FAILURE_QUOTA = "provider_quota_exhausted"
+FAILURE_TIMEOUT = "provider_timeout"
+FAILURE_AUTH_BILLING = "provider_auth_or_billing"
+FAILURE_MODEL = "provider_model_error"
+FAILURE_VALIDATION_LANGUAGE = "validation_failed_wrong_language"
+FAILURE_VALIDATION_OTHER = "validation_failed_other"
+FAILURE_UNKNOWN = "unclassified"
+
+TRANSLATION_FAILURE_CLASSES = (
+    FAILURE_LOCAL_DEADLINE, FAILURE_NO_PROVIDERS, FAILURE_ALL_PARKED,
+    FAILURE_RATE_LIMIT, FAILURE_QUOTA, FAILURE_TIMEOUT, FAILURE_AUTH_BILLING,
+    FAILURE_MODEL, FAILURE_VALIDATION_LANGUAGE, FAILURE_VALIDATION_OTHER,
+    FAILURE_UNKNOWN,
+)
+
+
+class _LocalBudgetDenied(Exception):
+    """The stage's own AI time budget ran out. Not a provider failure."""
+
+
+def classify_translation_failure(issues) -> str:
+    """Map collected issue strings to exactly one failure class."""
+    blob = " | ".join(str(i) for i in (issues or []))
+    low = blob.lower()
+    if not blob.strip():
+        return FAILURE_UNKNOWN
+    if "local deadline" in low or "time budget" in low:
+        return FAILURE_LOCAL_DEADLINE
+    if "no providers configured" in low or "no usable providers" in low:
+        return FAILURE_NO_PROVIDERS
+    if "quota" in low or "credit" in low or "http 402" in low or "insufficient" in low:
+        return FAILURE_QUOTA
+    if "rate limited" in low or "429" in low:
+        return FAILURE_RATE_LIMIT
+    if "timeout" in low or "timed out" in low:
+        return FAILURE_TIMEOUT
+    if "http 401" in low or "http 403" in low or "auth" in low or "billing" in low:
+        return FAILURE_AUTH_BILLING
+    if "http 404" in low or "http 410" in low or "model" in low:
+        return FAILURE_MODEL
+    if "cooled down" in low or "parked" in low:
+        return FAILURE_ALL_PARKED
+    if "no devanagari characters" in low:
+        return FAILURE_VALIDATION_LANGUAGE
+    if "validation failed" in low:
+        return FAILURE_VALIDATION_OTHER
+    return FAILURE_UNKNOWN
+
+
+_LANG_STRIKE_THRESHOLD = int(os.getenv("ALP_LANG_STRIKE_THRESHOLD", "3"))
+_LANG_STRIKE_PARK_SECONDS = int(os.getenv("ALP_LANG_STRIKE_PARK_SECONDS", "900"))
+_LANG_STRIKES: Dict[str, int] = {}
+
 
 class ProviderRateLimited(Exception):
     """Signal that the current provider should be parked for a cooldown."""
@@ -175,6 +234,28 @@ def _park_provider(name: str, seconds: float | None) -> None:
         _COOLDOWN_UNTIL.pop(name, None)  # parked for the whole run
     else:
         _COOLDOWN_UNTIL[name] = time.time() + max(1.0, seconds)
+
+
+def _wrong_language_issue(issues) -> bool:
+    return any(str(i).strip() == "no Devanagari characters" for i in (issues or []))
+
+
+def _note_language_quality(name: str, model: str, task: str, issues) -> bool:
+    if not _wrong_language_issue(issues):
+        _LANG_STRIKES.pop(name, None)
+        return False
+    count = _LANG_STRIKES.get(name, 0) + 1
+    _LANG_STRIKES[name] = count
+    logger.warning("[Translator] wrong-language strike %d/%d for provider=%s model=%s task=%s: %s",
+                   count, _LANG_STRIKE_THRESHOLD, name, model or "?", task, list(issues)[:2])
+    if count >= max(1, _LANG_STRIKE_THRESHOLD):
+        seconds = max(RATE_LIMIT_COOLDOWN, _LANG_STRIKE_PARK_SECONDS)
+        _park_provider(name, seconds)
+        _LANG_STRIKES.pop(name, None)
+        logger.warning("[Translator] parking provider=%s (model=%s task=%s) for %ds after "
+                       "%d consecutive wrong-language outputs", name, model or "?", task,
+                       seconds, count)
+    return True
 
 
 class ProviderRequestFailed(Exception):
@@ -264,6 +345,7 @@ def reset_provider_cache() -> None:
     _PROVIDERS_CACHE = None
     _RATE_LIMITED_PROVIDERS.clear()
     _COOLDOWN_UNTIL.clear()
+    _LANG_STRIKES.clear()
 
 
 # --------------------------------------------------------------------------- #
@@ -1039,7 +1121,8 @@ def translate_content(text: str, task: str = "general") -> Dict[str, Any]:
     text = (text or "").strip()
     if not text:
         return {"translated_hi": "", "passed": False, "confidence": 0.0,
-                "provider": "none", "issues": ["empty input"]}
+                "provider": "none", "issues": ["empty input"],
+                "failure_class": FAILURE_UNKNOWN}
 
     # Cache hit?
     key = _cache_key(text, task)
@@ -1056,26 +1139,41 @@ def translate_content(text: str, task: str = "general") -> Dict[str, Any]:
             "confidence": 0.0,
             "provider": "none",
             "issues": ["no providers configured"],
+            "failure_class": FAILURE_NO_PROVIDERS,
         }
         _CACHE.put(key, result)
         return result
 
     system, user = _build_prompt(text, task)
     provider_issues: List[str] = []
-    result = _translate_with(providers, text, task, key, system, user, provider_issues)
-    if result is None and _wait_for_cooldown(providers):
-        provider_issues = []
+    try:
         result = _translate_with(providers, text, task, key, system, user, provider_issues)
+        if result is None and _wait_for_cooldown(providers):
+            provider_issues = []
+            result = _translate_with(providers, text, task, key, system, user, provider_issues)
+    except _LocalBudgetDenied as exc:
+        logger.warning("[Translator] local stage AI budget exhausted; returning "
+                       "untranslated (%s)", exc)
+        return {
+            "translated_hi": "",
+            "passed": False,
+            "confidence": 0.0,
+            "provider": "local-budget-denied",
+            "issues": [LOCAL_BUDGET_ISSUE],
+            "failure_class": FAILURE_LOCAL_DEADLINE,
+        }
     if result is not None:
         return result
 
     # All providers failed
+    issues = provider_issues or ["no usable providers available"]
     result = {
         "translated_hi": "",
         "passed": False,
         "confidence": 0.0,
         "provider": "all-failed",
-        "issues": provider_issues or ["no usable providers available"],
+        "issues": issues,
+        "failure_class": classify_translation_failure(issues),
     }
     _CACHE.put(key, result)
     return result
@@ -1092,8 +1190,7 @@ def _translate_with(providers, text, task, key, system, user, provider_issues):
         if router is not None:
             left = router.ai_time_left()
             if left is not None and left <= 0:
-                provider_issues.append("stage AI time budget used")
-                return None
+                raise _LocalBudgetDenied(f"stage AI time budget used (left={left:.1f}s)")
             if not router.provider_ready(name):
                 # Shared health: cooled down by the router / an earlier stage.
                 logger.info("[Translator] skipping %s (cooled down in shared provider health)", name)
@@ -1191,8 +1288,11 @@ def _translate_with(providers, text, task, key, system, user, provider_issues):
                         hindi, passed = fixed, True
                         conf = min(retry_conf, REPAIRED_CONFIDENCE_CAP)
                         issues, repaired = [], swapped
+            wrong_lang = _note_language_quality(name, live.get("model", ""), task,
+                                                [] if passed else issues)
             detail = ("acronym auto-repair: " + ",".join(repaired)) if repaired else (
-                "" if passed else "validation rejected")
+                "" if passed else
+                ("validation rejected: wrong-language" if wrong_lang else "validation rejected"))
             record_ai_usage(name, live.get("model", ""), f"translator:{task}", passed, detail)
             if passed:
                 result = {
@@ -1201,6 +1301,7 @@ def _translate_with(providers, text, task, key, system, user, provider_issues):
                     "confidence": round(conf, 3),
                     "provider": name,
                     "issues": [],
+                    "failure_class": "",
                     "repaired": repaired,
                 }
                 _CACHE.put(key, result)

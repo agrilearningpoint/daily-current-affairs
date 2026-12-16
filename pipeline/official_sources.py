@@ -78,6 +78,47 @@ TRUSTED_PUBLISHERS: Dict[str, str] = {
     "financial express": "Financial Express", "the financial express": "Financial Express",
     "moneycontrol": "Moneycontrol", "news18": "News18", "firstpost": "Firstpost",
     "live law": "LiveLaw", "livelaw": "LiveLaw", "bar and bench": "Bar and Bench",
+    "the new indian express": "The New Indian Express",
+    "new indian express": "The New Indian Express",
+    "newindianexpress": "The New Indian Express",
+    "moneycontrol.com": "Moneycontrol",
+    "scroll": "Scroll", "scroll.in": "Scroll",
+    "the wire": "The Wire", "thewire": "The Wire",
+    "cnbctv18": "CNBC TV18", "cnbc tv18": "CNBC TV18",
+    "bloomberg": "Bloomberg",
+    "tribuneindia": "The Tribune", "the tribune india": "The Tribune",
+}
+
+_TRUSTED_PUBLISHER_DOMAINS: Dict[str, str] = {
+    "reuters.com": "Reuters",
+    "thehindu.com": "The Hindu",
+    "indianexpress.com": "The Indian Express",
+    "newindianexpress.com": "The New Indian Express",
+    "hindustantimes.com": "Hindustan Times",
+    "timesofindia.indiatimes.com": "The Times of India",
+    "ndtv.com": "NDTV",
+    "indiatoday.in": "India Today",
+    "business-standard.com": "Business Standard",
+    "livemint.com": "Mint",
+    "economictimes.indiatimes.com": "Economic Times",
+    "thehindubusinessline.com": "BusinessLine",
+    "deccanherald.com": "Deccan Herald",
+    "tribuneindia.com": "The Tribune",
+    "theprint.in": "ThePrint",
+    "downtoearth.org.in": "Down To Earth",
+    "bbc.com": "BBC",
+    "bbc.co.uk": "BBC",
+    "aljazeera.com": "Al Jazeera",
+    "nytimes.com": "The New York Times",
+    "financialexpress.com": "Financial Express",
+    "moneycontrol.com": "Moneycontrol",
+    "news18.com": "News18",
+    "firstpost.com": "Firstpost",
+    "livelaw.in": "LiveLaw",
+    "barandbench.com": "Bar and Bench",
+    "scroll.in": "Scroll",
+    "thewire.in": "The Wire",
+    "cnbctv18.com": "CNBC TV18",
 }
 
 _SUFFIX_RE = re.compile(r"\s+[-–—|]\s+([^-–—|]{2,60})\s*$")
@@ -143,13 +184,31 @@ def official_origin(article: Dict[str, Any]) -> Optional[str]:
     return None
 
 
-def trusted_publisher(article: Dict[str, Any]) -> Optional[str]:
-    """Canonical trusted newsroom named by a Google News title suffix, or None."""
-    link_host = _host(str(article.get("link") or ""))
-    if "news.google." not in link_host and "news.google." not in _host(str(article.get("source_feed") or "")):
+def _trusted_domain(host: str) -> Optional[str]:
+    host = (host or "").lower().removeprefix("www.")
+    if not host:
         return None
-    suffix = title_suffix(str(article.get("title") or "")).lower().strip(" .")
-    return TRUSTED_PUBLISHERS.get(suffix)
+    for dom, pub in _TRUSTED_PUBLISHER_DOMAINS.items():
+        if host == dom or host.endswith("." + dom):
+            return pub
+    return None
+
+
+def trusted_publisher(article: Dict[str, Any]) -> Optional[str]:
+    """Canonical trusted newsroom named by Google News suffix, domain, or source_name."""
+    link_host = _host(str(article.get("link") or ""))
+    is_gnews = "news.google." in link_host or "news.google." in _host(str(article.get("source_feed") or ""))
+    if is_gnews:
+        suffix = title_suffix(str(article.get("title") or "")).lower().strip(" .")
+        if suffix in TRUSTED_PUBLISHERS:
+            return TRUSTED_PUBLISHERS[suffix]
+    dom_pub = _trusted_domain(link_host)
+    if dom_pub:
+        return dom_pub
+    src_name = str(article.get("source_name") or "").lower().strip(" .")
+    if src_name in TRUSTED_PUBLISHERS:
+        return TRUSTED_PUBLISHERS[src_name]
+    return None
 
 
 def strip_publisher_suffix(title: str) -> str:

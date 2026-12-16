@@ -93,7 +93,9 @@ class Agent:
         self.name = "STUDENT & DOMAIN RELEVANCE AGENT"
 
     def run(self):
-        import logging, os, re
+        import logging
+        import os
+        import re
         from pipeline.state import SCORED_DIR, data_path, read_json, write_json_atomic
         items = read_json(data_path(SCORED_DIR, self.job_id), {"items": []})["items"]
         BOOST = {"Agriculture": 20, "Banking & Finance": 20, "Government Schemes": 20, "Economy": 18,
@@ -192,10 +194,31 @@ class Agent:
         if len(keep) < min_relevant:
             self.context["stage_failed"] = f"only {len(keep)} student-relevant events (min {min_relevant} for {self.job_type})"
             raise RuntimeError(self.context["stage_failed"])
-        write_json_atomic(data_path(SCORED_DIR, self.job_id), {"items": keep})
+        kept_obj_ids = {id(i) for i in keep}
+        dropped = [i for i in items if id(i) not in kept_obj_ids]
+        drop_reasons: dict[str, int] = {}
+        demotion_details: dict[str, int] = {}
+        for d_item in dropped:
+            why = d_item.get("exam_demoted")
+            if why:
+                drop_reasons["exam_demoted"] = drop_reasons.get("exam_demoted", 0) + 1
+                demotion_details[str(why)] = demotion_details.get(str(why), 0) + 1
+            else:
+                drop_reasons["below_threshold"] = drop_reasons.get("below_threshold", 0) + 1
+        rejection_telemetry = {
+            "input": len(items),
+            "kept": len(keep),
+            "dropped": len(dropped),
+            "reasons": drop_reasons,
+            "demotion_details": demotion_details,
+        }
+        if dropped:
+            logging.info(f"[{self.name}] rejection_telemetry={rejection_telemetry}")
+        write_json_atomic(data_path(SCORED_DIR, self.job_id), {"items": keep, "rejection_telemetry": rejection_telemetry})
         self.context["relevant"] = len(keep)
         self.context["agri_items"] = agri_n
         self.context["banking_items"] = bank_n
+        self.context["rejection_telemetry"] = rejection_telemetry
         return self.context
 
     def verify(self):

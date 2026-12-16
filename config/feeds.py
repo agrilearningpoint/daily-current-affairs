@@ -15,8 +15,15 @@ from urllib.parse import quote
 # (display_name, feed_url, tier, category_hint)
 # tier1 means primary/official publisher feed; tier2 means editorial discovery.
 VERIFIED_RSS = [
+    # P7 (2026-12-01): icar.org.in/rss.xml measured HTTP 500 (67-byte HTML error
+    # page) for every UA tested, and the origin homepage also returns 500.  It is
+    # kept listed so the failure stays visible in reports and so a recovery is
+    # picked up automatically, but config/source_quality.json records it as
+    # evidence_profile "feed_dead" and registry_summary() lists it under
+    # feeds_measured_dead — it must not be counted as a live feed.
     ("ICAR", "https://icar.org.in/rss.xml", "tier1", "agriculture"),
     ("WHO News", "https://www.who.int/rss-feeds/news-english.xml", "tier1", "health"),
+    ("APEDA", "https://apeda.gov.in/rss.xml", "tier1", "agriculture"),
     # NOTE: this URL MUST stay byte-identical to the The Hindu entry in
     # config/sources.py (LEVEL_4_DISCOVERY). pipeline.source_registry dedupes
     # the merged registry by RSS URL; two different URLs for the same publisher

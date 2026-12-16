@@ -120,6 +120,7 @@ STAGE_TO_STATE: Dict[str, str] = {
     "06_news_importance":    "SCORED",
     "07_student_domain_relevance": "SCORED",
     "10_final_news_selection": "SELECTED",
+    "10b_article_fetch":       "SELECTED",
     "11_importance_memory":  "SELECTED",
     "12_content_editor":     "CONTENT_READY",
     "16_mcq_generator":      "MCQ_READY",

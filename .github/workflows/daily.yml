@@ -31,6 +31,11 @@ on:
         required: false
         type: boolean
         default: false
+      publish:
+        description: 'Send to Telegram. false = build + QA the PDF and upload it as an artifact, send nothing (review hold); a later publish=true run sends the same PDF'
+        required: false
+        type: boolean
+        default: true
       allow_fallback:
         description: 'Development preview only: allow dictionary fallback (production remains strict)'
         required: false
@@ -66,6 +71,8 @@ env:
   # --- PDF content policy (single documented source: docs/pdf-design.md) -------
   # A production daily edition is a complete study pack, not a short update.
   # The hard QA range prevents both thin and unreasonably long PDFs.
+  PDF_PAGE_SIZE: "A4"
+  ALP_PDF_GALLERY: "0"
   PDF_QA_TARGET_PAGES: "15"
   PDF_QA_MIN_PAGES: "15"
   PDF_QA_MAX_PAGES: "45"
@@ -269,6 +276,9 @@ jobs:
           ALP_STAGE_GATES: ${{ github.event_name == 'schedule' && '12_content_editor=05:00,16_mcq_generator=05:25,18_pdf_design=05:40' || '' }}
           ALP_TRANSLATION_WAIT_BUDGET: "300"
           ALP_ALLOW_EDITION_REVISION: ${{ github.event.inputs.allow_revision == 'true' && '1' || '0' }}
+          # publish=false (manual dispatch only) parks the edition before 22_telegram_publisher.
+          # Fail closed on manual dispatch unless publish explicitly evaluates to 'true'.
+          ALP_HOLD_PUBLISH: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.publish != 'true' && '1' || '0' }}
           # Scheduled runs have no inputs -> '0' (strict). Only an explicit dispatch opts in.
           ALP_ALLOW_FALLBACK_TRANSLATION: ${{ github.event.inputs.allow_fallback == 'true' && '1' || '0' }}
           PDF_QA_MIN_HINDI_PCT: "3.0"

@@ -603,3 +603,65 @@ def test_pdf_render_monthly_tail_blocks_and_oneliners_clean_pagination(tmp_path)
                 assert "1." in txt, f"Orphan IMPORTANT ONE-LINERS heading on page {idx}"
     finally:
         doc.close()
+
+
+def test_stage19_dangling_check_allows_cross_page_wrap_but_rejects_real_dangling(tmp_path):
+    import importlib
+    from reportlab.lib.pagesizes import A4
+    from reportlab.pdfgen import canvas
+    from src.generate_pdf import FONT_SEMI
+
+    qa_mod = importlib.import_module("agents.19_pdf_qa")
+
+    def _run_rendered_2page(name: str, p1_line: str, p2_line: str):
+        pdf_path = tmp_path / name
+        c = canvas.Canvas(str(pdf_path), pagesize=A4)
+        c.setFont(FONT_SEMI, 12)
+        c.drawString(40, 800, "Story 1: Test bilingual verification fixture.")
+        c.drawString(40, 120, p1_line)
+        c.drawString(40, 40, "AGRI LEARNING POINT  |  MONTHLY CURRENT AFFAIRS")
+        c.drawString(40, 26, "Page 1 of 2")
+        c.showPage()
+        c.setFont(FONT_SEMI, 12)
+        c.drawString(40, 780, p2_line)
+        c.drawString(40, 40, "AGRI LEARNING POINT  |  MONTHLY CURRENT AFFAIRS")
+        c.drawString(40, 26, "Page 2 of 2")
+        c.showPage()
+        c.save()
+        doc = qa_mod.open_pdf_document(pdf_path)
+        txt = "\n".join((p.get_text("text") or "") for p in doc)
+        doc.close()
+        rep = qa_mod.QAReport(pdf_path=str(pdf_path), checked_at="2026-12-16T00:00:00Z")
+        qa_mod._check_truncated_dangling_sentences(txt, rep)
+        return [i.code for i in rep.issues]
+
+    assert "truncated_dangling_sentence" not in _run_rendered_2page(
+        "a_split_wrap.pdf",
+        "रिपोर्ट ने कहा, जिसमें एशिया, यूएस और यूरोप के वर्तमान और",
+        "पूर्व सुरक्षा एवं खुफिया अधिकारियों के बयानों का हवाला दिया गया है।",
+    )
+    assert "truncated_dangling_sentence" not in _run_rendered_2page(
+        "b_clean_end.pdf",
+        "सरकार ने यह कार्य समय पर पूरा किया।",
+        "Static GK | स्थैतिक सामान्य ज्ञान",
+    )
+    assert "truncated_dangling_sentence" in _run_rendered_2page(
+        "c_incomplete.pdf",
+        "रिपोर्ट ने कहा, जिसमें एशिया, यूएस और यूरोप के वर्तमान और",
+        "Static GK | स्थैतिक सामान्य ज्ञान",
+    )
+    assert "truncated_dangling_sentence" not in _run_rendered_2page(
+        "d_ke_lie_cont.pdf",
+        "सरकार ने किसानों के",
+        "लिए नई योजना शुरू की।",
+    )
+    assert "truncated_dangling_sentence" in _run_rendered_2page(
+        "d_ke_lie_stub.pdf",
+        "सरकार ने किसानों के",
+        "लिए।",
+    )
+    assert "truncated_dangling_sentence" in _run_rendered_2page(
+        "e_incomplete_ke.pdf",
+        "सरकार ने किसानों के",
+        "Static GK | स्थैतिक सामान्य ज्ञान",
+    )

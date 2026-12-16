@@ -77,6 +77,7 @@ DAILY_STAGES: list[tuple[str, str, bool]] = [
     ("06_news_importance",            "agents/06_news_importance.py",             True),
     ("07_student_domain_relevance",   "agents/07_student_domain_relevance.py",    True),
     ("10_final_news_selection",       "agents/10_final_news_selection.py",        True),
+    ("10b_article_fetch",             "agents/10b_article_fetch.py",              True),
     ("11_importance_memory",          "agents/11_importance_memory.py",           True),
     ("12_content_editor",             "agents/12_content_editor.py",              True),
     ("16_mcq_generator",              "agents/16_mcq_generator.py",               True),
@@ -542,6 +543,13 @@ def execute_job(job_type: str, date_str: str | None) -> int:
     job_id = ctx["ALP_JOB_ID"]
     stages = STAGES_BY_TYPE[job_type]
 
+    from pipeline.publication import resolve_publish_hold
+    hold_active, hold_error = resolve_publish_hold()
+    if hold_error:
+        log_err(f"job '{job_id}' blocked: {hold_error}")
+        update_job(job_id, status="failed", error=hold_error, record_attempt=False)
+        return 1
+
     previous = load_jobs_state().get(job_id, {})
     same_mode = previous.get("dry_run") == (os.getenv("DRY_RUN", "0") == "1")
     names = [name for name, _, _ in stages]
@@ -549,7 +557,7 @@ def execute_job(job_type: str, date_str: str | None) -> int:
     # with explicit revision approval rebuilds from scratch and parks before the
     # publisher; the later publish=true + allow_revision run sends that exact PDF.
     revision_review = (previous.get("status") == "success" and not previous.get("dry_run")
-                       and os.getenv("ALP_HOLD_PUBLISH", "0") == "1"
+                       and hold_active
                        and os.getenv("ALP_ALLOW_EDITION_REVISION", "0") == "1")
     if revision_review:
         log(f"job '{job_id}' already published — revision review approved, rebuilding from the first stage")
@@ -593,7 +601,7 @@ def execute_job(job_type: str, date_str: str | None) -> int:
     resume_from = resolve_resume_stage(job_id, stages)
     if revision_review:
         resume_from = None
-    if os.getenv("ALP_HOLD_PUBLISH", "0") == "1" and previous.get("publish_hold") == "review":
+    if hold_active and previous.get("publish_hold") == "review":
         # Another review run of a held edition rebuilds from scratch so the
         # reviewer sees what the current code produces.
         resume_from = None
@@ -696,7 +704,7 @@ def execute_job(job_type: str, date_str: str | None) -> int:
                     save_jobs_state(state)
                 return 1
 
-        if name in _PUBLISH_GATED_STAGES and os.getenv("ALP_HOLD_PUBLISH", "0") == "1":
+        if name in _PUBLISH_STAGES and (hold_active or hold_error):
             # Review hold (workflow_dispatch publish=false): build + QA the PDF,
             # keep checkpoints, send nothing. A later publish=true run resumes
             # here and sends the exact reviewed PDF. The watchdog never

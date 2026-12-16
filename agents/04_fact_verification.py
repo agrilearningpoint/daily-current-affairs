@@ -601,9 +601,29 @@ def main() -> int:
     passed = [v for v in verified if v["is_verified"]]
     rejected = [v for v in verified if not v["is_verified"]]
 
+    rej_reasons: Counter = Counter()
+    rej_sources: Counter = Counter()
+    for r in rejected:
+        src = str(r.get("source_name") or "unknown")
+        rej_sources[src] += 1
+        flags = set(r.get("flags") or [])
+        if "independent_source_verification_missing" in flags:
+            rej_reasons["missing_provenance"] += 1
+        elif r.get("confidence_score", 0.0) < MIN_CONFIDENCE_THRESHOLD:
+            rej_reasons["low_confidence"] += 1
+        else:
+            rej_reasons["other"] += 1
+    rejection_telemetry = {
+        "total": len(verified),
+        "passed": len(passed),
+        "rejected": len(rejected),
+        "crashed": failed,
+        "reasons": dict(rej_reasons),
+        "top_rejected_sources": dict(rej_sources.most_common(10)),
+    }
     logger.info(
-        "Verification complete in %.1fs | %d total | %d passed | %d rejected | %d crashed",
-        elapsed, len(verified), len(passed), len(rejected), failed,
+        "Verification complete in %.1fs | %d total | %d passed | %d rejected | %d crashed | reasons=%s",
+        elapsed, len(verified), len(passed), len(rejected), failed, dict(rej_reasons),
     )
 
     # Summary stats
@@ -632,12 +652,12 @@ def main() -> int:
         )
         # Emit whatever we have so downstream can inspect, but exit non-zero
         from pipeline.agent_context import get_context
-        atomic_write_json(get_context().output_path("verified"), {"items": passed})
+        atomic_write_json(get_context().output_path("verified"), {"items": passed, "rejection_telemetry": rejection_telemetry})
         return 1
 
     from pipeline.agent_context import get_context
     output_file = get_context().output_path("verified")
-    atomic_write_json(output_file, {"items": passed})
+    atomic_write_json(output_file, {"items": passed, "rejection_telemetry": rejection_telemetry})
     logger.info("✔ Fact verification completed: %d items → %s", len(passed), output_file)
     return 0
 

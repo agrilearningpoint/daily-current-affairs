@@ -293,6 +293,21 @@ class Agent:
             raise RuntimeError(error_msg)
 
         renumber_mcqs(valid_mcqs)
+        # Sanitize MCQ prose fields against untrusted markup / dangling fragments
+        from pipeline.content_sanitizer import strip_untrusted_markup, repair_dangling_sentence
+        for m in valid_mcqs:
+            if not isinstance(m, dict):
+                continue
+            for qk in ("question_en", "question_hi", "explanation_en", "explanation_hi"):
+                val = str(m.get(qk) or "").strip()
+                if val:
+                    cleaned = strip_untrusted_markup(val)
+                    if qk.startswith("explanation_"):
+                        cleaned = repair_dangling_sentence(cleaned, drop_if_unrepairable=False) or cleaned
+                    m[qk] = cleaned
+            for ok in ("options", "options_hi"):
+                if isinstance(m.get(ok), list):
+                    m[ok] = [strip_untrusted_markup(str(o or "")) for o in m[ok]]
         # Spread the keyed answer over A-E (generators tend to put it first);
         # seeded by job date + question index so re-runs are identical.
         from pipeline.mcq_quality import balance_answer_positions, letter_spread

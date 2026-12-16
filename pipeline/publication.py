@@ -10,6 +10,26 @@ def positive_message_id(value):
     return type(value) is int and value > 0
 
 
+def resolve_publish_hold(env=None):
+    """Parse ALP_HOLD_PUBLISH fail-closed.
+
+    Returns (hold_active: bool, error: str | None).
+    Unrecognized/malformed values fail closed (hold_active=True, error=...) so
+    contradictory configuration never silently dispatches to Telegram.
+    """
+    import os
+    source = os.environ if env is None else env
+    raw = source.get("ALP_HOLD_PUBLISH")
+    if raw is None:
+        return False, None
+    norm = str(raw).strip().lower()
+    if norm in {"", "0", "false", "no"}:
+        return False, None
+    if norm in {"1", "true", "yes"}:
+        return True, None
+    return True, f"invalid ALP_HOLD_PUBLISH={raw!r}; failing closed to block Telegram publication"
+
+
 def records_at(path: Path):
     """Missing ledgers are empty; malformed existing ledgers must fail closed."""
     if not path.exists():

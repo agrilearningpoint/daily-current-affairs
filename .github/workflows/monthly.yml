@@ -199,6 +199,7 @@ jobs:
           # Period editions reuse only verified, AI-reviewed daily items: no fallback, no re-polish.
           ALP_ALLOW_FALLBACK_TRANSLATION: "0"
           ALP_DISABLE_POLISH: "1"
+          PDF_PAGE_SIZE: "A4"
           PDF_QA_MAX_PAGES: "160"
         run: |
           DATE="$EDITION_DATE"

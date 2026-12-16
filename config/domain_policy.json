@@ -1,0 +1,49 @@
+{
+  "_comment": [
+    "P6 article-fetcher domain policy (pipeline/article_fetcher.py::load_domain_policy).",
+    "tier-3 sources are fetch-denied unless justified here (master prompt Part 2:",
+    "T3 justified-only). The tiers below are publisher DOMAINS reached after Google",
+    "News redirect resolution; their tier-3 label is an artifact of arriving through",
+    "discovery search feeds (registry src-63/src-64 etc.), not a credibility judgment.",
+    "robots.txt was verified per domain on 2026-12-01 before inclusion; domains whose",
+    "robots.txt returned 403 (moneycontrol.com, ndtv.com, financialexpress.com) are",
+    "deliberately ABSENT (RFC 9309: treat as disallow-all). denys win over everything."
+  ],
+  "deny": [],
+  "t3_allow": {
+    "timesofindia.indiatimes.com": {
+      "reason": "mainstream national daily (Times of India); robots.txt allows article paths (verified 2026-12-01); stories arrive tier-3 only via Google News discovery feeds"
+    },
+    "thehindu.com": {
+      "reason": "mainstream national daily (The Hindu); robots.txt allows article paths (verified 2026-12-01); direct feed copy is already tier-2, this covers discovery-fed duplicates"
+    },
+    "hindustantimes.com": {
+      "reason": "mainstream national daily (Hindustan Times); robots.txt publishes no wildcard disallow (verified 2026-12-01)"
+    },
+    "indiatoday.in": {
+      "reason": "mainstream national news magazine (India Today); robots.txt 'Allow: /' (verified 2026-12-01)"
+    },
+    "cnbctv18.com": {
+      "reason": "mainstream business/economy broadcaster (CNBC TV18); robots.txt 'Allow: /' (verified 2026-12-01); economy stories feed the AgriEcon/Banking MCQ subjects"
+    }
+  },
+  "per_domain_max": {
+    "pib.gov.in": 16
+  },
+  "_per_domain_max_comment": [
+    "P7 owner-approved decision D-1 (2026-12-01). Measured in the P7 dry-run:",
+    "19 stories were denied 'domain_cap', 18 of them resolved pib.gov.in links",
+    "refused by the global max_per_domain=8. PIB is now the single most productive",
+    "source (18 of 30 resolved Google News redirects, 6 FULL bodies at 1302-3000",
+    "chars, q 0.51-0.69) because its robots.txt 403 was fixed by the P7 User-Agent",
+    "change and its <form>-wrapped body by the P7 extraction fix. The cap of 8 was",
+    "set when PIB bodies could not be fetched at all. 16 lets a normal day's PIB",
+    "output through while every other domain keeps max_per_domain=8.",
+    "This override only changes how many stories are PLANNED per domain; politeness",
+    "(concurrency 4, per-domain interval 1.0 s, robots crawl-delay) and the global",
+    "max_stories budget are unchanged. A malformed or non-positive value fails safe",
+    "back to max_per_domain (pipeline/article_fetcher.py::_domain_cap).",
+    "NOTE: this key was declared in DEFAULT_DOMAIN_POLICY but never consulted until",
+    "P7 wired it into _plan_fetches - before this change it was dead config."
+  ]
+}

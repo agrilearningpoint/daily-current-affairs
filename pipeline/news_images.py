@@ -187,6 +187,10 @@ def process_image_bytes(data: bytes, dest: Path, *, min_width: Optional[int] = N
 
 
 def _item_page_url(item: Dict[str, Any]) -> str:
+    ev = item.get("article_evidence") if isinstance(item.get("article_evidence"), dict) else {}
+    ev_url = str(ev.get("source_url") or "").strip()
+    if ev_url.lower().startswith(("http://", "https://")) and not _is_gnews(ev_url):
+        return ev_url
     src = item.get("source") if isinstance(item.get("source"), dict) else {}
     for cand in (src.get("url"), item.get("source_url"), item.get("link")):
         if cand and str(cand).lower().startswith(("http://", "https://")):
@@ -425,6 +429,9 @@ def candidate_sources(item: Dict[str, Any], fetch: Callable[..., Tuple[int, str,
     try:
         name = _source_name(item)
         add(str(item.get("image_url") or "").strip(), name, "feed")
+        ev = item.get("article_evidence") if isinstance(item.get("article_evidence"), dict) else {}
+        if ev.get("image_url"):
+            add(str(ev.get("image_url") or "").strip(), name, "og")
         page = _item_page_url(item)
         if page and _is_gnews(page):
             if budget is None or not budget.exhausted():
