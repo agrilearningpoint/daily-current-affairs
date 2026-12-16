@@ -283,7 +283,12 @@ def audit_edition_hindi(
         for j, opt_hi in enumerate(opts_hi if isinstance(opts_hi, list) else []):
             opt_en = opts_en[j] if isinstance(opts_en, list) and j < len(opts_en) else ""
             _audit(f"mcq:{mid}:opt_{j}", opt_en, opt_hi, allow_blank=True)
-        _audit(f"mcq:{mid}:explanation_hi", m.get("explanation_en"), m.get("explanation_hi"), allow_blank=True)
+        _audit(
+            f"mcq:{mid}:explanation_hi",
+            m.get("explanation_en"),
+            m.get("explanation_hi"),
+            allow_blank=not bool(str(m.get("explanation_en") or "").strip()),
+        )
 
     return {
         "passed": critical_count == 0,

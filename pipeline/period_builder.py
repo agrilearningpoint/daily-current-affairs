@@ -951,7 +951,6 @@ def fact_line_ok(en: str) -> bool:
 def _line_dropped(en: str, day: str, period: Optional[Tuple[str, str]], blocked: List[re.Pattern]) -> str:
     """Why a revision line is not printed ("" = keep)."""
     from pipeline.exam_relevance import drop_reason
-    from pipeline.fact_consistency import has_critical_contradictions
     from pipeline.freshness import period_stale_reason
     if any(b.search(en) for b in blocked):
         return "blocklisted"
@@ -1977,9 +1976,13 @@ def _sanitize_legacy_story_fields(stories: List[Dict[str, Any]], hindi: PeriodHi
     from pipeline.content_sanitizer import is_dangling_sentence, repair_dangling_sentence
     from pipeline.hindi_editor import edit_hindi_text, review_hindi_line
 
+    retained_count = 0
     repaired_count = 0
     cleared_count = 0
+    unresolved_fields: List[Dict[str, str]] = []
     for s in stories:
+        eid = str(s.get("event_id") or "")
+        story_unresolved: List[str] = []
         # Clean summary_pairs & build a complete Hindi fallback text from verified pairs
         clean_hi_from_pairs = " ".join(
             str(p.get("hi") or "").strip()
@@ -2016,12 +2019,20 @@ def _sanitize_legacy_story_fields(stories: List[Dict[str, Any]], hindi: PeriodHi
                     s[hi_key] = clean_hi_from_pairs
                     repaired_count += 1
                 else:
-                    # Do not keep broken half-sentence Hindi; let complete summary_pairs stand alone.
-                    s[hi_key] = clean_hi_from_pairs if (hi_key == "summary_hi" and can_use_pairs and clean_hi_from_pairs) else ""
-                    cleared_count += 1
+                    # Do not keep broken half-sentence Hindi; mark explicitly unresolved.
+                    if hi_key == "summary_hi" and can_use_pairs and clean_hi_from_pairs:
+                        s[hi_key] = clean_hi_from_pairs
+                        repaired_count += 1
+                    else:
+                        s[hi_key] = ""
+                        cleared_count += 1
+                        story_unresolved.append(hi_key)
+                        unresolved_fields.append({"event_id": eid, "field": hi_key})
             elif fixed != raw_hi:
                 s[hi_key] = fixed
                 repaired_count += 1
+            else:
+                retained_count += 1
 
         kps_hi = s.get("key_points_hi")
         if isinstance(kps_hi, list):
@@ -2029,15 +2040,22 @@ def _sanitize_legacy_story_fields(stories: List[Dict[str, Any]], hindi: PeriodHi
             cleaned_kps_hi: List[str] = []
             for idx, line in enumerate(kps_hi):
                 en_ref = str(kps_en[idx]) if idx < len(kps_en) else ""
-                val = edit_hindi_text(str(line or "").strip(), en_ref)
+                raw_kp = str(line or "").strip()
+                val = edit_hindi_text(raw_kp, en_ref)
                 if not val:
                     continue
                 if val.endswith("…") or is_dangling_sentence(val) or review_hindi_line(en_ref, val).get("critical"):
                     val = repair_dangling_sentence(val, drop_if_unrepairable=True)
                     if not val or is_dangling_sentence(val) or review_hindi_line(en_ref, val).get("critical"):
                         cleared_count += 1
+                        story_unresolved.append(f"key_points_hi[{idx}]")
+                        unresolved_fields.append({"event_id": eid, "field": f"key_points_hi[{idx}]"})
                         continue
                     repaired_count += 1
+                elif val != raw_kp:
+                    repaired_count += 1
+                else:
+                    retained_count += 1
                 cleaned_kps_hi.append(val)
             if not cleaned_kps_hi and clean_hi_from_pairs:
                 cleaned_kps_hi = [
@@ -2047,23 +2065,51 @@ def _sanitize_legacy_story_fields(stories: List[Dict[str, Any]], hindi: PeriodHi
                 ]
             s["key_points_hi"] = cleaned_kps_hi
 
-    if repaired_count or cleared_count:
-        qa["legacy_hindi_repaired"] = repaired_count
-        qa["legacy_hindi_cleared"] = cleared_count
+        if story_unresolved:
+            s["hindi_unresolved_fields"] = story_unresolved
+
+    qa["legacy_hindi_retained"] = retained_count
+    qa["legacy_hindi_repaired"] = repaired_count
+    qa["legacy_hindi_unresolved"] = cleared_count
+    qa["legacy_hindi_cleared"] = cleared_count
+    if unresolved_fields:
+        qa["legacy_unresolved_details"] = unresolved_fields
 
 
-def _sanitize_legacy_mcqs(mcqs: List[Dict[str, Any]]) -> None:
-    """Ensure legacy MCQ Hindi fields have clean postpositions and no dangling tails."""
+def _sanitize_legacy_mcqs(mcqs: List[Dict[str, Any]], qa: Optional[Dict[str, Any]] = None) -> None:
+    """Ensure legacy MCQ Hindi fields have clean postpositions and no dangling tails.
+    Rejects MCQs whose required Hindi question or explanation cannot be repaired."""
     from pipeline.content_sanitizer import is_dangling_sentence, repair_dangling_sentence
     from pipeline.hindi_editor import edit_edition_hindi
 
     edit_edition_hindi(None, mcqs)
+    kept: List[Dict[str, Any]] = []
+    rejected_mcqs = 0
     for m in mcqs:
-        for hk, ek in (("explanation_hi", "explanation_en"),):
+        drop_reason = ""
+        for hk, ek in (("question_hi", "question_en"), ("explanation_hi", "explanation_en")):
             val = str(m.get(hk) or "").strip()
+            en_val = str(m.get(ek) or "").strip()
             if val and (val.endswith("…") or is_dangling_sentence(val)):
                 repaired = repair_dangling_sentence(val, drop_if_unrepairable=True)
-                m[hk] = repaired if repaired and not is_dangling_sentence(repaired) else ""
+                if repaired and not is_dangling_sentence(repaired) and has_devanagari(repaired):
+                    m[hk] = repaired
+                else:
+                    m[hk] = ""
+                    val = ""
+            if en_val and (not val or not has_devanagari(val)):
+                drop_reason = f"missing_or_unresolved_{hk}"
+                break
+        if drop_reason:
+            rejected_mcqs += 1
+            continue
+        kept.append(m)
+    if rejected_mcqs:
+        mcqs[:] = kept
+        for idx, m in enumerate(mcqs, 1):
+            m["q_num"] = idx
+    if qa is not None:
+        qa["rejected_mcqs"] = qa.get("rejected_mcqs", 0) + rejected_mcqs
 
 
 def build_period(job_type: str, job_date: str, editions: List[Dict[str, Any]],
@@ -2113,7 +2159,7 @@ def build_period(job_type: str, job_date: str, editions: List[Dict[str, Any]],
         s["summary_pairs"] = _bilingual_pairs(s, hindi, qa)
         _attach_static_gk(s, first_mcq, seen_gk, filler, seen_orgs)
     _sanitize_legacy_story_fields(stories, hindi, qa)
-    _sanitize_legacy_mcqs(mcqs)
+    _sanitize_legacy_mcqs(mcqs, qa)
     from pipeline.fact_consistency import has_critical_contradictions
     mcqs_by_eid: Dict[str, List[Dict[str, Any]]] = {}
     for m in mcqs:
@@ -2141,6 +2187,11 @@ def build_period(job_type: str, job_date: str, editions: List[Dict[str, Any]],
     from pipeline.hindi_editor import audit_edition_hindi
     edition_hi_audit = audit_edition_hindi({"items": stories}, mcqs)
     qa["edition_hindi_audit"] = edition_hi_audit
+    if not edition_hi_audit.get("passed", True):
+        qa["passed"] = False
+        qa["warnings"].append(
+            f"edition_hindi_audit failed with {edition_hi_audit.get('critical_count', 0)} critical issue(s)"
+        )
     for w in qa["warnings"]:
         print(f"[period-qa] WARNING {w}")
     if not qa["passed"] and os.getenv("DRY_RUN", "0") == "1":
@@ -2149,7 +2200,8 @@ def build_period(job_type: str, job_date: str, editions: List[Dict[str, Any]],
               f"lack clean Hindi (would fail a live edition)")
     elif not qa["passed"]:
         raise ValueError(f"{job_type} {job_date}: {qa['bullets_missing_hi']} of {qa['bullets_expected']} story "
-                         f"bullets have no clean Hindi ({qa['missing_ratio']:.0%} > allowed); edition not built")
+                         f"bullets have no clean Hindi ({qa['missing_ratio']:.0%} > allowed), "
+                         f"edition_hindi_audit={edition_hi_audit.get('passed')}; edition not built")
     start, end = dates[0], dates[-1]
     if job_type == "weekly":
         title_range = f"{_fmt(start, False)} – {_fmt(end, True)}"
