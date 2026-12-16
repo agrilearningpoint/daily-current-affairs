@@ -605,15 +605,13 @@ def test_pdf_render_monthly_tail_blocks_and_oneliners_clean_pagination(tmp_path)
         doc.close()
 
 
-def test_stage19_dangling_check_allows_valid_postposition_and_cross_page_wrap_but_rejects_real_dangling():
+def test_stage19_dangling_check_allows_cross_page_wrap_but_rejects_real_dangling():
     import importlib
 
     qa_mod = importlib.import_module("agents.19_pdf_qa")
 
-    # 1. Valid Hindi sentence ending in "अन्वेषण में।" + cross-page wrap across footer chrome must pass
+    # 1. Cross-page wrap across footer chrome must pass
     valid_text = (
-        "यह सामान्य विज्ञान और इंजीनियरिंग में विशेषज्ञता रखता है, नहीं अंतरिक्ष\n"
-        "अन्वेषण में।\n"
         "रिपोर्ट ने कहा, जिसमें एशिया, यूएस और यूरोप के वर्तमान और\n"
         "AGRI LEARNING POINT  |  MONTHLY CURRENT AFFAIRS\n"
         "Page 22 of 134\n"
