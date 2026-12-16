@@ -257,6 +257,41 @@ class Agent:
         dropped = built["dropped"]
         promoted = built["promoted"]
         reserves = built["reserves_left"]
+
+        # Programmatic 85/5/5/5 category distribution (Current Affairs / Static GK / Agriculture / Quick Bites)
+        distribution_report = {}
+        if os.getenv("ALP_MCQ_DISTRIBUTION_85_5_5_5", "1") == "1":
+            try:
+                from pipeline.mcq_distribution import enforce_mcq_distribution
+                try:
+                    goal_n = int(os.getenv("ALP_TARGET_MCQS_DAILY", str(len(mcqs))) or len(mcqs))
+                except ValueError:
+                    goal_n = len(mcqs)
+                target_n = min(max(len(mcqs), min(2 * max(len(final_items), 1), goal_n)), max(len(mcqs), goal_n))
+
+                def _dist_valid(cand, ci, sq):
+                    if _qkey(cand.get("question_en")) in sq:
+                        return False
+                    ok_v, _ = validate_mcqs([cand], [ci])
+                    if not ok_v:
+                        return False
+                    verdict = examine_mcq(cand, ci, blind_verify=False)
+                    return bool(verdict.get("passed", True))
+
+                mcqs, final_items, reserves, distribution_report = enforce_mcq_distribution(
+                    mcqs,
+                    final_items,
+                    reserves,
+                    target_total=target_n,
+                    evidence_fn=_evidence_text,
+                    candidates_fn=lambda ci, ev: candidates_for_item(ci, ev, pools, items + reserves_all, None, variant_ctx),
+                    validator_fn=_dist_valid,
+                    qkey_fn=_qkey,
+                )
+                logging.info(f"[{self.name}] MCQ distribution (85/5/5/5): {distribution_report.get('actual_counts')} vs target {distribution_report.get('target_counts')}")
+            except Exception as exc:
+                logging.warning(f"[{self.name}] MCQ 85/5/5/5 distribution skipped: {exc}")
+
         self.context["mcq_history_recent"] = len(recent)
         if recent:
             logging.info(f"[{self.name}] MCQ history: {len(recent)} question(s) from earlier editions skipped")
@@ -341,6 +376,9 @@ class Agent:
             "content_grounding_drops": len(dropped) - provider_outage_drops,
             "dropped_no_mcq": dropped,
         }
+        if distribution_report:
+            content["mcq_distribution"] = distribution_report
+            self.context["mcq_distribution"] = distribution_report
         refresh_content_summaries(content)
         write_json_atomic(content_path, content)
 

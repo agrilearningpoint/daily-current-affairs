@@ -713,7 +713,7 @@ _RETIRED_MODELS = {
 # Providers whose catalogue lists many paid / unverified endpoints: keep strictly
 # on the reviewed preference list. OpenRouter uses _FREE_ONLY live discovery, and
 # NVIDIA dynamically picks active instruct/text NIM models via live discovery.
-_PREFERRED_ONLY = {"huggingface", "llm7", "cohere", "pollinations", "siliconflow", "openai"}
+_PREFERRED_ONLY = {"huggingface", "llm7", "cohere", "pollinations", "siliconflow", "openai", "mistral"}
 # Free-only providers: never select a model that bills per token.
 _FREE_ONLY = {"openrouter"}
 # Providers whose /models listing is not usable for discovery (non-OpenAI shape,
@@ -723,7 +723,8 @@ _FREE_ONLY = {"openrouter"}
 _NO_DISCOVERY = {"llm7", "cohere", "pollinations"}
 _NON_TEXT_MODEL = re.compile(
     r"(?:embed|rerank|guard|safety|moderation|vision|-vl|pixtral|voxtral|shield|audio|image|tts|transcribe|"
-    r"whisper|live|lyria|veo|robotics|omni|parse|reward|ocr|clip|orpheus|detector)",
+    r"whisper|live|lyria|veo|robotics|omni|parse|reward|ocr|clip|orpheus|detector|"
+    r"code-fim|-code-|codestral|devstral|leanstral|magistral)",
     re.I,
 )
 
@@ -843,7 +844,7 @@ def _rotation_order(provider: Provider, live: List[str]) -> List[str]:
         # Append extra live free text models so a provider never exhausts all models prematurely.
         extras = sorted(m for m in live if m not in order and _is_candidate_text_model(provider.name, m))
         for model in extras:
-            if len(order) >= 12:
+            if len(order) >= 6:
                 break
             order.append(model)
     return order

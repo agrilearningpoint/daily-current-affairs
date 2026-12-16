@@ -2,24 +2,16 @@ name: Daily News Pipeline
 
 on:
   schedule:
-    # GitHub cron is best-effort (2026-11-03: the 04:05 IST cron fired at 09:09 IST),
-    # so several idempotent triggers are used. Every run resolves the same IST
-    # edition date, resumes from checkpoints, and a completed edition is a no-op.
-    # Daily Morning Schedule (Asia/Kolkata):
-    # - 04:00 AM IST (22:30 UTC): Daily pipeline starts (collect -> verify -> dedup -> editorial -> MCQ -> PDF -> QA)
-    # - 04:30-05:40 AM IST: Staged verification, bilingual curation, MCQ, and PDF QA catch-up waves
-    # - 06:00-07:00 AM IST (00:30-01:30 UTC): Verified Telegram publishing & delivery catch-up window
-    - cron: "30 22 * * *"   # 04:00 IST — Daily pipeline start (collection -> verification -> editorial -> MCQ)
-    - cron: "0 23 * * *"    # 04:30 IST — Verification, dedup & classification catch-up wave
-    - cron: "30 23 * * *"   # 05:00 IST — Bilingual editorial & MCQ generation wave
-    - cron: "55 23 * * *"   # 05:25 IST — MCQs, revision facts & Static GK readiness
-    - cron: "10 0 * * *"    # 05:40 IST — PDF magazine design & Stage 19 QA readiness
-    # Publish window (06:00-07:00 IST): resumes the QA-verified edition and sends it;
-    # also builds from scratch if earlier triggers were delayed by GitHub Actions.
-    - cron: "30 0 * * *"    # 06:00 IST
-    - cron: "50 0 * * *"    # 06:20 IST
-    - cron: "15 1 * * *"    # 06:45 IST
-    # Optional exact-time trigger: docs/scheduling.md (cron-job.org -> workflow_dispatch).
+    # Daily Generation Schedule (Asia/Kolkata):
+    # - 01:00 AM IST (19:30 UTC): Primary daily generation run (00..19 + Release Gate -> READY_FOR_DELIVERY)
+    # - 02:30 AM IST (21:00 UTC): Recovery wave #1 (5s no-op if already READY_FOR_DELIVERY)
+    # - 04:00 AM IST (22:30 UTC): Recovery wave #2 (5s no-op if already READY_FOR_DELIVERY)
+    # - 05:00 AM IST (23:30 UTC): Final pre-cutoff recovery wave (05:00-05:30 IST buffer before 06:00 IST delivery)
+    # Delivery is handled separately by .github/workflows/daily-deliver.yml during 06:00-07:00 IST.
+    - cron: "30 19 * * *"   # 01:00 IST — Primary generation & PDF QA
+    - cron: "0 21 * * *"    # 02:30 IST — Recovery wave #1
+    - cron: "30 22 * * *"   # 04:00 IST — Recovery wave #2
+    - cron: "30 23 * * *"   # 05:00 IST — Pre-cutoff final recovery wave
   workflow_dispatch:
     inputs:
       date:
@@ -52,9 +44,9 @@ on:
         type: boolean
         default: false
 
-# One repo-wide group: daily/weekly/monthly/watchdog all commit to the same
-# git-tracked state files (state/jobs.json, ledgers), so they must not run
-# concurrently and race on those commits.
+# One repo-wide group: daily/daily-deliver/weekly/monthly/watchdog all commit to
+# the same git-tracked state files (state/jobs.json, ledgers), so they must not
+# run concurrently and race on those commits.
 concurrency:
   group: current-affairs-pipeline
   cancel-in-progress: false
@@ -68,35 +60,24 @@ env:
   ALP_STAGE_TIMEOUT: "900"
   ALP_MAX_RETRIES: "2"
   LOG_LEVEL: ${{ github.event.inputs.debug == 'true' && 'DEBUG' || 'INFO' }}
-  # --- PDF content policy (single documented source: docs/pdf-design.md) -------
-  # A production daily edition is a complete study pack, not a short update.
-  # The hard QA range prevents both thin and unreasonably long PDFs.
   PDF_PAGE_SIZE: "A4"
   ALP_PDF_GALLERY: "0"
   PDF_QA_TARGET_PAGES: "15"
   PDF_QA_MIN_PAGES: "15"
-  PDF_QA_MAX_PAGES: "45"
+  PDF_QA_MAX_PAGES: "75"
   ALP_MIN_DAILY_NEWS: "10"
-  # 15-20 high-value universal exam stories produce a rich 15-45 page magazine while
-  # keeping strict AI Hindi translation within free-tier rate limits.
   ALP_TARGET_NEWS_COUNT: "18"
   ALP_MAX_DAILY_NEWS: "20"
   ALP_MAX_REPAIR_CYCLES: "2"
   ALP_MAX_TOTAL_REPAIR_CYCLES: "6"
   ALP_TARGET_MCQS_DAILY: "28"
-  # Source sentences are already edited deterministically; avoid unnecessary
-  # AI polishing calls so free models are reserved for Hindi translations.
   ALP_DISABLE_POLISH: "1"
   PDF_QA_SUBSTANTIVE_CHARS: "600"
   PDF_QA_NEAR_EMPTY_CHARS: "260"
-  # --- Schedule policy (docs/scheduling.md) -------------------------------------
-  # Telegram publish (stage 22) never sends before this IST time on the edition
-  # date. Earlier finishes end green as "awaiting_publish"; later = send ASAP.
+  # --- Schedule policy (Asia/Kolkata) -------------------------------------------
   ALP_PUBLISH_NOT_BEFORE: "06:00"
-  # Daily news window is fixed to the edition date: previous day 06:00 IST ->
-  # edition day 06:00 IST (clipped to run time when generating earlier, and
-  # starting at the previous edition's recorded end so editions never overlap).
   ALP_DAILY_CUTOFF: "06:00"
+  ALP_GENERATION_CUTOFF: "06:00"
 
 jobs:
   run-daily:
@@ -111,45 +92,24 @@ jobs:
           fetch-depth: 1
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Refresh committed state to latest main
-        # A trigger that waited in the concurrency queue checks out the commit it
-        # was created at; pull the newest state/ so it sees the earlier run's
-        # checkpoint reference / awaiting_publish status instead of stale state.
+      - name: Refresh committed state to latest branch HEAD
         run: |
           git fetch --depth=1 origin "${{ github.ref_name }}"
           git checkout FETCH_HEAD -- state/ || echo "state refresh skipped"
 
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-          cache: pip
-
-      - name: Install Hindi shaping runtime
-        run: sudo apt-get update && sudo apt-get install -y libraqm0 libraqm-dev libfribidi0
-
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip setuptools wheel
-          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-
-      - name: Prepare directories
-        run: |
-          mkdir -p logs state/locks state/metrics \
-                   data/raw data/verified data/jobs data/dedup \
-                   data/scored data/selected data/content data/mcq \
-                   data/memory output
-
-      - name: Resolve edition and previous checkpoint run
+      # Check skip BEFORE Setup Python / apt-get / pip so recovery no-ops cost ~5s instead of ~90s.
+      - name: Resolve edition and early exit check
         id: edition
         env:
           REQUESTED_DATE: ${{ github.event.inputs.date }}
           RESET_REQUEST: ${{ github.event.inputs.reset }}
           REVISION_REQUEST: ${{ github.event.inputs.allow_revision }}
+          PUBLISH_INPUT: ${{ github.event.inputs.publish }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
-          python - <<'PY'
+          python3 - <<'PY'
           import json, os
-          from datetime import datetime, timezone, date
+          from datetime import datetime, date
           from pathlib import Path
           from zoneinfo import ZoneInfo
           value = os.environ.get("REQUESTED_DATE", "").strip() or datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%Y-%m-%d")
@@ -160,21 +120,52 @@ jobs:
           run_id = str(job.get("checkpoint_run_id") or job.get("github_run_id", ""))
           with open(os.environ["GITHUB_ENV"], "a") as handle:
               handle.write(f"EDITION_DATE={value}\n")
-          # Backup crons: once today's edition is published, later triggers are
-          # no-ops (no artifact restore, no pipeline run, nothing to break).
           ledger = json.loads(Path("state/published_events.json").read_text()) if Path("state/published_events.json").exists() else {}
           records = ledger.get("records", {}) if isinstance(ledger, dict) else {}
           published = job.get("status") == "success" and any(
               isinstance(r, dict) and r.get("job_id") == job_id and r.get("status") == "success"
               for r in (records.values() if isinstance(records, dict) else records))
+          ready_parked = (
+              job.get("status") == "awaiting_publish"
+              and bool(run_id.isdigit())
+              and (job.get("lifecycle_state") == "READY_FOR_DELIVERY" or bool(job.get("publish_not_before")))
+          )
+          manual_blocked = bool(job.get("recovery_blocked")) or job.get("lifecycle_state") == "MANUAL_REVIEW_REQUIRED"
           explicit = os.environ.get("RESET_REQUEST") == "true" or os.environ.get("REVISION_REQUEST") == "true"
-          skip = published and not explicit
+          manual_release = os.environ.get("EVENT_NAME") == "workflow_dispatch" and os.environ.get("PUBLISH_INPUT") == "true"
+          skip = (published or (ready_parked and not manual_release) or manual_blocked) and not explicit
           if skip:
-              print(f"{job_id} is already published to Telegram; nothing to do for this trigger.")
+              reason = "already delivered" if published else ("manual review required" if manual_blocked else "already READY_FOR_DELIVERY (awaiting daily-deliver.yml at 06:00 IST)")
+              print(f"{job_id}: {reason}; skipping runner setup cleanly.")
           with open(os.environ["GITHUB_OUTPUT"], "a") as handle:
               handle.write(f"previous_run={run_id if run_id.isdigit() else ''}\n")
               handle.write(f"skip={'true' if skip else 'false'}\n")
           PY
+
+      - name: Setup Python
+        if: steps.edition.outputs.skip != 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - name: Install Hindi shaping runtime
+        if: steps.edition.outputs.skip != 'true'
+        run: sudo apt-get update && sudo apt-get install -y libraqm0 libraqm-dev libfribidi0
+
+      - name: Install dependencies
+        if: steps.edition.outputs.skip != 'true'
+        run: |
+          python -m pip install --upgrade pip setuptools wheel
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+
+      - name: Prepare directories
+        if: steps.edition.outputs.skip != 'true'
+        run: |
+          mkdir -p logs state/locks state/metrics \
+                   data/raw data/verified data/jobs data/dedup \
+                   data/scored data/selected data/content data/mcq \
+                   data/memory output
 
       - name: Restore prior edition checkpoints
         if: steps.edition.outputs.skip != 'true' && steps.edition.outputs.previous_run != ''
@@ -235,11 +226,9 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GROQ_API_KEY_1: ${{ secrets.GROQ_API_KEY_1 }}
           GROQ_API_KEY_2: ${{ secrets.GROQ_API_KEY_2 }}
-          # Model for the generic-compatible provider / translator fallback.
           ALP_LLM: ${{ vars.LLM_MODEL || 'auto' }}
           MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          # --- discovery + aux AI keys (added 2026-11-03; all live-verified) ---
           JINA_API_KEY: ${{ secrets.JINA_API_KEY }}
           NEWSDATA_API_KEY: ${{ secrets.NEWSDATA_API_KEY }}
           SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
@@ -248,7 +237,6 @@ jobs:
           HUGGINGFACE_API_KEY: ${{ secrets.HUGGINGFACE_API_KEY }}
           LL7_API_KEY: ${{ secrets.LL7_API_KEY }}
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
-          # Free-tier extras (each stays off unless its secret exists).
           POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
           POLLINATIONS_MODEL: ${{ vars.POLLINATIONS_MODEL || 'auto' }}
           SILICONFLOW_API_KEY: ${{ secrets.SILICONFLOW_API_KEY }}
@@ -265,24 +253,21 @@ jobs:
           OPENAI_API_KEY_1: ${{ secrets.OPENAI_API_KEY_1 }}
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'auto' }}
           ALP_KEY_SCHEDULING: "least_used"
-          # "auto" = provider catalogue se live free model khud chuna jaata hai (pipeline/ai_router.py)
           ALP_MODEL_AUTO_DISCOVERY: "1"
           ALP_AI_CALL_INTERVAL: "1.5"
           ALP_GNEWS_MIN_INTERVAL: "15"
           ALP_NEWSDATA_MIN_INTERVAL: "5"
           ALP_SERPER_MIN_INTERVAL: "2"
-          ALP_INTER_STAGE_PAUSE: "15"
+          ALP_INTER_STAGE_PAUSE: "2"
           ALP_GNEWS_TOPUP: ${{ github.event_name == 'schedule' && '1' || '0' }}
-          ALP_STAGE_GATES: ${{ github.event_name == 'schedule' && '12_content_editor=05:00,16_mcq_generator=05:25,18_pdf_design=05:40' || '' }}
+          ALP_STAGE_GATES: ""
+          ALP_SEPARATE_DELIVERY: ${{ github.event_name == 'schedule' && '1' || '0' }}
+          ALP_ENFORCE_GENERATION_CUTOFF: ${{ github.event_name == 'schedule' && '1' || '0' }}
           ALP_TRANSLATION_WAIT_BUDGET: "300"
           ALP_ALLOW_EDITION_REVISION: ${{ github.event.inputs.allow_revision == 'true' && '1' || '0' }}
-          # publish=false (manual dispatch only) parks the edition before 22_telegram_publisher.
-          # Fail closed on manual dispatch unless publish explicitly evaluates to 'true'.
           ALP_HOLD_PUBLISH: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.publish != 'true' && '1' || '0' }}
-          # Scheduled runs have no inputs -> '0' (strict). Only an explicit dispatch opts in.
           ALP_ALLOW_FALLBACK_TRANSLATION: ${{ github.event.inputs.allow_fallback == 'true' && '1' || '0' }}
           PDF_QA_MIN_HINDI_PCT: "3.0"
-          PDF_QA_MAX_PAGES: "75"
         run: |
           ARGS=(--job-type daily --date "$EDITION_DATE")
           if [ "$RESET_REQUEST" = "true" ]; then ARGS+=(--reset); fi
@@ -313,7 +298,7 @@ jobs:
           if-no-files-found: warn
 
       - name: Upload logs (always)
-        if: always()
+        if: always() && steps.edition.outputs.skip != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: daily-logs-${{ github.run_id }}
@@ -324,7 +309,7 @@ jobs:
           if-no-files-found: warn
 
       - name: Upload artifacts on failure
-        if: failure()
+        if: failure() && steps.edition.outputs.skip != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: daily-state-${{ github.run_id }}
@@ -336,11 +321,8 @@ jobs:
           retention-days: 30
           if-no-files-found: warn
 
-      # --------------------------------------------------------------------- #
-      # Conflict-safe state commit
-      # --------------------------------------------------------------------- #
       - name: Record uploaded checkpoint reference
-        if: always() && steps.checkpoint_upload.outputs.artifact-id != ''
+        if: always() && steps.edition.outputs.skip != 'true' && steps.checkpoint_upload.outputs.artifact-id != ''
         run: |
           python - <<'PY'
           import os
@@ -352,9 +334,12 @@ jobs:
               jobs = load_jobs_state(strict=True)
               if job_id in jobs:
                   jobs[job_id]["checkpoint_run_id"] = os.environ["GITHUB_RUN_ID"]
+                  jobs[job_id]["checkpoint_artifact_id"] = os.environ.get("ARTIFACT_ID", "")
                   jobs[job_id]["updated_at"] = datetime.now(timezone.utc).isoformat()
                   save_jobs_state(jobs)
           PY
+        env:
+          ARTIFACT_ID: ${{ steps.checkpoint_upload.outputs.artifact-id }}
 
       - name: Commit state changes
         if: always() && steps.edition.outputs.skip != 'true'
@@ -366,34 +351,9 @@ jobs:
           python scripts/sync_state.py --branch "$STATE_BRANCH" --message "state: daily checkpoint"
 
       - name: Alert admin on failure (Telegram DM)
-        if: failure()
+        if: failure() && steps.edition.outputs.skip != 'true'
         continue-on-error: true
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           ADMIN_ID: ${{ secrets.ADMIN_ID }}
         run: python scripts/alert_failure.py --job-id "daily_${EDITION_DATE}" --workflow "Daily"
-
-      # --------------------------------------------------------------------- #
-      # Notifications
-      # --------------------------------------------------------------------- #
-      - name: Notify success (Telegram)
-        if: ${{ false }}
-        uses: appleboy/telegram-action@master
-        with:
-          to: ${{ secrets.TELEGRAM_CHAT_ID }}
-          token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          message: |
-            ✅ Daily pipeline succeeded
-            Date: ${{ github.event.inputs.date || 'today' }}
-            Run: #${{ github.run_number }}
-
-      - name: Notify failure (Telegram)
-        if: ${{ false }}
-        uses: appleboy/telegram-action@master
-        with:
-          to: ${{ secrets.TELEGRAM_CHAT_ID }}
-          token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          message: |
-            ❌ Daily pipeline FAILED
-            Run: #${{ github.run_number }}
-            Logs: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

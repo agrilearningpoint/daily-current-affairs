@@ -11,21 +11,22 @@ See also [`production-audit.md`](production-audit.md) and
 
 | Workflow | Schedule (UTC) | IST | Edition |
 | --- | --- | --- | --- |
-| `daily.yml` | `0 2 * * *` | 07:30 | today (IST) |
+| `daily.yml` | `30 19`, `0 21`, `30 22`, `30 23 * * *` | `01:00`, `02:30`, `04:00`, `05:00` | today (IST), generation + QA (`00 → 19`) with `06:00 IST` cutoff |
+| `daily-deliver.yml` | `30 0`, `45 0`, `0 1`, `20 1 * * *` | `06:00`, `06:15`, `06:30`, `06:50` | today (IST), verified delivery (`22 → 24`) via `scripts/deliver_edition.py` |
 | `weekly.yml` | `30 2 * * 0` (Sun) | 08:00 | Mon–Sun, from the published daily editions |
 | `monthly.yml` | `30 3 1 * *` | 09:00 | previous month, from the published daily editions |
 | `watchdog.yml` | `*/5 * * * *` | every 5 min | detect stuck/failed, commit plan |
 
-Daily and watchdog share `concurrency.group: current-affairs-pipeline`; weekly
+Daily generation (`daily.yml`), delivery (`daily-deliver.yml`), and watchdog share
+`concurrency.group: current-affairs-pipeline` (`cancel-in-progress: false`); weekly
 and monthly have their own groups (`weekly-pipeline`, `monthly-pipeline`) so a
 period edition never delays the daily one. Concurrent state commits are merged
-by `scripts/sync_state.py`.
+by `scripts/sync_state.py`. Both generation and delivery acquire TTL-guarded
+stale-lock leases via `pipeline/run_state_machine.py` and track explicit lifecycle
+states (`SCHEDULED → FETCHING → … → PDF_QA → READY_FOR_DELIVERY → DELIVERING → DELIVERED`,
+plus `FAILED` / `MANUAL_REVIEW_REQUIRED`).
 
-Pipeline stages (daily): `00 → 01 → 04 → 05 → 06 → 07 → 10 → 10b → 11 → 12 → 16 →
-17 → 18 → 19 → 22 → 23 → 24`. Weekly/monthly run `00 → 20/21 → 17c → 18 → 19 → 22 →
-23 → 24`: stage 20/21 builds the edition from the published daily editions
-(fetched by `scripts/fetch_daily_editions.py`; daily artifacts are kept 45 days,
-monthly falls back to the weekly artifacts' copies).
+Pipeline stages (daily generation with `ALP_SEPARATE_DELIVERY=1`): `00 → 01 → 04 → 05 → 06 → 07 → 10 → 10b → 11 → 12 → 16 → 17 → 18 → 19` (parks at `READY_FOR_DELIVERY` / `awaiting_publish` with signed release approval + PDF SHA-256). Stage 16 enforces the `85/5/5/5` MCQ distribution (`current_affairs` / `static_gk` / `agriculture` / `quick_bites`) via `pipeline/mcq_distribution.py`. Daily delivery (`scripts/deliver_edition.py`) enforces `06:00 IST`, verifies QA + release signature + uncertain ledger, and executes `22 → 23 → 24`. Weekly/monthly run `00 → 20/21 → 17c → 18 → 19 → 22 → 23 → 24`.
 
 Orchestrator exit codes (`python main.py`):
 

@@ -284,10 +284,13 @@ def test_run_summary_reports_counts_and_providers(tmp_path, monkeypatch, capsys)
 # --------------------------------------------------------------------------- #
 def test_daily_workflow_schedule_and_flags():
     text = (ROOT / ".github/workflows/daily.yml").read_text()
-    for cron in ("30 22 * * *", "0 23 * * *", "30 23 * * *", "55 23 * * *",
-                 "10 0 * * *", "30 0 * * *", "50 0 * * *", "15 1 * * *"):
+    deliver_text = (ROOT / ".github/workflows/daily-deliver.yml").read_text()
+    for cron in ("30 19 * * *", "0 21 * * *", "30 22 * * *", "30 23 * * *"):
         assert f'cron: "{cron}"' in text
+    for cron in ("30 0 * * *", "45 0 * * *", "0 1 * * *", "20 1 * * *"):
+        assert f'cron: "{cron}"' in deliver_text
     assert 'ALP_PUBLISH_NOT_BEFORE: "06:00"' in text
+    assert 'ALP_PUBLISH_NOT_BEFORE: "06:00"' in deliver_text
     assert "github.event.inputs.allow_fallback == 'true' && '1' || '0'" in text
     assert "allow_fallback == 'false'" not in text
     assert "scripts/run_summary.py" in text

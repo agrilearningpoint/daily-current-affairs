@@ -44,17 +44,22 @@ def test_daily_workflow_has_boolean_publish_input_default_true_and_schedules():
     assert pub["required"] is False
     assert pub["default"] is True
 
-    # Preserve all 8 UTC crons (04:00-06:45 IST)
+    # Generation runs on 01:00-05:00 IST crons; delivery runs on 06:00-06:50 IST crons
     crons = [c["cron"] for c in on_block["schedule"]]
     assert crons == [
-        "30 22 * * *",
-        "0 23 * * *",
-        "30 23 * * *",
-        "55 23 * * *",
-        "10 0 * * *",
-        "30 0 * * *",
-        "50 0 * * *",
-        "15 1 * * *",
+        "30 19 * * *",  # 01:00 IST
+        "0 21 * * *",   # 02:30 IST
+        "30 22 * * *",  # 04:00 IST
+        "30 23 * * *",  # 05:00 IST
+    ]
+    deliver_wf = yaml.safe_load((ROOT / ".github/workflows/daily-deliver.yml").read_text(encoding="utf-8"))
+    deliver_on = deliver_wf.get("on") or deliver_wf.get(True)
+    deliver_crons = [c["cron"] for c in deliver_on["schedule"]]
+    assert deliver_crons == [
+        "30 0 * * *",   # 06:00 IST
+        "45 0 * * *",   # 06:15 IST
+        "0 1 * * *",    # 06:30 IST
+        "20 1 * * *",   # 06:50 IST
     ]
 
     # Pipeline env wires ALP_HOLD_PUBLISH, artifact upload still runs with publish=false,

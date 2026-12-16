@@ -1,0 +1,197 @@
+name: Daily Telegram Delivery
+
+on:
+  schedule:
+    # Separated Delivery Window (Asia/Kolkata: 06:00-07:00 IST):
+    # - Generation runs separately in daily.yml (01:00-05:30 IST) and parks as READY_FOR_DELIVERY.
+    # - This workflow only verifies SHA-256 release approval and sends/pins the finished PDF.
+    - cron: "30 0 * * *"    # 06:00 IST — Primary delivery trigger
+    - cron: "45 0 * * *"    # 06:15 IST — Delivery retry #1
+    - cron: "0 1 * * *"     # 06:30 IST — Delivery retry #2
+    - cron: "20 1 * * *"    # 06:50 IST — Final delivery window catch-up
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Override date (YYYY-MM-DD). Default: today IST."
+        required: false
+        type: string
+      publish:
+        description: "Send to Telegram. Keep false for dry/non-publishing verification."
+        required: false
+        type: boolean
+        default: false
+      allow_revision:
+        description: "Explicitly approve publishing a corrected PDF for an already-published edition."
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: current-affairs-pipeline
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: read
+
+env:
+  PYTHON_VERSION: "3.11"
+  ALP_PUBLISH_NOT_BEFORE: "06:00"
+
+jobs:
+  deliver-daily:
+    name: Deliver Daily Edition
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Refresh committed state to latest branch HEAD
+        run: |
+          git fetch --depth=1 origin "${{ github.ref_name }}"
+          git checkout FETCH_HEAD -- state/ || echo "state refresh skipped"
+
+      - name: Check delivery readiness & 06:00 IST window
+        id: gate
+        env:
+          REQUESTED_DATE: ${{ github.event.inputs.date }}
+          PUBLISH_INPUT: ${{ github.event.inputs.publish }}
+          REVISION_REQUEST: ${{ github.event.inputs.allow_revision }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from datetime import datetime, date, time as dt_time
+          from pathlib import Path
+          from zoneinfo import ZoneInfo
+
+          IST = ZoneInfo("Asia/Kolkata")
+          now_ist = datetime.now(IST)
+          value = os.environ.get("REQUESTED_DATE", "").strip() or now_ist.strftime("%Y-%m-%d")
+          ed_day = date.fromisoformat(value)
+          job_id = f"daily_{value}"
+
+          with open(os.environ["GITHUB_ENV"], "a") as handle:
+              handle.write(f"EDITION_DATE={value}\n")
+
+          data = json.loads(Path("state/jobs.json").read_text()) if Path("state/jobs.json").exists() else {}
+          job = data.get("jobs", data).get(job_id, {})
+          run_id = str(job.get("checkpoint_run_id") or job.get("github_run_id", ""))
+
+          ledger = json.loads(Path("state/published_events.json").read_text()) if Path("state/published_events.json").exists() else {}
+          records = ledger.get("records", {}) if isinstance(ledger, dict) else {}
+          published = job.get("status") == "success" and any(
+              isinstance(r, dict) and r.get("job_id") == job_id and r.get("status") == "success"
+              for r in (records.values() if isinstance(records, dict) else records))
+
+          gate_dt = datetime.combine(ed_day, dt_time(6, 0), tzinfo=IST)
+          before_window = now_ist < gate_dt
+          manual_publish = os.environ.get("EVENT_NAME") == "workflow_dispatch" and os.environ.get("PUBLISH_INPUT") == "true"
+          manual_blocked = bool(job.get("recovery_blocked")) or job.get("lifecycle_state") == "MANUAL_REVIEW_REQUIRED"
+          review_hold = job.get("publish_hold") == "review" and not manual_publish
+          allow_rev = os.environ.get("REVISION_REQUEST") == "true"
+
+          skip = False
+          alert_missing = False
+          reason = ""
+          if published and not allow_rev:
+              skip = True
+              reason = f"{job_id} already delivered (DELIVERED)"
+          elif before_window:
+              skip = True
+              reason = f"{job_id} blocked before 06:00 IST delivery window (now={now_ist.isoformat()})"
+          elif manual_blocked:
+              skip = True
+              reason = f"{job_id} requires manual review; refusing auto-delivery"
+          elif review_hold:
+              skip = True
+              reason = f"{job_id} held for human review (publish_hold=review)"
+          elif os.environ.get("EVENT_NAME") == "workflow_dispatch" and not manual_publish:
+              skip = True
+              reason = f"{job_id} manual dispatch with publish=false (hold respected; zero Telegram send)"
+          elif not run_id.isdigit() or not job:
+              skip = True
+              alert_missing = True
+              reason = f"{job_id} has no READY_FOR_DELIVERY checkpoint artifact at delivery window"
+
+          if reason:
+              print(reason)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as handle:
+              handle.write(f"previous_run={run_id if run_id.isdigit() else ''}\n")
+              handle.write(f"skip={'true' if skip else 'false'}\n")
+              handle.write(f"alert_missing={'true' if alert_missing else 'false'}\n")
+          PY
+
+      - name: Setup Python (lightweight delivery only)
+        if: steps.gate.outputs.skip != 'true' || steps.gate.outputs.alert_missing == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - name: Install minimal delivery dependencies
+        if: steps.gate.outputs.skip != 'true' || steps.gate.outputs.alert_missing == 'true'
+        run: python -m pip install --upgrade pip && pip install requests
+
+      - name: Alert admin if READY_FOR_DELIVERY edition is missing at 06:00 IST
+        if: steps.gate.outputs.alert_missing == 'true'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          ADMIN_ID: ${{ secrets.ADMIN_ID }}
+        run: |
+          python scripts/alert_failure.py --job-id "daily_${EDITION_DATE}" --workflow "Daily Delivery (Missing Edition)"
+          exit 1
+
+      - name: Restore READY_FOR_DELIVERY checkpoints
+        if: steps.gate.outputs.skip != 'true' && steps.gate.outputs.previous_run != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: pipeline-checkpoints
+          run-id: ${{ steps.gate.outputs.previous_run }}
+          github-token: ${{ github.token }}
+          path: .
+
+      - name: Deliver QA-verified PDF to Telegram (22-24)
+        if: steps.gate.outputs.skip != 'true'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ADMIN_ID: ${{ secrets.ADMIN_ID }}
+          EDITION_DATE: ${{ env.EDITION_DATE }}
+          ALP_ALLOW_EDITION_REVISION: ${{ github.event.inputs.allow_revision == 'true' && '1' || '0' }}
+          ALP_ALLOW_RELEASE_FROM_HOLD: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.publish == 'true' && '1' || '0' }}
+          ALP_HOLD_PUBLISH: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.publish != 'true' && '1' || '0' }}
+        run: python scripts/deliver_edition.py --date "$EDITION_DATE"
+
+      - name: Commit delivery state
+        if: always() && steps.gate.outputs.skip != 'true'
+        env:
+          STATE_BRANCH: ${{ github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python scripts/sync_state.py --branch "$STATE_BRANCH" --message "state: daily delivery"
+
+      - name: Upload delivery logs
+        if: always() && steps.gate.outputs.skip != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-deliver-logs-${{ github.run_id }}
+          path: |
+            logs/telegram_publisher.log
+            logs/stages/
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Alert admin on delivery failure
+        if: failure() && steps.gate.outputs.skip != 'true'
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          ADMIN_ID: ${{ secrets.ADMIN_ID }}
+        run: python scripts/alert_failure.py --job-id "daily_${EDITION_DATE}" --workflow "Daily Delivery"

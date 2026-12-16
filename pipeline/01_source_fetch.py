@@ -225,6 +225,20 @@ def clean_url(url: str) -> str:
         if m:
             cid = m.group(0)
             url = "https://news.google.com/articles/" + cid
+    # Strip UTM and ad-tracking query parameters for clean canonical provenance
+    try:
+        from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
+        parsed = urlparse(url)
+        if parsed.query:
+            tracking = {"fbclid", "gclid", "mc_cid", "mc_eid", "ref", "ref_src", "igshid"}
+            kept = [
+                (k, v)
+                for k, v in parse_qsl(parsed.query, keep_blank_values=True)
+                if k.lower() not in tracking and not k.lower().startswith("utm_")
+            ]
+            url = urlunparse(parsed._replace(query=urlencode(kept, doseq=True)))
+    except Exception:
+        pass
     return url[:300]
 
 

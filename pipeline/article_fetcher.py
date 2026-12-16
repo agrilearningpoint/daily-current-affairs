@@ -460,7 +460,6 @@ class RobotsChecker:
             if base in self._parsers:
                 return self._parsers[base]
         rp = RobotFileParser()
-        rp.default_entry = "*"
         body = None
         cache_key = f"robots::{base}"
         if self.cache is not None:
