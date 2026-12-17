@@ -19,5 +19,15 @@
     "message_id": 240,
     "published_at": "2026-11-19T11:55:34.989375",
     "status": "PUBLISHED"
+  },
+  "daily_2026-12-17": {
+    "chat_id": "-1004485392227",
+    "file_sha256": "02e41d3595fae13411263ee0cc41c691f0da9dd7fda3d9e4dbb6ffcdeb1a2b88",
+    "message_id": 294,
+    "pinned_message_id": 294,
+    "published_at": "2026-12-17T09:22:56.121574+00:00",
+    "status": "PUBLISHED",
+    "recovery_reason": "missed_2026-12-17_scheduled_delivery",
+    "approving_owner": "agrilearningpoint"
   }
 }

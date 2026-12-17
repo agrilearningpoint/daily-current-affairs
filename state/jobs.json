@@ -4388,9 +4388,13 @@
       "logs/qa/daily_2026-12-17_qa.json": {
         "stage": "19_pdf_qa",
         "sha256": "bbff96c9a3e2ec05fb98be7535c01fecbf972fb096fbdbcf73366a7ca0ebfd83"
+      },
+      "logs/qa/daily_2026-12-17_health.json": {
+        "stage": "24_final_health_audit",
+        "sha256": "3cfdc9ece3a7eca21132f58041edacfc417a50b85ac26c5398a674f0937f20ac"
       }
     },
-    "lifecycle_state": "MISSED_DELIVERY_WINDOW",
+    "lifecycle_state": "DELIVERED",
     "state_history": [
       {
         "from": null,
@@ -4566,6 +4570,20 @@
         "at": "2026-12-17T07:46:42.376463+00:00",
         "run_id": "50003705722",
         "reason": "missed 06:00-07:00 IST delivery window"
+      },
+      {
+        "from": "MISSED_DELIVERY_WINDOW",
+        "to": "DELIVERING",
+        "at": "2026-12-17T09:22:50.582330+00:00",
+        "run_id": "50019776414",
+        "reason": "owner_authorized_missed_window_recovery:missed_2026-12-17_scheduled_delivery"
+      },
+      {
+        "from": "DELIVERING",
+        "to": "DELIVERED",
+        "at": "2026-12-17T09:22:56.123015+00:00",
+        "run_id": "50019776414",
+        "reason": "missed_window_recovery_delivered:missed_2026-12-17_scheduled_delivery"
       }
     ],
     "run_attempts": 1,
@@ -4580,15 +4598,36 @@
       "end": "2026-12-17T06:00:00+05:30"
     },
     "github_run_id": "49992828142",
-    "status": "failed",
-    "updated_at": "2026-12-17T07:46:42.376463+00:00",
-    "last_success_stage": "19_pdf_qa",
+    "status": "success",
+    "updated_at": "2026-12-17T09:22:56.121574+00:00",
+    "last_success_stage": "24_final_health_audit",
     "pdf_sha256": "02e41d3595fae13411263ee0cc41c691f0da9dd7fda3d9e4dbb6ffcdeb1a2b88",
-    "publish_hold": "review",
     "checkpoint_run_id": "49992828142",
     "checkpoint_artifact_id": "17090123066",
     "missed_delivery_window": true,
     "missed_delivery_at": "2026-12-17T07:46:42.376463+00:00",
-    "error": "missed 06:00-07:00 IST delivery window"
+    "error": "missed 06:00-07:00 IST delivery window",
+    "missed_window_recovery": {
+      "status": "completed",
+      "recovery_reason": "missed_2026-12-17_scheduled_delivery",
+      "approving_owner": "agrilearningpoint",
+      "github_actor": "agrilearningpoint",
+      "recovery_workflow_run_id": "50019776414",
+      "original_run_id": "49992828142",
+      "pdf_sha256": "02e41d3595fae13411263ee0cc41c691f0da9dd7fda3d9e4dbb6ffcdeb1a2b88",
+      "qa_raw_sha256": "bbff96c9a3e2ec05fb98be7535c01fecbf972fb096fbdbcf73366a7ca0ebfd83",
+      "qa_canonical_sha256": "147f9284ae94aaf87fa439081a18f4179ecc218c64abaee0e104dbb042878835",
+      "visual_qa_passed": true,
+      "hmac_verified": true,
+      "original_missed_delivery_window": true,
+      "original_missed_delivery_at": "2026-12-17T07:46:42.376463+00:00",
+      "started_at": "2026-12-17T09:22:50.581375+00:00",
+      "delivered_at": "2026-12-17T09:22:56.121574+00:00",
+      "chat_id": "-1004485392227",
+      "telegram_message_id": 294,
+      "pinned_message_id": 294,
+      "pin_status": "verified"
+    },
+    "delivered_at": "2026-12-17T09:22:56.121574+00:00"
   }
 }

@@ -813,6 +813,23 @@
       "file": "daily_2026-12-16.pdf",
       "published_at": "2026-12-16T10:16:20.708475+00:00",
       "status": "success"
+    },
+    "d52b53928ad54e765ca53cdc": {
+      "job_id": "daily_2026-12-17",
+      "job_type": "daily",
+      "reporting_period": {
+        "start": "2026-12-16T01:22:54.406346+05:30",
+        "end": "2026-12-17T06:00:00+05:30"
+      },
+      "artifact_path": "output/daily_2026-12-17.pdf",
+      "github_run_id": "50019776414",
+      "chat_id": "-1004485392227",
+      "message_id": 294,
+      "file_hash": "02e41d3595fae134",
+      "file_sha256": "02e41d3595fae13411263ee0cc41c691f0da9dd7fda3d9e4dbb6ffcdeb1a2b88",
+      "file": "daily_2026-12-17.pdf",
+      "published_at": "2026-12-17T09:22:54.395987+00:00",
+      "status": "success"
     }
   }
 }
