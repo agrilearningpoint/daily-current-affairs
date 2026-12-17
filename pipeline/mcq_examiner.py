@@ -77,6 +77,15 @@ def _check_stem_hygiene(m: Dict[str, Any], ci: Optional[Dict[str, Any]]) -> Tupl
     q_en = str(m.get("question_en") or "").strip()
     if len(q_en) < 20:
         crit.append("examiner: question stem too short (<20 chars)")
+    # Mid-word / hard-slice truncation guard (e.g. broken statement_based missing closing '?')
+    if q_en.endswith(("-", "–", "—", ",")) or (
+        "(I)" in q_en and "(II)" not in q_en
+    ) or (
+        "(II)" in q_en and not q_en.rstrip().endswith(("?", ".", '"', "'"))
+    ):
+        crit.append("examiner: truncated or malformed question stem")
+    if re.search(r"'[^']{10,}\b(?:of|for|with|and|the|to|in|on|by)'", q_en, re.I):
+        crit.append("examiner: dangling truncated phrase inside question stem")
     try:
         from pipeline.mcq_quality import answer_in_headline, question_has_grammatical_defect
         if question_has_grammatical_defect(q_en):

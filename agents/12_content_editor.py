@@ -639,6 +639,11 @@ def main() -> int:
         "reserves_available": len(content["reserve_items"]),
     }
     try:
+        from pipeline.educational_writer import enrich_edition_educational
+        enrich_edition_educational(content)
+    except Exception as exc:
+        logger.warning("[Content Editor] Educational enrichment skipped: %s", exc)
+    try:
         from pipeline.hindi_editor import audit_edition_hindi, edit_edition_hindi
         edit_edition_hindi(content)
         rep = audit_edition_hindi(content)
@@ -680,6 +685,16 @@ def main() -> int:
         logger.warning("[Content Editor] Hindi audit skipped: %s", exc)
     from pipeline.content import refresh_content_summaries
     refresh_content_summaries(content)
+    try:
+        from pipeline.completeness import validate_content_completeness
+        comp_rep = validate_content_completeness(content)
+        content["educational_completeness_report"] = comp_rep.to_dict()
+        logger.info(
+            "[Content Editor] Educational completeness score=%.1f/100 (passed=%s, complete=%d/%d)",
+            comp_rep.educational_score, comp_rep.passed, comp_rep.complete_items, comp_rep.total_items,
+        )
+    except Exception as exc:
+        logger.warning("[Content Editor] Completeness telemetry skipped: %s", exc)
 
     write_json_atomic(out_path, content)
     try:

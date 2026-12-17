@@ -659,16 +659,28 @@ def build_statement_based_from_mcq(
     if not fact1_en or not fact1_hi:
         return None
 
+    from pipeline.text_normalize import clip_words as _clip_words
+    f1_en = _clip_words(fact1_en, 130).rstrip(".,;:- ")
+    f1_hi = _clip_words(fact1_hi, 140).rstrip("।.,;:- ")
+    q2_en = _clip_words(str(base_mcq.get("question_en") or "").strip(), 130)
+    q2_hi = _clip_words(str(base_mcq.get("question_hi") or "").strip(), 140)
+    if not f1_en or not f1_hi or not q2_en or not q2_hi:
+        return None
+    if not q2_en.endswith("?"):
+        q2_en = q2_en.rstrip(".") + "?"
+    if not q2_hi.endswith("?"):
+        q2_hi = q2_hi.rstrip("।.") + "?"
+
     cand = dict(base_mcq)
     cand["question_type"] = "statement_based"
     cand["question_en"] = (
-        f"Consider the following statements: (I) {fact1_en}. "
-        f"(II) Which option correctly completes the associated detail: {str(base_mcq.get('question_en') or '').strip()}"
-    )[:260]
+        f"Consider the following statements: (I) {f1_en}. "
+        f"(II) Which option correctly completes the associated detail: {q2_en}"
+    )
     cand["question_hi"] = (
-        f"निम्नलिखित कथनों पर विचार करें: (I) {fact1_hi}। "
-        f"(II) इससे जुड़ा सही विवरण चुनें: {str(base_mcq.get('question_hi') or '').strip()}"
-    )[:280]
+        f"निम्नलिखित कथनों पर विचार करें: (I) {f1_hi}। "
+        f"(II) इससे जुड़ा सही विवरण चुनें: {q2_hi}"
+    )
     if cand["question_en"] == base_mcq.get("question_en"):
         return None
     if validator_fn(cand, ci, seen_q):
@@ -696,13 +708,21 @@ def build_correctly_matched_from_mcq(
     if ans_en.lower() in hl_en.lower():
         return None
 
+    from pipeline.text_normalize import clip_words as _clip_words
+    hl_en_c = _clip_words(hl_en, 110).rstrip(".,;:- ")
+    hl_hi_c = _clip_words(hl_hi, 120).rstrip("।.,;:- ")
+    if re.search(r"\b(?:of|for|with|in|on|at|to|by|and|the|a|an)$", hl_en_c, re.I):
+        hl_en_c = re.sub(r"\s+(?:of|for|with|in|on|at|to|by|and|the|a|an)$", "", hl_en_c, flags=re.I).strip()
+    if len(hl_en_c) < 16 or not hl_hi_c:
+        return None
+
     cand = dict(base_mcq)
     cand["question_type"] = "correctly_matched"
     cand["question_en"] = (
-        f"With reference to the development '{hl_en[:110]}', which of the following is correctly matched as the associated entity/value?"
+        f"With reference to the development '{hl_en_c}', which of the following is correctly matched as the associated entity/value?"
     )
     cand["question_hi"] = (
-        f"घटनाक्रम '{hl_hi[:110]}' के संदर्भ में निम्नलिखित में से कौन-सा सही सुमेलित है?"
+        f"घटनाक्रम '{hl_hi_c}' के संदर्भ में निम्नलिखित में से कौन-सा सही सुमेलित है?"
     )
     if validator_fn(cand, ci, seen_q):
         return cand
