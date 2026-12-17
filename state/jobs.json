@@ -4287,7 +4287,7 @@
         "sha256": "bbff96c9a3e2ec05fb98be7535c01fecbf972fb096fbdbcf73366a7ca0ebfd83"
       }
     },
-    "lifecycle_state": "READY_FOR_DELIVERY",
+    "lifecycle_state": "MISSED_DELIVERY_WINDOW",
     "state_history": [
       {
         "from": null,
@@ -4456,6 +4456,13 @@
         "at": "2026-12-17T07:13:26.649073+00:00",
         "run_id": "49992828142",
         "reason": "publish_hold=review"
+      },
+      {
+        "from": "READY_FOR_DELIVERY",
+        "to": "MISSED_DELIVERY_WINDOW",
+        "at": "2026-12-17T07:46:42.376463+00:00",
+        "run_id": "50003705722",
+        "reason": "missed 06:00-07:00 IST delivery window"
       }
     ],
     "run_attempts": 1,
@@ -4470,12 +4477,15 @@
       "end": "2026-12-17T06:00:00+05:30"
     },
     "github_run_id": "49992828142",
-    "status": "awaiting_publish",
-    "updated_at": "2026-12-17T07:13:31.254901+00:00",
+    "status": "failed",
+    "updated_at": "2026-12-17T07:46:42.376463+00:00",
     "last_success_stage": "19_pdf_qa",
     "pdf_sha256": "02e41d3595fae13411263ee0cc41c691f0da9dd7fda3d9e4dbb6ffcdeb1a2b88",
     "publish_hold": "review",
     "checkpoint_run_id": "49992828142",
-    "checkpoint_artifact_id": "17090123066"
+    "checkpoint_artifact_id": "17090123066",
+    "missed_delivery_window": true,
+    "missed_delivery_at": "2026-12-17T07:46:42.376463+00:00",
+    "error": "missed 06:00-07:00 IST delivery window"
   }
 }
