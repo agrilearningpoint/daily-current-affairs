@@ -271,7 +271,11 @@ class TestReleaseGateRegression:
         a22.LEDGER_FILE = pub_ledger
         a22.send_document = lambda *a, **k: sent.append(a) or {"ok": True, "message_id": 100}
         try:
-            with patch.dict(os.environ, {"ALP_PUBLISHED_PATH": str(pub_ledger), "DRY_RUN": "0"}):
+            with patch.dict(os.environ, {
+                "ALP_PUBLISHED_PATH": str(pub_ledger),
+                "DRY_RUN": "0",
+                "ALP_RELEASE_SIGNING_SECRET": "test-gate-hmac-secret-01",
+            }):
                 # Missing PDF & missing QA
                 assert a22.publish_pdf(tmp_path / "output/missing.pdf", {"records": {}}) is False
                 assert a22.publish_pdf(pdf, {"records": {}}) is False

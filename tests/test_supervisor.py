@@ -83,7 +83,8 @@ def test_supervisor_downstream_invalidation_and_bounded_repair_budget(tmp_path, 
     assert critique.status == STAGE_STATUS_FAILED_FINAL
 
 
-def test_supervisor_release_approval_token_and_tamper_rejection(tmp_path):
+def test_supervisor_release_approval_token_and_tamper_rejection(tmp_path, monkeypatch):
+    monkeypatch.setenv("ALP_RELEASE_SIGNING_SECRET", "test-supervisor-hmac-secret-01")
     (tmp_path / "config").mkdir(parents=True)
     (tmp_path / "config" / "supervisor_policy.json").write_text(
         (ROOT / "config" / "supervisor_policy.json").read_text(encoding="utf-8"),
@@ -217,6 +218,7 @@ def _write_qa_edition(tmp_path, job, issues, passed=True):
 
 def test_advisory_qa_warning_does_not_block_release(tmp_path, monkeypatch):
     """13/15 slots is inside stage 19's own floor — it must not kill the run."""
+    monkeypatch.setenv("ALP_RELEASE_SIGNING_SECRET", "test-supervisor-hmac-secret-02")
     monkeypatch.delenv("PDF_QA_STRICT", raising=False)
     job = "daily_2026-11-30"
     _write_qa_edition(tmp_path, job, [

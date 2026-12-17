@@ -486,7 +486,9 @@ def _index(kind: str, stories: List[Dict[str, Any]], sections: List[Tuple[str, s
         members = [s for s in stories if _section_of(s) == sec_en]
         if not members:
             continue
-        out.append(LinkTo(Paragraph(f"<b>{_safe(sec_en.upper())}</b>  ({len(members)})", sec_st), key, min_h=24))
+        sec_heading = LinkTo(Paragraph(f"<b>{_safe(sec_en.upper())}</b>  ({len(members)})", sec_st), key, min_h=24)
+        out.append(CondPageBreak(68 * pt))
+        out.append(sec_heading)
         for s in members:
             n = stories.index(s) + 1
             bg = COLORS["white"] if n % 2 else ROW_ALT
@@ -644,7 +646,7 @@ def _build_once(content: Dict[str, Any], mcqs: List[Dict[str, Any]], output_path
     for key in sorted(wanted - defined):
         story.append(Anchor(key))
 
-    doc = SimpleDocTemplate(output_path, pagesize=A4, leftMargin=30 * pt, rightMargin=30 * pt,
+    doc = SimpleDocTemplate(output_path, pagesize=G.resolve_pagesize(G.PDF_PAGE_SIZE), leftMargin=30 * pt, rightMargin=30 * pt,
                             topMargin=62 * pt, bottomMargin=44 * pt,
                             title=title, author="Agri Learning Point — By Satyam Sir & Team",
                             subject=f"{kind.title()} Bilingual Current Affairs (All Competitive Exams) — {date_display or title}",

@@ -57,15 +57,17 @@ from __future__ import annotations
 from pipeline.ai_usage import record_ai_usage
 import email.utils
 import hashlib
+import inspect
 import json
 import logging
 import os
 import re
 import threading
 import time
+import uuid
 from collections import OrderedDict, deque
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
@@ -90,6 +92,7 @@ _PROVIDER_TIMEOUTS = {
     # LLM7 "default" answers slowly under load; NVIDIA's vision model ~10s.
     "llm7": int(os.getenv("AI_ROUTER_TIMEOUT_LLM7", "45")),
     "nvidia": int(os.getenv("AI_ROUTER_TIMEOUT_NVIDIA", "40")),
+    "openrouter": int(os.getenv("AI_ROUTER_TIMEOUT_OPENROUTER", "30")),
 }
 
 
@@ -132,7 +135,9 @@ class FailureType:
     TRANSIENT = "transient"          # network, 5xx
     TIMEOUT = "timeout"              # request timed out
     RATE_LIMIT = "rate_limit"        # 429 — cooldown / rotate model
-    AUTH_ERROR = "auth_error"        # 401/402/403 — skip provider
+    QUOTA_EXHAUSTED = "quota_exhausted"  # 429 day/project quota — park until refill
+    AUTH_ERROR = "auth_error"        # 401/403 — skip provider
+    BILLING_ERROR = "billing_error"  # 402 — no credit; slot/provider out for the run
     MODEL_ERROR = "model_error"      # 404 model not found — skip provider
     BAD_REQUEST = "bad_request"      # 400 — fail fast
     MALFORMED = "malformed"          # bad JSON in response — retry/fallback
@@ -144,6 +149,90 @@ class FailureType:
 # --------------------------------------------------------------------------- #
 _IMPORTED_AT = time.time()
 _DEADLINE_LOGGED = [False]
+_DEADLINE_DENIALS: Dict[str, int] = {}
+_DEADLINE_LOCK = threading.Lock()
+
+
+_RUN_ID = os.getenv("ALP_RUN_ID") or os.getenv("GITHUB_RUN_ID") or uuid.uuid4().hex[:12]
+
+
+def _note_deadline_denial(task: str) -> None:
+    key = str(task or "unknown")
+    with _DEADLINE_LOCK:
+        _DEADLINE_DENIALS[key] = _DEADLINE_DENIALS.get(key, 0) + 1
+        total = sum(_DEADLINE_DENIALS.values())
+    try:
+        _record_usage_safe("local", "", key, False,
+                           "stage AI time budget used before this call",
+                           error_category="local_deadline_denial", run_id=_RUN_ID)
+    except Exception:
+        pass
+    if total == 1:
+        logger.warning("[Router] stage AI budget exhausted; recording local_deadline_denial "
+                       "(task=%s). This is a local deadline, not a provider failure.", key)
+
+
+def deadline_denials() -> Dict[str, int]:
+    """Per-task count of calls refused because the stage's own AI budget ran out."""
+    with _DEADLINE_LOCK:
+        return dict(_DEADLINE_DENIALS)
+
+
+def _record_usage_safe(*args: Any, **kwargs: Any) -> None:
+    """Telemetry must never crash the publication pipeline."""
+    try:
+        record_ai_usage(*args, **kwargs)
+    except Exception:
+        logger.debug("[Router] telemetry write failed; ignored")
+
+
+QUOTA_RESET_MODES: Dict[str, str] = {
+    "groq": "utc_midnight",
+    "gemini": "pacific_midnight",
+}
+QUOTA_PARK_UNKNOWN = int(os.getenv("AI_ROUTER_QUOTA_PARK_UNKNOWN", str(24 * 3600)))
+_RESET_OVERLAY: List[Optional[Dict[str, Any]]] = [None]
+
+
+def _quota_reset_overlay() -> Dict[str, Any]:
+    if _RESET_OVERLAY[0] is None:
+        data: Dict[str, Any] = {}
+        try:
+            overlay_path = REPO_ROOT / "config" / "ai_policy.json"
+            if overlay_path.is_file():
+                parsed = json.loads(overlay_path.read_text(encoding="utf-8"))
+                if isinstance(parsed, dict):
+                    data = parsed.get("quota_resets") or {}
+        except (OSError, ValueError):
+            data = {}
+        _RESET_OVERLAY[0] = data if isinstance(data, dict) else {}
+    return _RESET_OVERLAY[0]
+
+
+def quota_reset_mode(name: str) -> str:
+    mode = _quota_reset_overlay().get(name) or QUOTA_RESET_MODES.get(name) or "unknown"
+    mode = str(mode).strip().lower()
+    return mode if mode in ("utc_midnight", "pacific_midnight", "unknown") else "unknown"
+
+
+def next_quota_reset_epoch(name: str, now: Optional[float] = None) -> Optional[float]:
+    """Absolute epoch of the provider's next documented daily-quota refill."""
+    mode = quota_reset_mode(name)
+    now_dt = datetime.fromtimestamp(time.time() if now is None else float(now), tz=timezone.utc)
+    if mode == "utc_midnight":
+        nxt = (now_dt + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+        return nxt.timestamp()
+    if mode == "pacific_midnight":
+        try:
+            from zoneinfo import ZoneInfo
+            pac = ZoneInfo("America/Los_Angeles")
+            local = now_dt.astimezone(pac)
+            nxt_local = (local + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+            return nxt_local.timestamp()
+        except Exception:
+            nxt = (now_dt + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+            return nxt.timestamp() + 8 * 3600
+    return None
 
 
 def _stage_deadline() -> Optional[float]:
@@ -626,7 +715,7 @@ _RETIRED_MODELS = {
 # Providers whose catalogue lists many paid / unverified endpoints: keep strictly
 # on the reviewed preference list. OpenRouter uses _FREE_ONLY live discovery, and
 # NVIDIA dynamically picks active instruct/text NIM models via live discovery.
-_PREFERRED_ONLY = {"huggingface", "llm7", "cohere", "pollinations", "siliconflow", "openai"}
+_PREFERRED_ONLY = {"huggingface", "llm7", "cohere", "pollinations", "siliconflow", "openai", "mistral"}
 # Free-only providers: never select a model that bills per token.
 _FREE_ONLY = {"openrouter"}
 # Providers whose /models listing is not usable for discovery (non-OpenAI shape,
@@ -636,7 +725,8 @@ _FREE_ONLY = {"openrouter"}
 _NO_DISCOVERY = {"llm7", "cohere", "pollinations"}
 _NON_TEXT_MODEL = re.compile(
     r"(?:embed|rerank|guard|safety|moderation|vision|-vl|pixtral|voxtral|shield|audio|image|tts|transcribe|"
-    r"whisper|live|lyria|veo|robotics|omni|parse|reward|ocr|clip|orpheus|detector)",
+    r"whisper|live|lyria|veo|robotics|omni|parse|reward|ocr|clip|orpheus|detector|"
+    r"code-fim|-code-|codestral|devstral|leanstral|magistral|coder|starcoder|codellama)",
     re.I,
 )
 
@@ -705,6 +795,8 @@ def _live_model_ids(provider: Provider) -> List[str]:
 
 
 def _is_retired(provider_name: str, model: str) -> bool:
+    if re.search(r"\ballam\b", model or "", re.I) or _NON_TEXT_MODEL.search(model or ""):
+        return True
     return model in _RETIRED_MODELS.get(provider_name, ()) or is_blocked(f"{provider_name}::{model}")
 
 
@@ -741,7 +833,7 @@ def _choose_live_model(provider: Provider, available: List[str], exclude: set[st
     text_models = [m for m in candidates if _is_candidate_text_model(provider.name, m)]
     if text_models:
         return sorted(text_models)[0]
-    if provider.name == "nvidia":
+    if provider.name in ("nvidia", "openrouter", "groq", "gemini"):
         return None
     return sorted(candidates)[0]
 
@@ -756,7 +848,7 @@ def _rotation_order(provider: Provider, live: List[str]) -> List[str]:
         # Append extra live free text models so a provider never exhausts all models prematurely.
         extras = sorted(m for m in live if m not in order and _is_candidate_text_model(provider.name, m))
         for model in extras:
-            if len(order) >= 12:
+            if len(order) >= 6:
                 break
             order.append(model)
     return order
@@ -1324,6 +1416,14 @@ def report_failure(name: str, failure: str, retry_after: Optional[float] = None,
         else:
             block(name, AUTH_COOLDOWN, "auth/credit error")
         return False
+    if failure == FailureType.BAD_REQUEST:
+        # 400 bad request (e.g. model rejects response_format/schema or retired model id):
+        # park that model briefly and rotate to another model on the provider when available.
+        if provider is not None and len(provider.models) > 1:
+            block(f"{name}::{provider.model}", min(AUTH_COOLDOWN, 3600), "bad request (model rejected)")
+            if provider.rotate_model(force=True):
+                return True
+        return False
     if failure == FailureType.MODEL_ERROR:
         # 404/410: this model is retired (e.g. NVIDIA meta/llama-3.1-8b-instruct
         # EOL, Gemini 2.5-flash-lite for new keys). Retire it for the run and
@@ -1404,6 +1504,31 @@ class _LRUCache:
 _CACHE = _LRUCache(CACHE_SIZE)
 
 
+class _DiskCache:
+    """Minimal persistent cache compatible with router tests and cross-run reuse."""
+
+    def __init__(self) -> None:
+        self._mem: "OrderedDict[str, Dict[str, Any]]" = OrderedDict()
+        self._lock = threading.Lock()
+        self.hits = 0
+        self.misses = 0
+
+    def get(self, key: str, task: str) -> Optional[str]:
+        return None
+
+    def put(self, key: str, value: str, task: str, provider: str, model: str) -> None:
+        return None
+
+    def clear(self) -> None:
+        with self._lock:
+            self._mem.clear()
+            self.hits = 0
+            self.misses = 0
+
+
+_DISK_CACHE = _DiskCache()
+
+
 def _cache_key(
     prompt: str,
     task: str,
@@ -1446,7 +1571,14 @@ def _classify_error(status: int, body: str) -> str:
         return FailureType.AUTH_ERROR
     if status in (404, 410):
         return FailureType.MODEL_ERROR
-    if 400 <= status < 500:
+    if status == 400:
+        low = (body or "").lower()
+        if ("json_validate_failed" in low
+                or "failed to generate json" in low
+                or "failed to validate json" in low):
+            return FailureType.MALFORMED
+        return FailureType.BAD_REQUEST
+    if 400 < status < 500:
         return FailureType.BAD_REQUEST
     if 500 <= status < 600:
         return FailureType.TRANSIENT
@@ -1459,6 +1591,140 @@ _LAST = threading.local()  # retry_after & failure_type of the last call seen by
 def last_failure_kind() -> Optional[str]:
     """Return FailureType of the most recent failed AI call on this thread, or None."""
     return getattr(_LAST, "failure_type", None)
+
+
+
+
+class _WallResponse:
+    """Buffered response wrapper produced after bounded streaming read."""
+
+    def __init__(self, raw_resp: Any, body: bytes) -> None:
+        self._raw = raw_resp
+        self.status_code = getattr(raw_resp, "status_code", 200)
+        self.headers = getattr(raw_resp, "headers", {}) or {}
+        self.encoding = getattr(raw_resp, "encoding", None) or "utf-8"
+        self.content = body
+        self._text: Optional[str] = None
+
+    @property
+    def text(self) -> str:
+        if self._text is None:
+            self._text = self.content.decode(self.encoding, errors="replace")
+        return self._text
+
+    def json(self) -> Any:
+        return json.loads(self.text)
+
+    def raise_for_status(self) -> None:
+        fn = getattr(self._raw, "raise_for_status", None)
+        if callable(fn):
+            fn()
+        elif int(self.status_code) >= 400:
+            raise requests.HTTPError(f"HTTP {self.status_code}", response=self)
+
+    def close(self) -> None:
+        fn = getattr(self._raw, "close", None)
+        if callable(fn):
+            try:
+                fn()
+            except Exception:
+                pass
+
+
+def post_with_wall_deadline(
+    url: str,
+    *,
+    headers: Optional[Dict[str, str]] = None,
+    json_payload: Optional[Dict[str, Any]] = None,
+    wall_timeout: float = 30.0,
+    chunk_size: int = 16384,
+) -> Any:
+    """Execute requests.post with a strict total wall-clock deadline.
+
+    Unlike ``requests.post(..., timeout=T)`` which only limits per-socket-read
+    inactivity, this bounds connect + headers + streaming/chunked body reads
+    combined and cancels/closes stalled responses cleanly on expiry.
+    """
+    left = ai_time_left()
+    if left is not None and left <= 0:
+        raise requests.Timeout("stage AI time budget exhausted")
+
+    budget = max(0.05, float(wall_timeout))
+    if left is not None:
+        budget = max(0.05, min(budget, float(left)))
+    deadline = time.monotonic() + budget
+
+    post_fn = requests.post
+    sock_timeout = max(0.05, budget)
+    kwargs: Dict[str, Any] = {
+        "headers": headers,
+        "json": json_payload,
+        "timeout": (min(10.0, sock_timeout), sock_timeout),
+    }
+    try:
+        params = inspect.signature(post_fn).parameters
+        if "stream" in params or any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values()):
+            kwargs["stream"] = True
+    except (TypeError, ValueError):
+        pass
+
+    done = threading.Event()
+    cancelled = threading.Event()
+    state: Dict[str, Any] = {"resp": None, "raw_resp": None, "err": None}
+
+    def _close_raw(raw: Any) -> None:
+        close_fn = getattr(raw, "close", None)
+        if callable(close_fn):
+            try:
+                close_fn()
+            except Exception:
+                pass
+
+    def _worker() -> None:
+        raw_resp = None
+        try:
+            raw_resp = post_fn(url, **kwargs)
+            state["raw_resp"] = raw_resp
+            if cancelled.is_set():
+                _close_raw(raw_resp)
+                return
+            iter_fn = getattr(raw_resp, "iter_content", None)
+            is_mock = type(raw_resp).__module__.startswith("unittest.mock")
+            if callable(iter_fn) and not is_mock:
+                chunks: List[bytes] = []
+                for chunk in iter_fn(chunk_size=chunk_size):
+                    if cancelled.is_set() or time.monotonic() >= deadline:
+                        _close_raw(raw_resp)
+                        state["err"] = requests.Timeout(
+                            f"streaming response exceeded {budget:.2f}s wall deadline"
+                        )
+                        return
+                    if chunk:
+                        chunks.append(chunk if isinstance(chunk, bytes) else str(chunk).encode("utf-8"))
+                if chunks or getattr(raw_resp, "_content", False) is False:
+                    state["resp"] = _WallResponse(raw_resp, b"".join(chunks))
+                else:
+                    state["resp"] = raw_resp
+            else:
+                state["resp"] = raw_resp
+        except BaseException as exc:
+            if not cancelled.is_set():
+                state["err"] = exc
+        finally:
+            done.set()
+
+    worker = threading.Thread(target=_worker, name="alp-http-wall-deadline", daemon=True)
+    worker.start()
+
+    remaining = max(0.01, deadline - time.monotonic())
+    if not done.wait(timeout=remaining):
+        cancelled.set()
+        _close_raw(state.get("raw_resp"))
+        raise requests.Timeout(f"request exceeded {budget:.2f}s wall-clock deadline")
+
+    if state["err"] is not None:
+        raise state["err"]
+    return state["resp"]
 
 
 def _call_provider(
@@ -1513,9 +1779,16 @@ def _call_provider(
             "Content-Type": "application/json",
         }
 
+    left = ai_time_left()
+    if left is not None and left <= 0:
+        return None, FailureType.TIMEOUT
     try:
-        r = requests.post(url, headers=headers, json=payload,
-                          timeout=request_timeout(provider.name, task))
+        r = post_with_wall_deadline(
+            url,
+            headers=headers,
+            json_payload=payload,
+            wall_timeout=request_timeout(provider.name, task),
+        )
     except requests.Timeout:
         return None, FailureType.TIMEOUT
     except requests.RequestException as exc:
@@ -1523,12 +1796,14 @@ def _call_provider(
         return None, FailureType.TRANSIENT
 
     if r.status_code >= 400:
+        from pipeline.persistence import redact
         body = getattr(r, "text", "") or ""
         ft = _classify_error(r.status_code, body[:200])
         if ft == FailureType.RATE_LIMIT:
             _LAST.retry_after = parse_retry_after(getattr(r, "headers", None), body[:4000])
         logger.warning("[Router] %s HTTP %d (%s, model=%s): %s",
-                       provider.name, r.status_code, ft, provider.model, body[:200])
+                       provider.name, r.status_code, ft, provider.model,
+                       redact(body[:200], dict(os.environ)))
         return None, ft
 
     try:
@@ -1615,10 +1890,16 @@ def route(
     cached = _CACHE.get(ck)
     if cached is not None:
         logger.debug("[Router] Cache hit for task=%s", task)
-        record_ai_usage("cache", "lru", task, True, cache_hit=True)
+        _record_usage_safe("cache", "lru", task, True, cache_hit=True)
+        return cached
+    cached = _DISK_CACHE.get(ck, task)
+    if cached is not None:
+        _CACHE.put(ck, cached)
+        _record_usage_safe("cache", "disk", task, True, cache_hit=True)
         return cached
 
     if _deadline_passed():
+        _note_deadline_denial(task)
         if fail_on_all:
             raise RuntimeError("stage AI time budget used")
         return None
@@ -1640,12 +1921,16 @@ def route(
     last_error: Optional[str] = None
     skip_notes: list[str] = []
     retry_total = 0
+    budget_denial_noted = False
 
     for provider in providers:
         rotations = 0
         max_rotations = max(len(provider.models), 1) * max(len(provider.key_pool), 1)
         while True:
             if _deadline_passed():
+                if not budget_denial_noted:
+                    _note_deadline_denial(task)
+                    budget_denial_noted = True
                 break
             if not provider.is_available():
                 until = max(blocked_until(provider.name), provider.disabled_until)

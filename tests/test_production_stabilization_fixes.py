@@ -305,6 +305,7 @@ class TestPhase3FaultInjectionAndRecovery:
     def test_11_telegram_api_failure_marks_uncertain_and_blocks_blind_resend(self, tmp_path, monkeypatch):
         import hashlib, json as _json
         import requests
+        monkeypatch.setenv("ALP_RELEASE_SIGNING_SECRET", "test-stab-hmac-secret-01")
         a19 = _load_agent("19")
         a22 = _load_agent("22")
         a25 = _load_agent("25")
@@ -357,6 +358,7 @@ class TestPhase3FaultInjectionAndRecovery:
 
     def test_12_duplicate_publication_attempt_blocked_with_zero_api_calls(self, tmp_path, monkeypatch):
         import hashlib, json as _json
+        monkeypatch.setenv("ALP_RELEASE_SIGNING_SECRET", "test-stab-hmac-secret-01")
         a19 = _load_agent("19")
         a22 = _load_agent("22")
         pdf = tmp_path / "output" / "daily_2026-11-28.pdf"

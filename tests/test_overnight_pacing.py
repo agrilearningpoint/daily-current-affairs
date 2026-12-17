@@ -215,20 +215,30 @@ def test_stage_gate_and_watchdog_awaiting_stage(tmp_path, monkeypatch):
 
 def test_workflows_enable_auto_discovery_and_overnight_crons():
     daily = (ROOT / ".github" / "workflows" / "daily.yml").read_text(encoding="utf-8")
+    deliver = (ROOT / ".github" / "workflows" / "daily-deliver.yml").read_text(encoding="utf-8")
     for expected in (
-        'cron: "30 22 * * *"',   # 04:00 IST
-        'cron: "0 23 * * *"',    # 04:30 IST
-        'cron: "30 23 * * *"',   # 05:00 IST
-        'cron: "10 0 * * *"',    # 05:40 IST
-        'cron: "30 0 * * *"',    # 06:00 IST
+        'cron: "30 19 * * *"',  # 01:00 IST
+        'cron: "0 21 * * *"',   # 02:30 IST
+        'cron: "30 22 * * *"',  # 04:00 IST
+        'cron: "30 23 * * *"',  # 05:00 IST
         'ALP_MODEL_AUTO_DISCOVERY: "1"',
         'ALP_GNEWS_MIN_INTERVAL: "15"',
         'ALP_AI_CALL_INTERVAL: "1.5"',
-        'ALP_INTER_STAGE_PAUSE: "15"',
+        'ALP_INTER_STAGE_PAUSE: "2"',
+        "ALP_SEPARATE_DELIVERY:",
+        "ALP_ENFORCE_GENERATION_CUTOFF:",
         "ALP_STAGE_GATES:",
         "ALP_GNEWS_TOPUP:",
     ):
         assert expected in daily, f"daily.yml missing {expected!r}"
+    for expected in (
+        'cron: "30 0 * * *"',   # 06:00 IST
+        'cron: "45 0 * * *"',   # 06:15 IST
+        'cron: "0 1 * * *"',    # 06:30 IST
+        'cron: "20 1 * * *"',   # 06:50 IST
+        'ALP_PUBLISH_NOT_BEFORE: "06:00"',
+    ):
+        assert expected in deliver, f"daily-deliver.yml missing {expected!r}"
 
     for wf_name in ("weekly.yml", "monthly.yml", "refresh-current-facts.yml", "verify-keys.yml", "keepalive.yml"):
         text = (ROOT / ".github" / "workflows" / wf_name).read_text(encoding="utf-8")

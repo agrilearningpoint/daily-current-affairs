@@ -402,9 +402,24 @@ def extract_key_points(item, max_points=4):
             continue
         if any(_similar(s, p) > 0.9 for p in pts):      # exact or near duplicate
             continue
-        clipped = _clip(s, 220) if len(s) <= 220 or not is_dangling_sentence(_clip(s, 220)) else (
-            s if len(s) <= 280 and not is_dangling_sentence(s) else repair_dangling_sentence(_clip(s, 220), drop_if_unrepairable=True)
-        )
+        if len(s) <= 320 and not is_dangling_sentence(s):
+            clipped = s if s.endswith((".", "!", "?", "।", "…", "...")) else (s + ".")
+        elif len(s) > 320:
+            sub = s[:280]
+            clipped = ""
+            for sep in ("; ", " — ", " – ", ", "):
+                pos = sub.rfind(sep)
+                if pos >= 80:
+                    cand = sub[:pos].strip() + "."
+                    if not is_dangling_sentence(cand):
+                        clipped = cand
+                        break
+            if not clipped:
+                cut = sub.rsplit(" ", 1)[0].strip() if " " in sub else sub
+                cand = cut.rstrip(",;:-–— ") + "."
+                clipped = repair_dangling_sentence(cand, drop_if_unrepairable=True)
+        else:
+            clipped = repair_dangling_sentence(s, drop_if_unrepairable=True)
         clipped = repair_dangling_sentence(clipped, drop_if_unrepairable=True)
         if not clipped or is_dangling_sentence(clipped):
             continue
@@ -412,7 +427,7 @@ def extract_key_points(item, max_points=4):
         if len(pts) >= max_points:
             break
     if not pts and headline:
-        clean_hd = repair_dangling_sentence(_clip(headline, 220), drop_if_unrepairable=False)
+        clean_hd = repair_dangling_sentence(_clip(headline, 280), drop_if_unrepairable=False)
         pts = [clean_hd]
     return pts
 
@@ -449,7 +464,12 @@ HINDI_EDITORIAL_CORRECTIONS = [
 def clean_hindi_editorial(text: str) -> str:
     if not text:
         return ""
-    out = str(text)
+    from pipeline.content_sanitizer import (
+        repair_dangling_sentence,
+        strip_source_fragments,
+        strip_untrusted_markup,
+    )
+    out = strip_source_fragments(strip_untrusted_markup(str(text)))
     for pat, repl in HINDI_EDITORIAL_CORRECTIONS:
         out = pat.sub(repl, out)
     try:
@@ -457,30 +477,27 @@ def clean_hindi_editorial(text: str) -> str:
         out = edit_hindi_text(out)
     except Exception:
         pass
-    try:
-        from pipeline.content_sanitizer import DANGLING_SENTENCE_ENDINGS, _last_complete_sentence
-        clean_tail = re.sub(r"[.!?।…|\s]+$", "", out).strip()
-        if clean_tail and DANGLING_SENTENCE_ENDINGS.search(clean_tail):
-            complete_prefix = _last_complete_sentence(out, min_chars=20)
-            if complete_prefix:
-                out = complete_prefix
-    except Exception:
-        pass
+    out = repair_dangling_sentence(out, drop_if_unrepairable=True)
     return out
 
 
 def exam_fact(item):
     item = item or {}
-    cand = str(item.get("exam_fact_en") or "").strip()
-    from pipeline.content_sanitizer import repair_dangling_sentence
-    headline = _plain_headline(item.get("headline_en") or "").strip()
-    
+    from pipeline.content_sanitizer import (
+        repair_dangling_sentence,
+        strip_source_fragments,
+        strip_untrusted_markup,
+    )
+    cand = strip_source_fragments(strip_untrusted_markup(str(item.get("exam_fact_en") or "").strip()))
+    headline = strip_source_fragments(strip_untrusted_markup(_plain_headline(item.get("headline_en") or "").strip()))
+
     if cand and not any(phrase.lower() in cand.lower() for phrase in [
         "key statutory bodies", "implementing ministries", "macroeconomic indicators",
         "key crop statistics", "key entities, regulatory"
     ]):
-        cand = repair_dangling_sentence(cand, headline)
-        return cand
+        repaired_cand = repair_dangling_sentence(cand, drop_if_unrepairable=True)
+        if repaired_cand:
+            return repaired_cand
     try:
         from pipeline.static_gk_db import lookup_static_gk_for_text
         pairs = lookup_static_gk_for_text(str(item.get("headline_en") or "") + " " + str(item.get("raw_facts") or ""))
@@ -490,16 +507,21 @@ def exam_fact(item):
         pass
     kps = item.get("key_points_en") or []
     if kps:
-        repaired = repair_dangling_sentence(str(kps[0]), headline)
+        repaired = repair_dangling_sentence(
+            strip_source_fragments(strip_untrusted_markup(str(kps[0]))),
+            drop_if_unrepairable=True,
+        )
         if len(repaired) > 20:
             return repaired
-    summary = str(item.get("summary_en") or "").strip()
+    summary = strip_source_fragments(strip_untrusted_markup(str(item.get("summary_en") or "").strip()))
     if summary:
-        repaired = repair_dangling_sentence(summary, headline)
+        repaired = repair_dangling_sentence(summary, drop_if_unrepairable=True)
         if len(repaired) > 20:
             return repaired
     if headline:
-        return repair_dangling_sentence(headline)
+        repaired_hl = repair_dangling_sentence(headline, drop_if_unrepairable=True)
+        if repaired_hl:
+            return repaired_hl
     return "Key exam fact"
 
 
@@ -571,8 +593,11 @@ def _prefill_headline_translation_cache(items):
         return 0
 
     try:
-        from pipeline.ai_router import is_configured, route
+        from pipeline.ai_router import ai_time_left, is_configured, route
         if not is_configured():
+            return 0
+        left = ai_time_left()
+        if left is not None and left <= 0:
             return 0
         prompt = json.dumps({"headlines": titles}, ensure_ascii=False)
         answer = route(
@@ -600,9 +625,9 @@ def _prefill_headline_translation_cache(items):
     saved = 0
     for title, hindi in zip(titles, translations):
         hindi = _norm_ws(str(hindi or ""))
-        # Do not let a JSON-shaped but English/mangled reply pass strict QA.
-        if len(re.findall(r"[\u0900-\u097F]", hindi)) < 3:
-            logger.warning("[Translation] rejected non-Hindi batch value for: %s", title[:70])
+        # Do not let a JSON-shaped but English/mangled/wrong-Indic-script reply pass strict QA.
+        if len(re.findall(r"[\u0900-\u097F]", hindi)) < 3 or re.search(r"[\u0980-\u0DFF]", hindi):
+            logger.warning("[Translation] rejected invalid/non-Devanagari batch value for: %s", title[:70])
             continue
         _TRANSLATION_CACHE[("headline", title)] = (hindi, "ai_translator", 1.0)
         saved += 1
@@ -729,8 +754,10 @@ def _track(stats, flags, method):
 
 
 def _translate_tracked(text, task, stats, flags):
-    hindi, method, _conf = translate_with_ai_or_fallback(text, task=task)
-    hindi = clean_hindi_editorial(hindi)
+    hindi_raw, method, _conf = translate_with_ai_or_fallback(text, task=task)
+    hindi = clean_hindi_editorial(hindi_raw)
+    if hindi_raw and str(hindi_raw).strip() and not hindi:
+        flags.append("incomplete_hindi")
     _track(stats, flags, method)
     return hindi
 
@@ -752,8 +779,11 @@ def _prefill_body_translation_cache(lines, task="body"):
     if not todo:
         return 0
     try:
-        from pipeline.ai_router import is_configured, route
+        from pipeline.ai_router import ai_time_left, is_configured, route
         if not is_configured():
+            return 0
+        left = ai_time_left()
+        if left is not None and left <= 0:
             return 0
         answer = route(
             json.dumps({"lines": todo}, ensure_ascii=False),
@@ -900,12 +930,15 @@ def _build_entry(it, stats):
     flags = []
     # Polish English wording BEFORE Hindi translation so both languages express
     # identical, clarified facts rather than translating stale pre-polish text.
-    title_en = polish_with_ai(title, raw_facts)
-    kps_en = [polish_with_ai(p, raw_facts) for p in kps]
+    from pipeline.content_sanitizer import strip_source_fragments as _strip_frags, strip_untrusted_markup as _strip_markup
+    title_en = _strip_frags(_strip_markup(polish_with_ai(title, raw_facts)))
+    kps_en = [x for x in (_strip_frags(_strip_markup(polish_with_ai(p, raw_facts))) for p in kps) if x]
     headline_hi = _translate_tracked(title_en, "headline", stats, flags)
 
     # Detailed explanation (bilingual)
-    det_en = it.get("detailed_explanation_en") or _build_detailed_explanation(title_en, raw_facts, kps_en, sf, ef)
+    det_en = _strip_frags(_strip_markup(
+        it.get("detailed_explanation_en") or _build_detailed_explanation(title_en, raw_facts, kps_en, sf, ef)
+    ))
 
     # Hindi body: one batched request per story (free-tier request limits), then
     # per-line translation for anything the batch did not validate.  Every line
@@ -986,6 +1019,7 @@ def _build_entry(it, stats):
         "importance_score": it.get("importance_score", 0),
         "image_path": it.get("image_path", ""),
         "image_url": it.get("image_url", ""),
+        "article_evidence": dict(it["article_evidence"]) if isinstance(it.get("article_evidence"), dict) else {},
         # Hindi that is not AI-validated (strict: English left in place; dev: dictionary).
         "translation_incomplete": any(f in ("untranslated", "deterministic_fallback") for f in flags),
         # Source too thin to support a story (scored down at stage 10 already).
@@ -1001,15 +1035,48 @@ def _build_entry(it, stats):
     return entry
 
 
-def build_content(items, job_meta):
+def _item_event_id(it: Any) -> str:
+    if not isinstance(it, dict):
+        return ""
+    if it.get("event_id"):
+        return str(it["event_id"])
+    title = _plain_headline(it.get("headline_en"))
+    return ("ev_" + hashlib.sha1(title.encode("utf-8")).hexdigest()[:12]) if title else ""
+
+
+def build_content(items, job_meta, *, existing_by_id=None, item_callback=None, deadline_check=None):
     items = list(items or [])
+    existing_map = existing_by_id if isinstance(existing_by_id, dict) else {}
     logger.info("[Content Builder] Building content for %d items...", len(items))
-    _prefill_headline_translation_cache(items)
+    pending_for_prefill = [
+        it for it in items
+        if not (
+            isinstance(existing_map.get(_item_event_id(it)), dict)
+            and not existing_map[_item_event_id(it)].get("translation_incomplete")
+        )
+    ]
+    if pending_for_prefill and not (deadline_check is not None and deadline_check()):
+        _prefill_headline_translation_cache(pending_for_prefill)
     stats = {"total_items": len(items), "ai_passed": 0, "ai_failed": 0,
-             "deterministic_fallback": 0, "untranslated": 0, "skipped_items": 0}
+             "deterministic_fallback": 0, "untranslated": 0, "skipped_items": 0,
+             "reused_cached": 0, "stopped_at_deadline": False}
     out = []
     out_sources: List[Any] = []
     for idx, it in enumerate(items):
+        eid = _item_event_id(it)
+        cached_entry = existing_map.get(eid) if eid else None
+        if isinstance(cached_entry, dict) and not cached_entry.get("translation_incomplete"):
+            reused = dict(cached_entry)
+            out.append(reused)
+            out_sources.append(it)
+            stats["ai_passed"] += 1
+            stats["reused_cached"] += 1
+            continue
+        if deadline_check is not None and deadline_check():
+            logger.warning("[Content Builder] deadline reached; stopping before item #%d (%d remaining)",
+                           idx, len(items) - idx)
+            stats["stopped_at_deadline"] = True
+            break
         try:
             entry = _build_entry(it, stats)
         except Exception:
@@ -1020,6 +1087,11 @@ def build_content(items, job_meta):
         else:
             out.append(entry)
             out_sources.append(it)
+            if item_callback is not None and not entry.get("translation_incomplete"):
+                try:
+                    item_callback(entry)
+                except Exception as cb_exc:
+                    logger.debug("[Content Builder] item_callback skipped: %s", cb_exc)
 
     stats["ai_failed"] = stats["deterministic_fallback"] + stats["untranslated"]
 
@@ -1030,7 +1102,7 @@ def build_content(items, job_meta):
     # failed at once, wait out the soonest provider cooldown (once, capped,
     # within the stage AI budget) and rebuild just the failed entries.
     incomplete = [idx for idx, e in enumerate(out) if e.get("translation_incomplete")]
-    if len(incomplete) >= 3 and len(incomplete) * 2 >= max(1, len(out)):
+    if len(incomplete) >= 3 and len(incomplete) * 2 >= max(1, len(out)) and not (deadline_check is not None and deadline_check()):
         try:
             from pipeline import ai_router
             import time as _time
@@ -1051,6 +1123,8 @@ def build_content(items, job_meta):
                                "deterministic_fallback": 0, "untranslated": 0, "skipped_items": 0}
                 recovered = 0
                 for idx in incomplete:
+                    if deadline_check is not None and deadline_check():
+                        break
                     src = out_sources[idx] if idx < len(out_sources) else None
                     if src is None:
                         continue
@@ -1061,6 +1135,11 @@ def build_content(items, job_meta):
                     if fresh is not None and not fresh.get("translation_incomplete"):
                         out[idx] = fresh
                         recovered += 1
+                        if item_callback is not None:
+                            try:
+                                item_callback(fresh)
+                            except Exception:
+                                pass
                 if recovered:
                     stats["ai_passed"] += recovered
                     for k in ("deterministic_fallback", "untranslated", "ai_failed"):
@@ -1309,7 +1388,7 @@ def _build_statement_variants(correct: str, own_text: str) -> list[str]:
     all_pools = []
     for k in ["ministries", "agri_orgs", "financial_regulators", "defence_tech", "global_orgs"]:
         all_pools.extend([x[0] for x in SEMANTIC_OPTION_POOLS.get(k, [])])
-    
+
     found_org = None
     for org_name in sorted(all_pools, key=len, reverse=True):
         if org_name in correct:
@@ -1319,7 +1398,7 @@ def _build_statement_variants(correct: str, own_text: str) -> list[str]:
         if m_paren and m_paren.group(1) in correct:
             found_org = m_paren.group(1)
             break
-            
+
     if found_org:
         for alt_org in all_pools:
             alt_rep = alt_org
@@ -1356,10 +1435,10 @@ def _build_item_candidates(ci, pools, all_items):
         same_kind = [n for n in pools["nums"] if _num_kind(n) == _num_kind(fact)]
         distractor_pool = same_kind[:2] + _num_variants(fact) + same_kind[2:]
         distractors = _filter_distractors(fact, distractor_pool, own_text)
-        
+
         q_stem_en = _clean_stem_for_mcq(h80, fact)
         q_stem_hi = _clean_stem_for_mcq(hh80, fact)
-        
+
         # Verify no answer leak in stem
         if len(q_stem_en) >= 10 and fact.lower() not in q_stem_en.lower():
             q_en = 'What is the key figure / financial outlay associated with: "%s"?' % q_stem_en
@@ -1530,7 +1609,11 @@ def renumber_mcqs(mcqs):
     return mcqs
 
 
-def validate_mcqs(mcqs, content_items):
+def validate_mcqs(mcqs, content_items, *, require_question_type: bool = False):
+    from pipeline.mcq_distribution import (
+        VALID_QUESTION_FORMATS,
+        infer_stem_question_format,
+    )
     from pipeline.mcq_quality import known_mapping_supports, quality_errors
     from pipeline.mcq_schema import _in_text
     src_by_event, ci_by_event = {}, {}
@@ -1544,6 +1627,18 @@ def validate_mcqs(mcqs, content_items):
         errs = []
         opts = [str(o) for o in (m.get("options") or [])]
 
+        raw_qt = m.get("question_type")
+        qt_norm = str(raw_qt or "").strip().lower()
+        stem_fmt = infer_stem_question_format(m)
+        if raw_qt is not None and str(raw_qt).strip() != "":
+            if qt_norm not in VALID_QUESTION_FORMATS:
+                errs.append(f"invalid question_type={raw_qt!r}")
+            elif stem_fmt != "straight" and qt_norm != stem_fmt:
+                errs.append(f"question_type={qt_norm!r} mismatches stem format={stem_fmt!r}")
+        elif require_question_type:
+            errs.append("missing question_type")
+        effective_fmt = qt_norm if qt_norm in VALID_QUESTION_FORMATS else stem_fmt
+
         if len(set(o.lower() for o in opts)) != len(opts):
             errs.append("duplicate options")
         if not (MIN_OPTIONS <= len(opts) <= MAX_OPTIONS):
@@ -1551,6 +1646,7 @@ def validate_mcqs(mcqs, content_items):
 
         letter = m.get("correct", "")
         ci_idx = ord(letter) - ord("A") if isinstance(letter, str) and len(letter) == 1 else -1
+        base_correct = ""
         if not (0 <= ci_idx < len(opts)):
             errs.append("answer index out of range")
         else:
@@ -1561,11 +1657,23 @@ def validate_mcqs(mcqs, content_items):
             def _in_src(needle: str, text: str) -> bool:
                 return _in_text(needle, text)
 
-            if (not _in_src(base_correct, src_text) and not _in_src(correct, src_text)
-                    and not known_mapping_supports(m.get("question_en") or "", base_correct)):
-                errs.append("answer not supported by source text")
-            if any(_in_src(o.split(" / ")[0].strip(), src_text) for i, o in enumerate(opts) if i != ci_idx and len(o.split(" / ")[0].strip()) > 4):
-                errs.append("a distractor also appears in the source text (ambiguous answer)")
+            if effective_fmt == "not_incorrect":
+                # Fail-closed polarity check for NOT/incorrectly stated MCQs:
+                # either (a) negative-set: 4 distractors are in src_text and correct outlier is NOT in src_text,
+                # or (b) positive-exclusion: correct answer is supported in src_text and no distractor is.
+                other_opts = [o.split(" / ")[0].strip() for i, o in enumerate(opts) if i != ci_idx]
+                neg_set_ok = (not _in_src(base_correct, src_text)) and all(_in_src(oo, src_text) for oo in other_opts)
+                pos_excl_ok = _in_src(base_correct, src_text) and not any(
+                    _in_src(oo, src_text) for oo in other_opts if len(oo) > 4
+                )
+                if not (neg_set_ok or pos_excl_ok):
+                    errs.append("not_incorrect MCQ options fail polarity grounding check")
+            else:
+                if (not _in_src(base_correct, src_text) and not _in_src(correct, src_text)
+                        and not known_mapping_supports(m.get("question_en") or "", base_correct)):
+                    errs.append("answer not supported by source text")
+                if any(_in_src(o.split(" / ")[0].strip(), src_text) for i, o in enumerate(opts) if i != ci_idx and len(o.split(" / ")[0].strip()) > 4):
+                    errs.append("a distractor also appears in the source text (ambiguous answer)")
             if m.get("explanation_en"):
                 if not _in_src(base_correct, m["explanation_en"]) and not _in_src(correct, m["explanation_en"]):
                     errs.append("explanation missing correct option value")
@@ -1657,7 +1765,10 @@ def _ai_mcq_for_item(ci, pools, existing_q, route):
     if len(distractors) < MIN_OPTIONS - 1:
         return None
     opts, idx = _shuffle_options(fact, distractors, salt=str(ci.get("event_id", "")) + q)
-    return {"type": "ai-direct", "question_en": q[:200], "question_hi": "",
+    from pipeline.mcq_distribution import classify_question_format
+    return {"type": "ai-direct",
+            "question_type": classify_question_format({"question_en": q[:200]}),
+            "question_en": q[:200], "question_hi": "",
             "options": opts[:MAX_OPTIONS], "correct": "ABCDE"[idx],
             "explanation_en": 'Verbatim from verified source: "%s".' % fact,
             "explanation_hi": "", "exam_point": ep[:120],
@@ -1721,10 +1832,11 @@ from pipeline.agent_context import JobContext, agent_main, get_context  # noqa: 
 
 # --- EXAM GENIUS BILINGUAL PDF ITEM ENRICHMENT ---
 def sanitize_text(text: str) -> str:
-    """Removes bad characters, extra whitespace, and normalizes unicode."""
+    """Removes untrusted markup, markdown emphasis, bad characters, extra whitespace, and normalizes text."""
     if not text:
         return ""
-    return " ".join(str(text).strip().split())
+    from pipeline.content_sanitizer import strip_untrusted_markup
+    return " ".join(strip_untrusted_markup(str(text)).split())
 
 
 def format_bilingual_option(opt_en: str, opt_hi: str = "") -> str:
@@ -1809,7 +1921,7 @@ def enrich_item_for_exam_genius_pdf(item: Dict[str, Any], mcq: Dict[str, Any] | 
     # Ensure 5 options (A to E)
     options = list(merged.get("options") or [])
     while len(options) < 5:
-        options.append(f"None of the above / उपर्युक्त में से कोई नहीं" if len(options) == 4 else f"Option {chr(65 + len(options))}")
+        options.append("None of the above / उपर्युक्त में से कोई नहीं" if len(options) == 4 else f"Option {chr(65 + len(options))}")
     merged["options"] = options[:5]
 
     merged["explanation_pairs"] = normalize_explanation_pairs(merged)

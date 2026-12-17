@@ -467,13 +467,52 @@ def publish_pdf(pdf_path: Path, ledger: Dict[str, Any]) -> bool:
             or qa.get("file_sha256") != hashlib.sha256(pdf_path.read_bytes()).hexdigest()):
         logger.error("QA gate rejected %s (failed, wrong job, or PDF changed)", job_id)
         return False
-    if "release_approval" in qa:
-        expected_sig = hashlib.sha256(
-            f"alp-release-v1|{job_id}|{qa.get('file_sha256')}|{bool(qa.get('passed'))}|{bool((qa.get('release_approval') or {}).get('visual_passed', True))}".encode("utf-8")
-        ).hexdigest()
-        app = qa.get("release_approval") or {}
-        if not isinstance(app, dict) or app.get("approved") is not True or app.get("signature") != expected_sig:
-            logger.error("Release signature verification failed for %s; publish blocked", job_id)
+    if "release_approval" in qa or not DRY_RUN:
+        from pipeline.release_signing import canonical_qa_report_sha256, verify_release_hmac
+        app = qa.get("release_approval")
+        if not isinstance(app, dict):
+            if not DRY_RUN:
+                logger.error("Release approval missing for %s; live publish blocked", job_id)
+                return False
+        else:
+            if app.get("approved") is not True:
+                if DRY_RUN and app.get("dry_run_unsigned"):
+                    logger.info("DRY_RUN preview for %s with unsigned dry_run QA report", job_id)
+                else:
+                    logger.error("Release approval not approved for %s; publish blocked", job_id)
+                    return False
+            else:
+                expected_qa_sha = canonical_qa_report_sha256(qa)
+                recorded_qa_sha = str(app.get("qa_report_sha256") or qa.get("qa_report_sha256") or "")
+                # If qa_report_sha256 was recorded at Stage 19, it must match the canonical QA body hash
+                if recorded_qa_sha and recorded_qa_sha != expected_qa_sha:
+                    logger.error("QA report modified after release signing for %s; publish blocked", job_id)
+                    return False
+                bound_qa_sha = recorded_qa_sha if recorded_qa_sha else ""
+                ok_sig, sig_err = verify_release_hmac(
+                    app.get("signature"),
+                    job_id,
+                    str(qa.get("file_sha256") or ""),
+                    bound_qa_sha,
+                    bool(qa.get("passed")),
+                    bool(app.get("visual_passed", True)),
+                )
+                if not ok_sig:
+                    logger.error("Release HMAC verification failed for %s (%s); publish blocked", job_id, sig_err)
+                    return False
+    # If Supervisor wrote an independent release_approval file, verify it too (fail-closed)
+    rel_sup_path = REPO_ROOT / "logs" / "qa" / f"{job_id}_release_approval.json"
+    if rel_sup_path.is_file():
+        from pipeline.supervisor import verify_release_approval
+        ok_sup, sup_err = verify_release_approval(
+            REPO_ROOT,
+            job_id,
+            hashlib.sha256(pdf_path.read_bytes()).hexdigest(),
+            hashlib.sha256(qa_path.read_bytes()).hexdigest(),
+            require_approval_file=True,
+        )
+        if not ok_sup:
+            logger.error("Supervisor release approval check failed for %s (%s); publish blocked", job_id, sup_err)
             return False
     if not DRY_RUN:
         try:
@@ -625,6 +664,16 @@ def publish_pdf(pdf_path: Path, ledger: Dict[str, Any]) -> bool:
 # Main
 # --------------------------------------------------------------------------- #
 def _main_locked() -> int:
+    from pipeline.publication import resolve_publish_hold
+
+    hold_active, hold_error = resolve_publish_hold()
+    if hold_error or hold_active:
+        logger.error(
+            "Telegram publication blocked (%s); refusing send and leaving publication ledger unchanged",
+            hold_error or "ALP_HOLD_PUBLISH active",
+        )
+        return 1
+
     if not DRY_RUN:
         if not TELEGRAM_BOT_TOKEN:
             logger.error("TELEGRAM_BOT_TOKEN not set")

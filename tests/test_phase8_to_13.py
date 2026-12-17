@@ -74,18 +74,23 @@ class TestVisualPdfQaAndReleaseGate:
         assert res_blank["blank_visual_pages"] == [1, 2]
         assert res_blank["passed"] is False
 
-    def test_release_signature_verification_and_tamper_detection(self):
+    def test_release_signature_verification_and_tamper_detection(self, monkeypatch):
+        from pipeline.release_signing import canonical_qa_report_sha256
+        monkeypatch.setenv("ALP_RELEASE_SIGNING_SECRET", "test-phase8-hmac-secret-01")
         qa = _load_agent("agents/19_pdf_qa.py", "qa19_sig_test")
-        sig = qa.release_signature_for("daily_2026-11-28", "abc123", True, True)
         doc = {
             "job_id": "daily_2026-11-28",
             "file_sha256": "abc123",
             "passed": True,
-            "release_approval": {
-                "approved": True,
-                "visual_passed": True,
-                "signature": sig,
-            },
+        }
+        qa_sha = canonical_qa_report_sha256(doc)
+        doc["qa_report_sha256"] = qa_sha
+        sig = qa.release_signature_for("daily_2026-11-28", "abc123", True, True, qa_sha)
+        doc["release_approval"] = {
+            "approved": True,
+            "visual_passed": True,
+            "qa_report_sha256": qa_sha,
+            "signature": sig,
         }
         assert qa.verify_release_signature(doc) is True
         tampered = dict(doc, file_sha256="deadbeef")

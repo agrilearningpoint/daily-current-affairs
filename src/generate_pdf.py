@@ -35,7 +35,7 @@ logger = logging.getLogger("src.generate_pdf")
 
 from reportlab import rl_config
 rl_config.useA85 = 0  # raw binary streams: ASCII85 inflated the PDF by ~25%
-from reportlab.lib.pagesizes import A4
+from reportlab.lib.pagesizes import A4, letter as LETTER
 from reportlab.lib.units import mm, inch
 pt = 1
 from reportlab.lib.colors import HexColor, Color
@@ -114,8 +114,18 @@ except Exception:  # pragma: no cover - standalone fallback
 
 COLORS = {k: HexColor(v) for k, v in _BRAND_PALETTE.items()}
 
-PAGE_W, PAGE_H = A4
-PRINT_W = PAGE_W - 72 * pt  # 523.28 pt printable width (36pt margins left/right)
+def resolve_pagesize(name: str = "") -> Tuple[float, float]:
+    """Authoritative PDF page-size policy (A4 production default, LETTER if explicitly requested)."""
+    val = str(name or os.getenv("PDF_PAGE_SIZE", "A4") or "A4").strip().upper()
+    if val in ("LETTER", "US_LETTER", "US-LETTER"):
+        return LETTER
+    return A4
+
+
+PAGE_SIZE_TUPLE = resolve_pagesize(PDF_PAGE_SIZE)
+PAGE_W, PAGE_H = PAGE_SIZE_TUPLE
+PRINT_W = PAGE_W - 72 * pt  # 523.28 pt printable width on A4 (36pt margins left/right)
+PRINT_FRAME_H = PAGE_H - 120 * pt  # usable frame height inside 62pt top + 44pt bottom + padding
 
 
 # --- FONT REGISTRATION ---
@@ -598,7 +608,13 @@ def _render_hindi_hb_ft(
                 continue
             sub_acc = ""
             for ch in p:
-                if not sub_acc or unicodedata.category(ch).startswith("M") or measure_text(sub_acc + ch) <= avail_w_px:
+                if (
+                    not sub_acc
+                    or unicodedata.category(ch).startswith("M")
+                    or ch in ("\u200c", "\u200d")
+                    or sub_acc.endswith(("\u094d", "\u200d"))
+                    or measure_text(sub_acc + ch) <= avail_w_px
+                ):
                     sub_acc += ch
                 else:
                     final_pieces.append(sub_acc)
@@ -1498,6 +1514,8 @@ class RoundedBox(Flowable):
         return self.width, h
 
     def split(self, availWidth, availHeight):
+        if availHeight <= 2 * self.pad + 8.0:
+            return []
         if not self._sizes:
             self.wrap(availWidth, availHeight)
         if self.height <= availHeight or not self.children:
@@ -2025,6 +2043,99 @@ def _quick_bite_categories(content: Dict[str, Any]) -> List[Tuple[str, str]]:
     return seen
 
 
+def _previous_revision_story(content: Dict[str, Any]) -> List[Flowable]:
+    """Previous Class Revision: 10-12 bilingual one-liners from the previous verified edition."""
+    rev = [x for x in (content.get("previous_revision") or []) if isinstance(x, dict) and _clean_text_for_display(x.get("en"))][:12]
+    if not rev:
+        return []
+    inner = PRINT_W - 20 * pt
+    head_st = ParagraphStyle("PrevRevHead", parent=STYLES["oneliner_title"], textColor=COLORS["white"])
+    band = Table(
+        [
+            [Paragraph("<b>PREVIOUS CLASS REVISION (QUICK RECALL)</b>", head_st)],
+            [text_flowable("पिछली कक्षा का रिवीजन  •  महत्वपूर्ण बिंदु", ParagraphStyle(
+                "PrevRevSub", parent=STYLES["cover_super"], textColor=COLORS["white"]), width=PRINT_W - 12, bg=COLORS["primary"])],
+        ],
+        colWidths=[PRINT_W],
+    )
+    band.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), COLORS["primary"]),
+        ("TOPPADDING", (0, 0), (-1, -1), 5), ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+        ("LEFTPADDING", (0, 0), (-1, -1), 8), ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+    ]))
+    out: List[Flowable] = [Anchor("prev_rev", "Previous Class Revision | पिछली कक्षा का रिवीजन", 0), band, Spacer(PRINT_W, 6 * pt)]
+    for idx, item in enumerate(rev, 1):
+        en = _clean_text_for_display(item.get("en"))
+        hi = _hi_or_blank(item.get("hi"))
+        row_bg = COLORS["white"] if idx % 2 else COLORS["card_bg"]
+        kids: List[Flowable] = [text_flowable(
+            f"{idx}. {en}",
+            STYLES["bullet_en"],
+            width=inner,
+            bg=row_bg,
+            markup=f"<b>{idx}.</b> {highlight_markup(en)}",
+        )]
+        if hi:
+            kids.append(Spacer(inner, 2 * pt))
+            kids.append(text_flowable(hi, STYLES["hi_body"], width=inner, bg=row_bg, highlight=True))
+        card = _row_table([kids], [PRINT_W], [
+            ("BACKGROUND", (0, 0), (-1, -1), row_bg),
+            ("BOX", (0, 0), (-1, -1), 0.5, COLORS["border_light"]),
+            ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ("LEFTPADDING", (0, 0), (-1, -1), 8), ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+        ])
+        out.append(card)
+        out.append(Spacer(PRINT_W, 3 * pt))
+    out.append(Spacer(PRINT_W, 8 * pt))
+    return out
+
+
+def _homework_story(content: Dict[str, Any]) -> List[Flowable]:
+    """2 unanswered bilingual practice tasks for student engagement (never matches MCQ_Q_RE)."""
+    hw = [x for x in (content.get("homework_questions") or []) if isinstance(x, dict) and _clean_text_for_display(x.get("en"))][:2]
+    if not hw:
+        return []
+    inner = PRINT_W - 20 * pt
+    head_st = ParagraphStyle("HwHead", parent=STYLES["oneliner_title"], textColor=COLORS["white"])
+    band = Table(
+        [
+            [Paragraph("<b>HOMEWORK PRACTICE TASKS (SELF-CHECK)</b>", head_st)],
+            [text_flowable("दैनिक अभ्यास कार्य  •  कमेंट में उत्तर दें (@agriquizworld)", ParagraphStyle(
+                "HwSub", parent=STYLES["cover_super"], textColor=COLORS["white"]), width=PRINT_W - 12, bg=HexColor("#92400E"))],
+        ],
+        colWidths=[PRINT_W],
+    )
+    band.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), HexColor("#92400E")),
+        ("TOPPADDING", (0, 0), (-1, -1), 5), ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+        ("LEFTPADDING", (0, 0), (-1, -1), 8), ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+    ]))
+    out: List[Flowable] = [CondPageBreak(PAGE_H * 0.35), Anchor("homework", "Practice Tasks | दैनिक अभ्यास", 0), band, Spacer(PRINT_W, 6 * pt)]
+    for idx, item in enumerate(hw, 1):
+        en = _clean_text_for_display(item.get("en"))
+        hi = _hi_or_blank(item.get("hi"))
+        kids: List[Flowable] = [text_flowable(
+            f"Practice Task {idx}: {en}",
+            STYLES["ques_en"],
+            width=inner,
+            bg=COLORS["badge_bg"],
+            markup=f"<b>Practice Task {idx}:</b> {_safe(en)}",
+        )]
+        if hi:
+            kids.append(Spacer(inner, 2 * pt))
+            kids.append(text_flowable(f"अभ्यास कार्य {idx}: {hi}", STYLES["ques_hi"], width=inner, bg=COLORS["badge_bg"]))
+        box = Table([[kids]], colWidths=[PRINT_W])
+        box.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, -1), COLORS["badge_bg"]),
+            ("BOX", (0, 0), (-1, -1), 0.75, COLORS["gold_accent"]),
+            ("TOPPADDING", (0, 0), (-1, -1), 6), ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+            ("LEFTPADDING", (0, 0), (-1, -1), 10), ("RIGHTPADDING", (0, 0), (-1, -1), 10),
+        ]))
+        out.append(KeepTogether([box]))
+        out.append(Spacer(PRINT_W, 5 * pt))
+    return out
+
+
 def _agri_corner_story(content: Dict[str, Any]) -> List[Flowable]:
     """'Agriculture Corner': farm-sector news for AGTA / IBPS AFO / ICAR / NABARD aspirants."""
     ac = content.get("agri_corner") or {}
@@ -2034,7 +2145,7 @@ def _agri_corner_story(content: Dict[str, Any]) -> List[Flowable]:
     inner = PRINT_W - 24 * pt
     head_st = ParagraphStyle("AgriHead", parent=STYLES["oneliner_title"], textColor=COLORS["white"])
     band = Table([[Paragraph("<b>AGRICULTURE CORNER</b>", head_st)],
-                  [text_flowable("कृषि कॉर्नर  •  AGTA | IBPS AFO | ICAR | NABARD", ParagraphStyle(
+                  [text_flowable("कृषि एवं ग्रामीण विकास विशेष  •  UPSSSC AGTA | IBPS AFO | ICAR | NABARD | FCI", ParagraphStyle(
                       "AgriSub", parent=STYLES["cover_super"], textColor=COLORS["white"]), width=PRINT_W - 12, bg=AGRI_GREEN)]],
                  colWidths=[PRINT_W])
     band.setStyle(TableStyle([
@@ -2546,9 +2657,13 @@ class MagazineCover(Flowable):
         c.setStrokeColor(COVER_NAVY); c.setLineWidth(2.4); c.line(M, H - 78, W - M, H - 78)
         c.setStrokeColor(HexColor("#EAB308")); c.setLineWidth(1.2); c.line(M, H - 82, W - M, H - 82)
         c.setFillColor(COVER_MUTED); c.setFont(FONT_SEMI, FS_FOOTER)
-        c.drawString(M, H - 96, "UNIVERSAL EXAM EDITION  •  BY SATYAM SIR & TEAM")
+        left_sub = "UNIVERSAL EXAM EDITION"
         n_q = sum(len(ms) for _it, ms in units)
-        c.drawRightString(W - M, H - 96, f"UPSC • PCS • SSC • Banking • Agri  •  {len(units)} stories  •  {n_q} MCQs")
+        right_sub = f"UPSC • PCS • SSC • Banking • Railway • UPSSSC • FCI • NABARD • ICAR  •  {len(units)} stories  •  {n_q} MCQs"
+        if c.stringWidth(left_sub, FONT_SEMI, FS_FOOTER) + 16 + c.stringWidth(right_sub, FONT_SEMI, FS_FOOTER) > inner_w:
+            right_sub = f"UPSC • PCS • SSC • Banking • Railway • Agri Exams  •  {len(units)} stories  •  {n_q} MCQs"
+        c.drawString(M, H - 96, left_sub)
+        c.drawRightString(W - M, H - 96, right_sub)
 
         # ---- Hero (top story) -----------------------------------------------
         hero_idx = 0
@@ -2800,7 +2915,7 @@ def _generate_pdf_once(
         output_path = os.path.join(OUTPUT_DIR, f"{job_id}.pdf")
     doc = SimpleDocTemplate(
         output_path,
-        pagesize=A4,
+        pagesize=resolve_pagesize(PDF_PAGE_SIZE),
         # The platypus Frame adds 6pt padding on each side; 30pt margins give a
         # usable width of exactly PRINT_W at x=36pt, so Paragraphs, tables and
         # shaped-Hindi images all start on the same left edge.
@@ -2822,6 +2937,8 @@ def _generate_pdf_once(
     # =========================================================================
     units = _pair_units(items, mcqs)
     sections: List[Tuple[str, str]] = [(f"MCQs ({sum(len(ms) for _i, ms in units)})", "mcq" if PDF_SHOW_TOC else "u1")]
+    if content.get("previous_revision"):
+        sections.insert(0, ("Revision", "prev_rev"))
     if PDF_PHOTO_GALLERY and sum(1 for it, _m in units if _real_photo_path(it)) >= PDF_GALLERY_MIN:
         sections.append(("News in Pictures", "pics"))
     if (content.get("agri_corner") or {}).get("items"):
@@ -2829,6 +2946,8 @@ def _generate_pdf_once(
     n_qb = len([b for b in (content.get("quick_bites") or []) if isinstance(b, dict) and b.get("en")])
     if n_qb:
         sections.append((f"Quick Bites ({n_qb})", "qb"))
+    if content.get("homework_questions"):
+        sections.append(("Practice", "homework"))
     sections.append(("One-Liners", "ol_en"))
     COVER_LINK_KEYS.clear()
     COVER_LINK_KEYS.update(k for _l, k in sections)
@@ -2841,7 +2960,10 @@ def _generate_pdf_once(
     # =========================================================================
     if PDF_SHOW_TOC:
         story.extend(_toc_story(units, content, date_display))
+        story.extend(_previous_revision_story(content))
         story.append(Anchor("mcq", "MCQ Topics | MCQ विषय", 0))
+    else:
+        story.extend(_previous_revision_story(content))
     try:
         story.extend(_news_in_pictures_story(units))
     except Exception:
@@ -2997,10 +3119,12 @@ def _generate_pdf_once(
                 ]
             if expl:
                 from reportlab.platypus import CondPageBreak
-                story.append(CondPageBreak(65 * pt))
+                story.append(CondPageBreak(42 * pt))
                 head = text_flowable("Explanation | व्याख्या:", STYLES["block_head"])
                 first_pair = bi_line(*expl[0], STYLES["bullet_en"], STYLES["hi_body"], highlight=True)
-                story.append(KeepTogether([head, Spacer(PRINT_W, 3 * pt)] + first_pair))
+                story.append(KeepTogether([head, Spacer(PRINT_W, 3 * pt), first_pair[0]]))
+                if len(first_pair) > 1:
+                    story.extend(first_pair[1:])
                 story.append(Spacer(PRINT_W, 2.5 * pt))
                 for ep_en, ep_hi in expl[1:]:
                     story.extend(bi_line(ep_en, ep_hi, STYLES["bullet_en"], STYLES["hi_body"], highlight=True))
@@ -3041,6 +3165,7 @@ def _generate_pdf_once(
         story.append(Spacer(PRINT_W, 10 * pt))
 
     story.extend(_agri_corner_story(content))
+    story.extend(_homework_story(content))
     qb_story = _quick_bites_story(content)
     story.extend(qb_story)
     if qb_story:

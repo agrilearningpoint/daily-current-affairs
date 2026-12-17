@@ -143,6 +143,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           ADMIN_ID: ${{ secrets.ADMIN_ID }}
+          ALP_RELEASE_SIGNING_SECRET: ${{ secrets.ALP_RELEASE_SIGNING_SECRET }}
           JINA_API_KEY: ${{ secrets.JINA_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GROQ_API_KEY_1: ${{ secrets.GROQ_API_KEY_1 }}
@@ -199,6 +200,7 @@ jobs:
           # Period editions reuse only verified, AI-reviewed daily items: no fallback, no re-polish.
           ALP_ALLOW_FALLBACK_TRANSLATION: "0"
           ALP_DISABLE_POLISH: "1"
+          PDF_PAGE_SIZE: "A4"
           PDF_QA_MAX_PAGES: "160"
         run: |
           DATE="$EDITION_DATE"

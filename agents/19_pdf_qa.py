@@ -196,7 +196,7 @@ MCQ_Q_RE = re.compile(
     re.IGNORECASE,
 )
 ANSWER_RE = re.compile(
-    r"(?:उत्तर|Answer|Correct\s*Answer|Ans)\s*[\.\:\-–]?\s*(?:Option\s*)?[\(\[]?([A-E])[\)\]]?",
+    r"(?:\b(?:Answer|Correct\s*Answer|Ans)|(?<![\u0900-\u097F])उत्तर)\s*(?:[\.\:\-–]\s*|\s+)(?:Option\s+)?[\(\[]?([A-E])[\)\]]?(?![A-Za-z])",
     re.IGNORECASE,
 )
 
@@ -646,12 +646,12 @@ def check_fonts(report: QAReport, doc: "fitz.Document") -> None:
 
 
 _DANGLING_WRAP_CONT_RE = re.compile(
-    r"^(?:[\u0900-\u097F]|[A-Za-z0-9(\"'₹])"
+    r"^(?:\*\*)?(?:[\u0900-\u097F]|[A-Za-z0-9(\"'₹])"
 )
 _BLOCK_BOUNDARY_RE = re.compile(
-    r"^(?:[•\-\*>>]|Q\.?\s*\d+|\d+[.)]\s|\([A-D]\)|[A-D]\)|Ans\b|Exam\s+(?:Angle|Fact)|"
+    r"^(?:[•\-]|>>|\*(?!\*)\s|Q\.?\s*\d+|\d+[.)]\s|\([A-D]\)|[A-D]\)|Ans\b|Exam\s+(?:Angle|Fact)|"
     r"Static\s+GK|Key\s+Points|One[-\s]*Liners?|Agri\s+Learning\s+Point|Page\s+\d+|"
-    r"Source\s*:|स्रोत\s*:)",
+    r"Homework\s+Q\d+|अभ्यास\s+प्रश्न|Source\s*:|स्रोत\s*:)",
     re.IGNORECASE,
 )
 
@@ -661,11 +661,12 @@ def _check_truncated_dangling_sentences(text: str, report: QAReport) -> None:
     if not text:
         return
 
-    # 1. Explicit English/Hindi incomplete cost stubs (always broken regardless of wrapping)
+    # 1. Explicit English/Hindi incomplete cost stubs and ellipsis fragments
     explicit_re = re.compile(
         r"(?:\b(?:worth[ \t]+around|worth|costing|around)[ \t]+Rs\.?(?!\s*\d)|"
         r"लागत[ \t]+लगभग[ \t]+रुपये?(?!\s*\d)|लगभग[ \t]+रुपये?(?!\s*\d)|"
-        r"(?<![\u0900-\u097F])(?:के\s+लिए|में|को|और)[ \t]*(?:[।.]|…))",
+        r"(?:…|\.{3})[ \t]*(?:के\s+लिए|की\s+योजना|जिसके\s+कारण|में|को|और)[ \t]*(?:[।.]|…)?|"
+        r"(?<![\u0900-\u097F])(?:के\s+लिए|की\s+योजना|जिसके\s+कारण|में|को|और)[ \t]*(?:[।.]|…))",
         re.IGNORECASE,
     )
     m = explicit_re.search(text)
@@ -679,7 +680,22 @@ def _check_truncated_dangling_sentences(text: str, report: QAReport) -> None:
 
     # 2. Line-by-line check distinguishing column wraps ("5 लाख रुपये\nकी योजना")
     #    from dangling block/sentence endings.
-    lines = [ln.strip() for ln in text.splitlines()]
+    page_chrome_re = re.compile(
+        r"^(?:AGRI LEARNING POINT\s*\|.*|INDEX|BY SATYAM SIR & TEAM.*|YouTube|Telegram:.*|Page\s+\d+\s+of\s+\d+)$",
+        re.IGNORECASE,
+    )
+    lines: List[str] = []
+    in_chrome = False
+    for raw_ln in text.splitlines():
+        s_ln = raw_ln.strip()
+        if page_chrome_re.match(s_ln):
+            in_chrome = True
+            continue
+        if not s_ln and in_chrome:
+            # Skip empty lines emitted by PyMuPDF at page boundaries right after chrome
+            continue
+        in_chrome = False
+        lines.append(s_ln)
     n = len(lines)
     dangling_rupee_re = re.compile(r"(?:^|[ \t])रुपये[ \t]*(?:[।.]|…)?[ \t]*$")
     valid_numeric_rupee_re = re.compile(
@@ -688,7 +704,9 @@ def _check_truncated_dangling_sentences(text: str, report: QAReport) -> None:
         r"thousand|million|billion|trillion|crore|lakh)?[ \t]*रुपये[ \t]*(?:[।.])?[ \t]*$",
         re.IGNORECASE,
     )
-    dangling_hi_tail_re = re.compile(r"(?:^|[ \t])(?:के[ \t]+लिए|में|को|और)[ \t]*(?:[।.]|…)?[ \t]*$")
+    dangling_hi_tail_re = re.compile(
+        r"(?:(?:^|[ \t])(?:के[ \t]+लिए|की[ \t]+योजना|जिसके[ \t]+कारण|में|को|और)[ \t]*(?:[।.]|…)?|(?:^|[ \t])के[ \t]*(?:…)?)[ \t]*$"
+    )
 
     prev_non_empty = ""
     for i, ln in enumerate(lines):
@@ -861,6 +879,19 @@ def check_editorial_quality(report: QAReport, text: str) -> None:
     if isolated_matra:
         report.add("error", "isolated_hindi_matra",
                    "PDF contains isolated Devanagari combining vowel sign/matra")
+
+    # 15. Untrusted HTML / JS / markdown image or script leakage (N1)
+    n1_leak = re.search(
+        r"(?:!\[[^\]\n]{0,80}\]\(|<\s*(?:script|iframe|style)\b|javascript\s*:|\bwindow\s*\.\s*print\s*\(\s*\))",
+        text,
+        re.IGNORECASE,
+    )
+    if n1_leak:
+        report.add(
+            "error",
+            "untrusted_markup_leakage",
+            f"PDF contains leaked markup/script/media token: '{n1_leak.group(0)[:60]}'",
+        )
 
 
 def check_text_content(report: QAReport, text: str) -> None:
@@ -1356,24 +1387,43 @@ def run_qa(pdf_path: Path | str, min_mcq_count: int = MIN_MCQ_COUNT,
     return report
 
 
-def release_signature_for(job_id: str, file_sha256: str, passed: bool, visual_passed: bool) -> str:
-    """Compute tamper-evident SHA-256 release gate signature binding job, PDF hash, and verdicts."""
-    payload = f"alp-release-v1|{job_id}|{file_sha256}|{bool(passed)}|{bool(visual_passed)}"
-    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+def release_signature_for(
+    job_id: str,
+    file_sha256: str,
+    passed: bool,
+    visual_passed: bool,
+    qa_report_sha256: str = "",
+) -> str:
+    """Compute HMAC-SHA256 release gate signature binding job, PDF hash, QA hash, and verdicts."""
+    from pipeline.release_signing import sign_release_approval
+    return sign_release_approval(
+        job_id,
+        file_sha256,
+        qa_report_sha256,
+        passed,
+        visual_passed,
+    )
 
 
 def verify_release_signature(qa_data: Dict[str, Any]) -> bool:
-    """Verify release_approval block if present inside QA JSON."""
+    """Verify HMAC-SHA256 release_approval block inside QA JSON (fail-closed)."""
+    from pipeline.release_signing import canonical_qa_report_sha256, verify_release_hmac
     app = qa_data.get("release_approval")
-    if not isinstance(app, dict):
+    if not isinstance(app, dict) or app.get("approved") is not True:
         return False
-    expected = release_signature_for(
+    expected_qa_sha = canonical_qa_report_sha256(qa_data)
+    recorded_qa_sha = str(app.get("qa_report_sha256") or qa_data.get("qa_report_sha256") or "")
+    if recorded_qa_sha != expected_qa_sha:
+        return False
+    ok, _reason = verify_release_hmac(
+        app.get("signature"),
         str(qa_data.get("job_id") or ""),
         str(qa_data.get("file_sha256") or ""),
+        expected_qa_sha,
         bool(qa_data.get("passed")),
         bool(app.get("visual_passed", True)),
     )
-    return app.get("signature") == expected and app.get("approved") is True
+    return ok
 
 
 def print_summary(report: QAReport) -> None:
@@ -1495,7 +1545,8 @@ def main() -> int:
     check_story_contradictions(report, edition_items, mcq_list_for_audit or None)
     check_pdf_metadata(report, pdf)
 
-    # Save report + signed release gate approval
+    # Save report + HMAC-SHA256 signed release gate approval
+    from pipeline.release_signing import MissingReleaseSigningSecret, canonical_qa_report_sha256
     report_file = ctx.qa_report_path()
     report_file.parent.mkdir(parents=True, exist_ok=True)
     data = report.to_dict()
@@ -1503,13 +1554,29 @@ def main() -> int:
     file_sha = hashlib.sha256(pdf.read_bytes()).hexdigest()
     data["file_sha256"] = file_sha
     visual_ok = bool((report.visual_qa or {}).get("passed", True))
-    data["release_approval"] = {
-        "approved": bool(report.passed),
-        "strict": bool(STRICT or os.getenv("PDF_QA_STRICT", "0") == "1"),
-        "visual_passed": visual_ok,
-        "approved_at": datetime.now(timezone.utc).isoformat(),
-        "signature": release_signature_for(ctx.job_id, file_sha, report.passed, visual_ok),
-    }
+    qa_report_sha = canonical_qa_report_sha256(data)
+    data["qa_report_sha256"] = qa_report_sha
+    try:
+        sig = release_signature_for(ctx.job_id, file_sha, report.passed, visual_ok, qa_report_sha)
+        data["release_approval"] = {
+            "approved": bool(report.passed),
+            "strict": bool(STRICT or os.getenv("PDF_QA_STRICT", "0") == "1"),
+            "visual_passed": visual_ok,
+            "qa_report_sha256": qa_report_sha,
+            "approved_at": datetime.now(timezone.utc).isoformat(),
+            "signature": sig,
+        }
+    except MissingReleaseSigningSecret as exc:
+        logger.warning("Release approval left unsigned (fail-closed): %s", exc)
+        data["release_approval"] = {
+            "approved": False,
+            "strict": bool(STRICT or os.getenv("PDF_QA_STRICT", "0") == "1"),
+            "visual_passed": visual_ok,
+            "qa_report_sha256": qa_report_sha,
+            "dry_run_unsigned": os.getenv("DRY_RUN", "0") == "1",
+            "signature_error": "ALP_RELEASE_SIGNING_SECRET not configured",
+            "signature": "",
+        }
     report_file.write_text(
         json.dumps(data, ensure_ascii=False, indent=2),
         encoding="utf-8",

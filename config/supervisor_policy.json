@@ -150,6 +150,24 @@
         "daily"
       ]
     },
+    "10b_article_fetch": {
+      "required_inputs": [
+        "data/selected/{job}.json"
+      ],
+      "required_outputs": [
+        "data/article_evidence/{job}.json",
+        "data/selected/{job}.json"
+      ],
+      "depends_on": [
+        "10_final_news_selection"
+      ],
+      "min_list_len": 1,
+      "list_key": "records",
+      "repair_route": "10b_article_fetch",
+      "mandatory_in_types": [
+        "daily"
+      ]
+    },
     "11_importance_memory": {
       "required_inputs": [
         "data/selected/{job}.json",

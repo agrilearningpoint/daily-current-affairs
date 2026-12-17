@@ -75,7 +75,7 @@ def redact(text: str, environment: dict) -> str:
     """Do not persist provider credentials in errors/checkpoint stage logs."""
     from urllib.parse import quote
     for name, value in environment.items():
-        if (name.endswith(("_KEY", "_TOKEN")) or name == "GH_TOKEN") and len(value) >= 6:
+        if (name.endswith(("_KEY", "_TOKEN", "_SECRET")) or name == "GH_TOKEN") and len(value) >= 6:
             text = text.replace(value, "[REDACTED]").replace(quote(value, safe=""), "[REDACTED]")
     return text
 

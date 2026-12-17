@@ -96,3 +96,17 @@ All invalid release states blocked with **`0` Telegram API calls** (`sent == []`
 2. **Offline Local Key Isolation:** Local environment has `0` AI/News provider keys, so live multi-key per-slot latency/quota logs are generated only inside GitHub Actions runs (`daily-logs-*` artifacts).
 3. **Numerical & Approval Edge Behaviors:** `ClaimVerifier` requires explicit `%` notation rather than spelled-out `"percent"` for percentage extraction (spelled-out claims fall back fail-closed to `verified=False`); `22_telegram_publisher.py` verifies `qa["release_approval"]` SHA-256 signature directly rather than calling `supervisor.verify_release_approval(..., require_approval_file=True)`.
 4. **Advisory Diagnostics:** `diagnose.py` reports `5` non-blocking warnings (`189` Ruff style/unused-import items and optional `store.pull`/`push`/`prune` helpers), and `.github/workflows/ci.yml` keeps `Ruff lint` and `Bandit` as `continue-on-error: true` advisories.
+
+---
+
+## 8. Complete Pipeline Reconciliation & Calibration Verification (2026-12-16)
+
+- **Branch:** `fix/complete-pipeline-reconciliation` (consolidated off `origin/main` with PR #50, P6/P7, cover-layout, publish-hold safety, and discovery/Hindi/provenance calibration fixes).
+- **Automated Test Suite (`/tmp/venv/bin/pytest`):**
+  - Existing repository suite: **1,268 passed, 1 skipped** across all 83 test files (`DRY_RUN=1` / offline test isolation, 0 failures).
+  - New regression suite (`tests/test_discovery_calibration_and_mission_fixes.py`): **7 passed** (Stage 11 memory & reserve preservation, broadsheet Level 4 Tier 2 provenance, SWAYAM/breadcrumb filters + `SKIP_REASONS`, Stage 04/07 `rejection_telemetry`, `ai_router` `BAD_REQUEST` rotation, `hindi_postfix` + `period_builder` Devanagari letter gate).
+- **Lint & Config Validation:**
+  - `ruff check` on all new/edited modules passed cleanly; JSON validation passed across all config files (`0` errors).
+- **PDF & Stage 19 QA Verification (Offline / Fixture Rebuilds):**
+  - **Daily (`daily_2026-11-30` real checkpoint data):** 39 pages, `passed=True` (`0` errors, `0` warnings, `0` sparse pages); cover and page-2 TOC visually verified via rendered PNGs.
+  - **Weekly & Monthly (`period_builder` + `period_pdf` A4 fixture builds):** Weekly (`14` pages, `passed=True`) and Monthly (`22` pages, `passed=True`, `0` errors, `0` sparse pages); Monthly cover subtitle layout visually verified with zero overlap.

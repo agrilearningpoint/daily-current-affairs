@@ -218,7 +218,8 @@ def _make(ci: Dict[str, Any], mtype: str, q_en: str, q_hi: str, correct: Tuple[s
     k = int(hashlib.sha1((salt + "|" + correct[0]).encode("utf-8")).hexdigest(), 16) % len(opts)
     opts = opts[k:] + opts[:k]
     idx = opts.index(correct)
-    return {
+    from pipeline.mcq_distribution import classify_question_format
+    rec = {
         "type": mtype,
         "question_en": q_en, "question_hi": q_hi,
         # "EN / हिन्दी" options: the PDF splits them into bilingual option lines and
@@ -230,6 +231,8 @@ def _make(ci: Dict[str, Any], mtype: str, q_en: str, q_hi: str, correct: Tuple[s
         "event_id": ci.get("event_id", ""),
         "source_url": (ci.get("source") or {}).get("url", "") if isinstance(ci.get("source"), dict) else "",
     }
+    rec["question_type"] = classify_question_format(rec)
+    return rec
 
 
 def _place_mcq(ci: Dict[str, Any], evidence: str, table: Dict[str, str], aliases: Dict[str, str],
@@ -521,6 +524,10 @@ def candidates_for_item(ci: Dict[str, Any], evidence: str, pools: Dict[str, Any]
                 out.append(_bilingualize(m))
     except Exception:
         logger.exception("[MCQ builder] legacy candidates failed for %s", ci.get("event_id"))
+    from pipeline.mcq_distribution import classify_question_format
+    for cand in out:
+        if isinstance(cand, dict) and not cand.get("question_type"):
+            cand["question_type"] = classify_question_format(cand)
     return out
 
 

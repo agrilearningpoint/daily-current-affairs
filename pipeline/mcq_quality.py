@@ -777,6 +777,15 @@ def key_check(m: Dict[str, Any], story: str, cross: str = "") -> Tuple[str, int,
     if not (0 <= idx < len(opts)):
         return "drop", idx, "key out of range"
     q = _ws(m.get("question_en"))
+    from pipeline.mcq_distribution import classify_question_format
+    if classify_question_format(m) == "not_incorrect":
+        spans = {i: option_spans(o, story) for i, o in enumerate(opts)}
+        sup = {i for i, s in spans.items() if s}
+        neg_set_ok = (idx not in sup) and (len(sup) == len(opts) - 1)
+        pos_excl_ok = sup == {idx}
+        if neg_set_ok or pos_excl_ok:
+            return "ok", idx, ""
+        return "drop", idx, "not_incorrect MCQ fails polarity grounding"
     backed = known_mapping_supports(q, opts[idx]) or standing_fact_supports(q, opts[idx])
     spans = {i: option_spans(o, story) for i, o in enumerate(opts)}
     sup = [i for i, s in spans.items() if s]

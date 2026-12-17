@@ -77,6 +77,7 @@ DAILY_STAGES: list[tuple[str, str, bool]] = [
     ("06_news_importance",            "agents/06_news_importance.py",             True),
     ("07_student_domain_relevance",   "agents/07_student_domain_relevance.py",    True),
     ("10_final_news_selection",       "agents/10_final_news_selection.py",        True),
+    ("10b_article_fetch",             "agents/10b_article_fetch.py",              True),
     ("11_importance_memory",          "agents/11_importance_memory.py",           True),
     ("12_content_editor",             "agents/12_content_editor.py",              True),
     ("16_mcq_generator",              "agents/16_mcq_generator.py",               True),
@@ -385,7 +386,15 @@ def save_jobs_state(state: dict) -> None:
 def update_job(job_id: str, *, status: str | None = None,
                last_stage: str | None = None, error: str | None = None,
                started_new: bool = False, artifacts: dict | None = None,
-               context: dict | None = None, record_attempt: bool = True) -> dict:
+               context: dict | None = None, record_attempt: bool = True,
+               lifecycle_state: str | None = None, lifecycle_reason: str = "",
+               pdf_sha256: str | None = None) -> dict:
+    from pipeline.run_state_machine import (
+        deterministic_artifact_id,
+        deterministic_run_id,
+        lifecycle_for_stage,
+        record_lifecycle_transition,
+    )
     with file_lock(JOBS_STATE_PATH.parent / "locks" / "state.lock"):
         state = load_jobs_state(strict=True)
         entry = state.setdefault(job_id, {})
@@ -398,14 +407,25 @@ def update_job(job_id: str, *, status: str | None = None,
             entry.pop("next_stage_gate", None)
             entry.pop("next_stage_name", None)
             entry.pop("gnews_waves_done", None)
+            entry.pop("pdf_sha256", None)
             entry["artifacts"] = {}
+            record_lifecycle_transition(entry, "SCHEDULED", reason="job initialized")
         if context:
             entry["run_attempts"] = int(entry.get("run_attempts", 0)) + int(record_attempt)
             entry.update(job_id=job_id, job_type=context["ALP_JOB_TYPE"],
                          job_date=context["ALP_JOB_DATE"], dry_run=os.getenv("DRY_RUN", "0") == "1")
+            entry["deterministic_run_id"] = deterministic_run_id(
+                job_id, context["ALP_JOB_DATE"], entry["run_attempts"]
+            )
+            entry["deterministic_artifact_id"] = deterministic_artifact_id(
+                job_id, str(entry.get("pdf_sha256") or "")
+            )
             entry["window"] = {"start": context["ALP_WINDOW_START"], "end": context["ALP_WINDOW_END"]}
             if os.getenv("GITHUB_RUN_ID"):
                 entry["github_run_id"] = os.environ["GITHUB_RUN_ID"]
+        if pdf_sha256:
+            entry["pdf_sha256"] = pdf_sha256
+            entry["deterministic_artifact_id"] = deterministic_artifact_id(job_id, pdf_sha256)
         if status is not None:
             entry["status"] = status
         if last_stage is not None:
@@ -416,6 +436,27 @@ def update_job(job_id: str, *, status: str | None = None,
             entry["last_error"] = error[:2000]
         if artifacts is not None:
             entry["artifacts"] = artifacts
+
+        target_lifecycle = lifecycle_state
+        if target_lifecycle is None:
+            if entry.get("recovery_blocked"):
+                target_lifecycle = "MANUAL_REVIEW_REQUIRED"
+            elif status == "success":
+                target_lifecycle = "DELIVERED"
+            elif status == "awaiting_publish":
+                target_lifecycle = "READY_FOR_DELIVERY"
+            elif status == "failed":
+                target_lifecycle = "FAILED"
+            elif last_stage is not None:
+                target_lifecycle = "READY_FOR_DELIVERY" if last_stage == "19_pdf_qa" else lifecycle_for_stage(last_stage)
+            elif status == "running" and not entry.get("lifecycle_state"):
+                target_lifecycle = "FETCHING"
+        if target_lifecycle is not None:
+            record_lifecycle_transition(
+                entry,
+                target_lifecycle,
+                reason=lifecycle_reason or (last_stage or status or ""),
+            )
         entry["updated_at"] = now_iso
         save_jobs_state(state)
         return entry
@@ -455,7 +496,9 @@ def run_stage(name: str, script_rel: str, critical: bool,
     env["ALP_STAGE_TIMEOUT"] = str(STAGE_TIMEOUT_SECONDS)
     stage_log = ROOT / "logs" / "stages" / extra_env.get("ALP_JOB_ID", "unknown_job") / f"{name}.log"
 
-    attempts = MAX_RETRIES + 1
+    # Deterministic local validators operate on immutable artifacts; retrying them
+    # blindly on unchanged bytes delays Supervisor recovery without changing the verdict.
+    attempts = 1 if name in {"19_pdf_qa", "17_mcq_validator"} else (MAX_RETRIES + 1)
     last_err = ""
     for attempt in range(1, attempts + 1):
         env["ALP_STAGE_STARTED_AT"] = f"{time.time():.3f}"
@@ -542,6 +585,13 @@ def execute_job(job_type: str, date_str: str | None) -> int:
     job_id = ctx["ALP_JOB_ID"]
     stages = STAGES_BY_TYPE[job_type]
 
+    from pipeline.publication import resolve_publish_hold
+    hold_active, hold_error = resolve_publish_hold()
+    if hold_error:
+        log_err(f"job '{job_id}' blocked: {hold_error}")
+        update_job(job_id, status="failed", error=hold_error, record_attempt=False)
+        return 1
+
     previous = load_jobs_state().get(job_id, {})
     same_mode = previous.get("dry_run") == (os.getenv("DRY_RUN", "0") == "1")
     names = [name for name, _, _ in stages]
@@ -549,7 +599,7 @@ def execute_job(job_type: str, date_str: str | None) -> int:
     # with explicit revision approval rebuilds from scratch and parks before the
     # publisher; the later publish=true + allow_revision run sends that exact PDF.
     revision_review = (previous.get("status") == "success" and not previous.get("dry_run")
-                       and os.getenv("ALP_HOLD_PUBLISH", "0") == "1"
+                       and hold_active
                        and os.getenv("ALP_ALLOW_EDITION_REVISION", "0") == "1")
     if revision_review:
         log(f"job '{job_id}' already published — revision review approved, rebuilding from the first stage")
@@ -593,7 +643,7 @@ def execute_job(job_type: str, date_str: str | None) -> int:
     resume_from = resolve_resume_stage(job_id, stages)
     if revision_review:
         resume_from = None
-    if os.getenv("ALP_HOLD_PUBLISH", "0") == "1" and previous.get("publish_hold") == "review":
+    if hold_active and previous.get("publish_hold") == "review":
         # Another review run of a held edition rebuilds from scratch so the
         # reviewer sees what the current code produces.
         resume_from = None
@@ -610,8 +660,68 @@ def execute_job(job_type: str, date_str: str | None) -> int:
         prefix = [n for n, _, _ in stages][: [n for n, _, _ in stages].index(resume_from) + 1]
         artifacts = {path: record for path, record in artifacts.items() if record.get("stage") in prefix}
     was_parked = previous.get("status") in {"awaiting_stage", "awaiting_publish"}
+    from pipeline.run_state_machine import (
+        acquire_run_lease,
+        heartbeat_run_lease,
+        is_generation_cutoff_passed,
+        release_run_lease,
+    )
+    state_root = JOBS_STATE_PATH.parent.parent
+    lease = acquire_run_lease(state_root, job_id)
+    if lease.get("reclaimed_from"):
+        log(f"reclaimed stale run lease for '{job_id}' from {lease['reclaimed_from'].get('owner_run_id')}")
+    try:
+        return _execute_job_with_lease(
+            job_type=job_type,
+            ctx=ctx,
+            job_id=job_id,
+            stages=stages,
+            previous=previous,
+            same_mode=same_mode,
+            hold_active=hold_active,
+            hold_error=hold_error,
+            resume_from=resume_from,
+            skipping=skipping,
+            fresh_window_end=fresh_window_end,
+            artifacts=artifacts,
+            was_parked=was_parked,
+            lease=lease,
+            state_root=state_root,
+            heartbeat_run_lease=heartbeat_run_lease,
+            is_generation_cutoff_passed=is_generation_cutoff_passed,
+        )
+    finally:
+        release_run_lease(state_root, job_id, owner_run_id=lease.get("owner_run_id"))
+
+
+def _execute_job_with_lease(
+    *,
+    job_type: str,
+    ctx: dict,
+    job_id: str,
+    stages: list,
+    previous: dict,
+    same_mode: bool,
+    hold_active: bool,
+    hold_error: str | None,
+    resume_from: str | None,
+    skipping: bool,
+    fresh_window_end: str,
+    artifacts: dict,
+    was_parked: bool,
+    lease: dict,
+    state_root: Path,
+    heartbeat_run_lease,
+    is_generation_cutoff_passed,
+) -> int:
+    reclaim_note = (
+        f"reclaimed stale lease from {lease['reclaimed_from'].get('owner_run_id')}"
+        if lease.get("reclaimed_from")
+        else ""
+    )
     update_job(job_id, status="running", started_new=not skipping, context=ctx,
-               artifacts=artifacts, record_attempt=not (skipping and was_parked))
+               artifacts=artifacts, record_attempt=not (skipping and was_parked),
+               lifecycle_reason=reclaim_note)
     log(f"{job_type} job '{job_id}' — {len(stages)} stages"
         + (f", resuming after completed stage '{resume_from}'" if skipping else ""))
 
@@ -637,6 +747,19 @@ def execute_job(job_type: str, date_str: str | None) -> int:
             log(f"stage {name}: already completed earlier, skipping")
             idx += 1
             continue
+
+        if (job_type == "daily"
+                and name not in _PUBLISH_STAGES
+                and name != "24_final_health_audit"
+                and os.getenv("ALP_ENFORCE_GENERATION_CUTOFF", "0") == "1"
+                and os.getenv("ALP_ALLOW_LATE_GENERATION", "0") != "1"
+                and os.getenv("DRY_RUN", "0") != "1"
+                and is_generation_cutoff_passed(ctx["ALP_JOB_DATE"])):
+            reason = f"generation_cutoff_missed: 06:00 IST reached before {name} completed"
+            log_err(f"job '{job_id}' BLOCKED ({reason})")
+            update_job(job_id, status="failed", error=reason,
+                       lifecycle_state="FAILED", lifecycle_reason=reason, record_attempt=False)
+            return 1
 
         if (name == "04_fact_verification"
                 and job_type == "daily"
@@ -696,12 +819,17 @@ def execute_job(job_type: str, date_str: str | None) -> int:
                     save_jobs_state(state)
                 return 1
 
-        if name in _PUBLISH_GATED_STAGES and os.getenv("ALP_HOLD_PUBLISH", "0") == "1":
+        if name in _PUBLISH_STAGES and (hold_active or hold_error):
             # Review hold (workflow_dispatch publish=false): build + QA the PDF,
             # keep checkpoints, send nothing. A later publish=true run resumes
             # here and sends the exact reviewed PDF. The watchdog never
             # auto-recovers a held edition.
-            update_job(job_id, status="awaiting_publish", record_attempt=False)
+            import hashlib
+            pdf_file = ROOT / "output" / f"{job_id}.pdf"
+            pdf_digest = hashlib.sha256(pdf_file.read_bytes()).hexdigest() if pdf_file.is_file() else None
+            update_job(job_id, status="awaiting_publish", pdf_sha256=pdf_digest,
+                       lifecycle_state="READY_FOR_DELIVERY", lifecycle_reason="publish_hold=review",
+                       record_attempt=False)
             with file_lock(JOBS_STATE_PATH.parent / "locks" / "state.lock"):
                 state = load_jobs_state(strict=True)
                 state[job_id]["publish_hold"] = "review"
@@ -717,18 +845,36 @@ def execute_job(job_type: str, date_str: str | None) -> int:
 
         if name in _PUBLISH_GATED_STAGES:
             gate = publish_not_before(job_type, ctx["ALP_JOB_DATE"])
-            if gate is not None and datetime.now(timezone.utc) < gate:
-                update_job(job_id, status="awaiting_publish", record_attempt=False)
-                with file_lock(JOBS_STATE_PATH.parent / "locks" / "state.lock"):
-                    state = load_jobs_state(strict=True)
-                    state[job_id]["publish_not_before"] = gate.isoformat()
-                    save_jobs_state(state)
-                log(f"job '{job_id}' READY — awaiting publish window (not before "
-                    f"{gate.isoformat()}); checkpoints kept, a later run will publish")
+            separate_delivery = (
+                job_type == "daily"
+                and os.getenv("ALP_SEPARATE_DELIVERY", "0") == "1"
+                and os.getenv("DRY_RUN", "0") != "1"
+            )
+            if separate_delivery or (gate is not None and datetime.now(timezone.utc) < gate):
+                import hashlib
+                pdf_file = ROOT / "output" / f"{job_id}.pdf"
+                pdf_digest = hashlib.sha256(pdf_file.read_bytes()).hexdigest() if pdf_file.is_file() else None
+                reason_txt = (
+                    "separated_delivery_parked"
+                    if separate_delivery and (gate is None or datetime.now(timezone.utc) >= gate)
+                    else f"awaiting_publish_window:{gate.isoformat() if gate else ''}"
+                )
+                update_job(job_id, status="awaiting_publish", pdf_sha256=pdf_digest,
+                           lifecycle_state="READY_FOR_DELIVERY", lifecycle_reason=reason_txt,
+                           record_attempt=False)
+                if gate is not None:
+                    with file_lock(JOBS_STATE_PATH.parent / "locks" / "state.lock"):
+                        state = load_jobs_state(strict=True)
+                        state[job_id]["publish_not_before"] = gate.isoformat()
+                        save_jobs_state(state)
+                log(f"job '{job_id}' READY — awaiting delivery workflow/window"
+                    + (f" (not before {gate.isoformat()})" if gate else "")
+                    + "; checkpoints kept, nothing sent")
                 return 0
 
         t_stage = time.monotonic()
         ok, msg = run_stage(name, script, critical, extra_env=ctx)
+        heartbeat_run_lease(state_root, job_id, owner_run_id=lease.get("owner_run_id"))
         exit_ok = ok
         if ok:
             try:

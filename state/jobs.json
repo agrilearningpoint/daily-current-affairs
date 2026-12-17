@@ -4244,56 +4244,238 @@
     "checkpoint_run_id": "49766908213"
   },
   "daily_2026-12-17": {
-    "run_attempts": 7,
+    "started_at": "2026-12-17T06:33:22.880911+00:00",
+    "artifacts": {
+      "data/raw/daily_2026-12-17.json": {
+        "stage": "01_source_fetch",
+        "sha256": "ffb412b70c80618f2bf5a3a36d17ecd6a95eeaf4df14c913fcf1a940f1adb987"
+      },
+      "data/verified/daily_2026-12-17.json": {
+        "stage": "04_fact_verification",
+        "sha256": "636c67866e9151127810e3548c80803e5b9e75386ccdf60a5e4c44ff4b3444d4"
+      },
+      "data/dedup/daily_2026-12-17.json": {
+        "stage": "05_deduplication",
+        "sha256": "85621e8d132dfde8c2146f4315938f1b0170418b49f2d3c983b58d8484bc8b0a"
+      },
+      "data/scored/daily_2026-12-17.json": {
+        "stage": "06_news_importance",
+        "sha256": "f671d502c9a6d54e442282b267703b0b141e3d1d21dae00e4045ca6bff865052"
+      },
+      "data/selected/daily_2026-12-17.json": {
+        "stage": "10_final_news_selection",
+        "sha256": "672a249cbc8e012fe6e20f2a62ca4b367f748881d8dcb79923e5505c68455b8c"
+      },
+      "data/article_evidence/daily_2026-12-17.json": {
+        "stage": "10b_article_fetch",
+        "sha256": "0cd56cb1c632434e597a9f8f611a4d3f88e2fb012524e9458b664594a75e5102"
+      },
+      "data/content/daily_2026-12-17.json": {
+        "stage": "12_content_editor",
+        "sha256": "82c75761ae43cb087e8a3f82e8894235c5d73b7bd48c68056c8606efd9e53949"
+      },
+      "data/mcq/daily_2026-12-17.json": {
+        "stage": "16_mcq_generator",
+        "sha256": "4940cc418a07b509ca655ab3c720f53a329e4440e2c6e66f3cd4fa9768c0c86c"
+      },
+      "output/daily_2026-12-17.pdf": {
+        "stage": "18_pdf_design",
+        "sha256": "02e41d3595fae13411263ee0cc41c691f0da9dd7fda3d9e4dbb6ffcdeb1a2b88"
+      },
+      "logs/qa/daily_2026-12-17_qa.json": {
+        "stage": "19_pdf_qa",
+        "sha256": "bbff96c9a3e2ec05fb98be7535c01fecbf972fb096fbdbcf73366a7ca0ebfd83"
+      }
+    },
+    "lifecycle_state": "READY_FOR_DELIVERY",
+    "state_history": [
+      {
+        "from": null,
+        "to": "SCHEDULED",
+        "at": "2026-12-17T06:33:22.880922+00:00",
+        "run_id": "49992828142",
+        "reason": "job initialized"
+      },
+      {
+        "from": "SCHEDULED",
+        "to": "FETCHING",
+        "at": "2026-12-17T06:33:29.042365+00:00",
+        "run_id": "49992828142",
+        "reason": "00_model_orchestrator"
+      },
+      {
+        "from": "FETCHING",
+        "to": "FETCHING",
+        "at": "2026-12-17T06:35:10.340230+00:00",
+        "run_id": "49992828142",
+        "reason": "01_source_fetch"
+      },
+      {
+        "from": "FETCHING",
+        "to": "PROCESSING",
+        "at": "2026-12-17T06:41:21.280051+00:00",
+        "run_id": "49992828142",
+        "reason": "04_fact_verification"
+      },
+      {
+        "from": "PROCESSING",
+        "to": "PROCESSING",
+        "at": "2026-12-17T06:41:32.457934+00:00",
+        "run_id": "49992828142",
+        "reason": "05_deduplication"
+      },
+      {
+        "from": "PROCESSING",
+        "to": "PROCESSING",
+        "at": "2026-12-17T06:41:32.993998+00:00",
+        "run_id": "49992828142",
+        "reason": "06_news_importance"
+      },
+      {
+        "from": "PROCESSING",
+        "to": "PROCESSING",
+        "at": "2026-12-17T06:41:34.310214+00:00",
+        "run_id": "49992828142",
+        "reason": "07_student_domain_relevance"
+      },
+      {
+        "from": "PROCESSING",
+        "to": "PROCESSING",
+        "at": "2026-12-17T06:41:46.932318+00:00",
+        "run_id": "49992828142",
+        "reason": "10_final_news_selection"
+      },
+      {
+        "from": "PROCESSING",
+        "to": "PROCESSING",
+        "at": "2026-12-17T06:42:13.592993+00:00",
+        "run_id": "49992828142",
+        "reason": "10b_article_fetch"
+      },
+      {
+        "from": "PROCESSING",
+        "to": "PROCESSING",
+        "at": "2026-12-17T06:42:14.279984+00:00",
+        "run_id": "49992828142",
+        "reason": "11_importance_memory"
+      },
+      {
+        "from": "PROCESSING",
+        "to": "EDITORIAL_QA",
+        "at": "2026-12-17T06:51:54.096969+00:00",
+        "run_id": "49992828142",
+        "reason": "12_content_editor"
+      },
+      {
+        "from": "EDITORIAL_QA",
+        "to": "MCQ_GENERATION",
+        "at": "2026-12-17T06:55:44.099122+00:00",
+        "run_id": "49992828142",
+        "reason": "16_mcq_generator"
+      },
+      {
+        "from": "MCQ_GENERATION",
+        "to": "MCQ_GENERATION",
+        "at": "2026-12-17T06:55:46.360387+00:00",
+        "run_id": "49992828142",
+        "reason": "17_mcq_validator"
+      },
+      {
+        "from": "MCQ_GENERATION",
+        "to": "MCQ_GENERATION",
+        "at": "2026-12-17T06:56:09.759181+00:00",
+        "run_id": "49992828142",
+        "reason": "17b_auto_sections"
+      },
+      {
+        "from": "MCQ_GENERATION",
+        "to": "MCQ_GENERATION",
+        "at": "2026-12-17T06:56:13.729786+00:00",
+        "run_id": "49992828142",
+        "reason": "17c_static_gk_validator"
+      },
+      {
+        "from": "MCQ_GENERATION",
+        "to": "PDF_RENDERING",
+        "at": "2026-12-17T06:57:05.384490+00:00",
+        "run_id": "49992828142",
+        "reason": "18_pdf_design"
+      },
+      {
+        "from": "PDF_RENDERING",
+        "to": "EDITORIAL_QA",
+        "at": "2026-12-17T07:03:20.762684+00:00",
+        "run_id": "49992828142",
+        "reason": "12_content_editor"
+      },
+      {
+        "from": "EDITORIAL_QA",
+        "to": "MCQ_GENERATION",
+        "at": "2026-12-17T07:11:36.258123+00:00",
+        "run_id": "49992828142",
+        "reason": "16_mcq_generator"
+      },
+      {
+        "from": "MCQ_GENERATION",
+        "to": "MCQ_GENERATION",
+        "at": "2026-12-17T07:11:38.533920+00:00",
+        "run_id": "49992828142",
+        "reason": "17_mcq_validator"
+      },
+      {
+        "from": "MCQ_GENERATION",
+        "to": "MCQ_GENERATION",
+        "at": "2026-12-17T07:11:58.882679+00:00",
+        "run_id": "49992828142",
+        "reason": "17b_auto_sections"
+      },
+      {
+        "from": "MCQ_GENERATION",
+        "to": "MCQ_GENERATION",
+        "at": "2026-12-17T07:12:02.893980+00:00",
+        "run_id": "49992828142",
+        "reason": "17c_static_gk_validator"
+      },
+      {
+        "from": "MCQ_GENERATION",
+        "to": "PDF_RENDERING",
+        "at": "2026-12-17T07:13:24.524486+00:00",
+        "run_id": "49992828142",
+        "reason": "18_pdf_design"
+      },
+      {
+        "from": "PDF_RENDERING",
+        "to": "READY_FOR_DELIVERY",
+        "at": "2026-12-17T07:13:26.634840+00:00",
+        "run_id": "49992828142",
+        "reason": "19_pdf_qa"
+      },
+      {
+        "from": "READY_FOR_DELIVERY",
+        "to": "READY_FOR_DELIVERY",
+        "at": "2026-12-17T07:13:26.649073+00:00",
+        "run_id": "49992828142",
+        "reason": "publish_hold=review"
+      }
+    ],
+    "run_attempts": 1,
     "job_id": "daily_2026-12-17",
     "job_type": "daily",
     "job_date": "2026-12-17",
     "dry_run": false,
+    "deterministic_run_id": "daily_2026-12-17--a1--7e88e101afb0",
+    "deterministic_artifact_id": "art-daily_2026-12-17-02e41d3595fa",
     "window": {
       "start": "2026-12-16T01:22:54.406346+05:30",
       "end": "2026-12-17T06:00:00+05:30"
     },
-    "github_run_id": "49999506378",
-    "status": "failed",
-    "updated_at": "2026-12-17T07:19:27.243772+00:00",
-    "started_at": "2026-12-17T02:39:47.811395+00:00",
-    "artifacts": {
-      "data/raw/daily_2026-12-17.json": {
-        "stage": "01_source_fetch",
-        "sha256": "fcf6303f08ef93ff83fe57a627cdd80658594d464f144b07a2be4cd7127c1f97"
-      },
-      "data/verified/daily_2026-12-17.json": {
-        "stage": "04_fact_verification",
-        "sha256": "f4174fbf0f56e7b601bc5852d34b64cd3364a92222924ee1cb2456be27d4927b"
-      },
-      "data/dedup/daily_2026-12-17.json": {
-        "stage": "05_deduplication",
-        "sha256": "8c544a0f9cb5617beb61fedeb07ec83c59a96929a58057c12a1866b2475ecb70"
-      },
-      "data/scored/daily_2026-12-17.json": {
-        "stage": "06_news_importance",
-        "sha256": "b76a21bf44b7d08e7740413dcdfe4f82586ae8109c69d0558258668b304b3fc4"
-      },
-      "data/selected/daily_2026-12-17.json": {
-        "stage": "10_final_news_selection",
-        "sha256": "a2f11400a3bb47bbded1bd01cc97b7203fc9e91a9d8d1314b28b948092f5d846"
-      },
-      "data/content/daily_2026-12-17.json": {
-        "stage": "12_content_editor",
-        "sha256": "6f36cf6f01431a9af368528db8be7703ae662283495761966ee42da098371c52"
-      },
-      "data/mcq/daily_2026-12-17.json": {
-        "stage": "16_mcq_generator",
-        "sha256": "9b11b3e441c0b4b638b7a2d30f9ed4a6a54eec98801a9fba3ee937346bf691ed"
-      },
-      "output/daily_2026-12-17.pdf": {
-        "stage": "18_pdf_design",
-        "sha256": "9386634ee7dcc35402441214ddbf15276890b86c0f3687ccc42d403782b8c601"
-      }
-    },
-    "last_success_stage": "18_pdf_design",
-    "last_error": "19_pdf_qa: failed after 3 attempt(s):  Qs:    0\nDistinct stems:  16 (6-word prefixes)\nURLs:            0\nImages:          434\nBlank pages:     none\nSubstantive pgs: 60 (min page chars 271)\nNear-empty pgs:  [3, 5]\n\n--- Issues ---\n  [WARN] [near_empty_pages] 2 near-empty/heading-only page(s): [3, 5]\n  [WARN] [text_overflow] Text may overflow page bounds on pages: [6]\n  [ERROR] [visual_edge_clipping] Dark text/ink touches horizontal margin on page(s): [6]\n  [WARN] [title_only_stories] 7 headline-only stories (no body/bullets), e.g. '>> Government unveils roadmap for green urea production, pushes 7.24 lakh MT green ammonia'\n  [INFO] [few_photos] 6 real news photos (target 10)\n========================================================================\n\n2026-12-17 07:19:23 | ERROR    | agent.19_pdf_qa | ✘ PDF QA failed — DO NOT publish; 19_pdf_qa reported passed=False",
-    "failed_stage": "19_pdf_qa",
-    "checkpoint_run_id": "49999506378"
+    "github_run_id": "49992828142",
+    "status": "awaiting_publish",
+    "updated_at": "2026-12-17T07:13:31.254901+00:00",
+    "last_success_stage": "19_pdf_qa",
+    "pdf_sha256": "02e41d3595fae13411263ee0cc41c691f0da9dd7fda3d9e4dbb6ffcdeb1a2b88",
+    "publish_hold": "review",
+    "checkpoint_run_id": "49992828142",
+    "checkpoint_artifact_id": "17090123066"
   }
 }

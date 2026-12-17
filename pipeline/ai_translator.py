@@ -80,6 +80,7 @@ _NUM_RE = re.compile(
 )
 _CAP_RE = re.compile(r"\b[A-Z][A-Za-z&]{2,}(?:\s+[A-Z][A-Za-z&]+)*\b")
 _DEVANAGARI_RE = re.compile(r"[\u0900-\u097F]")
+_OTHER_INDIC_RE = re.compile(r"[\u0980-\u0DFF]")
 
 # --------------------------------------------------------------------------- #
 # LRU Cache
@@ -117,6 +118,81 @@ class _LRUCache:
 
 
 _CACHE = _LRUCache()
+
+_DISK_LOCK = threading.Lock()
+_DISK_MEM: Dict[str, Any] = {"path": None, "entries": {}}
+
+
+def _job_tx_cache_path():
+    if os.getenv("ALP_DISABLE_TX_DISK_CACHE", "0") == "1":
+        return None
+    explicit = os.getenv("ALP_TX_CACHE_FILE", "").strip()
+    if explicit:
+        from pathlib import Path
+        return Path(explicit)
+    job = os.getenv("ALP_JOB_ID", "").strip()
+    if job and re.fullmatch(r"[A-Za-z0-9_.-]+", job):
+        from pathlib import Path
+        root = Path(__file__).resolve().parent.parent
+        return root / "data" / "content" / f".tx_cache_{job}.json"
+    return None
+
+
+def _load_disk_cache_locked(path):
+    p_str = str(path)
+    if _DISK_MEM["path"] == p_str:
+        return _DISK_MEM["entries"]
+    entries = {}
+    try:
+        if path.is_file():
+            import json
+            raw = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(raw, dict) and isinstance(raw.get("entries"), dict):
+                entries = raw["entries"]
+    except Exception:
+        entries = {}
+    _DISK_MEM["path"] = p_str
+    _DISK_MEM["entries"] = entries
+    return entries
+
+
+def _disk_cache_get(key: str) -> Optional[Dict[str, Any]]:
+    path = _job_tx_cache_path()
+    if path is None:
+        return None
+    with _DISK_LOCK:
+        entries = _load_disk_cache_locked(path)
+        hit = entries.get(key)
+        if isinstance(hit, dict) and hit.get("passed") and hit.get("translated_hi"):
+            return dict(hit)
+    return None
+
+
+def _disk_cache_put(key: str, result: Dict[str, Any]) -> None:
+    if not (isinstance(result, dict) and result.get("passed") and result.get("translated_hi")):
+        return
+    path = _job_tx_cache_path()
+    if path is None:
+        return
+    with _DISK_LOCK:
+        entries = _load_disk_cache_locked(path)
+        entries[key] = {
+            "translated_hi": result["translated_hi"],
+            "passed": True,
+            "confidence": result.get("confidence", 1.0),
+            "provider": result.get("provider", ""),
+            "issues": [],
+            "failure_class": "",
+            "repaired": list(result.get("repaired") or []),
+        }
+        try:
+            import json
+            path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = path.with_suffix(f".tmp.{os.getpid()}")
+            tmp.write_text(json.dumps({"entries": entries}, ensure_ascii=False), encoding="utf-8")
+            os.replace(tmp, path)
+        except Exception:
+            pass
 _RATE_LIMITED_PROVIDERS = set()
 # A 429 is usually a per-minute limit, so a provider is parked for a cooldown
 # instead of the whole edition. Credit/auth/model errors (401/402/403/404)
@@ -124,6 +200,65 @@ _RATE_LIMITED_PROVIDERS = set()
 _COOLDOWN_UNTIL: Dict[str, float] = {}
 RATE_LIMIT_COOLDOWN = int(os.getenv("ALP_TRANSLATION_RATE_LIMIT_COOLDOWN", "65"))
 _HARD_FAIL_STATUSES = {401, 402, 403, 404, 410}
+
+LOCAL_BUDGET_ISSUE = "stage AI time budget used (local deadline, not a provider failure)"
+
+FAILURE_LOCAL_DEADLINE = "local_deadline_denial"
+FAILURE_NO_PROVIDERS = "no_providers_configured"
+FAILURE_ALL_PARKED = "all_providers_parked"
+FAILURE_RATE_LIMIT = "provider_rate_limit"
+FAILURE_QUOTA = "provider_quota_exhausted"
+FAILURE_TIMEOUT = "provider_timeout"
+FAILURE_AUTH_BILLING = "provider_auth_or_billing"
+FAILURE_MODEL = "provider_model_error"
+FAILURE_VALIDATION_LANGUAGE = "validation_failed_wrong_language"
+FAILURE_VALIDATION_OTHER = "validation_failed_other"
+FAILURE_UNKNOWN = "unclassified"
+
+TRANSLATION_FAILURE_CLASSES = (
+    FAILURE_LOCAL_DEADLINE, FAILURE_NO_PROVIDERS, FAILURE_ALL_PARKED,
+    FAILURE_RATE_LIMIT, FAILURE_QUOTA, FAILURE_TIMEOUT, FAILURE_AUTH_BILLING,
+    FAILURE_MODEL, FAILURE_VALIDATION_LANGUAGE, FAILURE_VALIDATION_OTHER,
+    FAILURE_UNKNOWN,
+)
+
+
+class _LocalBudgetDenied(Exception):
+    """The stage's own AI time budget ran out. Not a provider failure."""
+
+
+def classify_translation_failure(issues) -> str:
+    """Map collected issue strings to exactly one failure class."""
+    blob = " | ".join(str(i) for i in (issues or []))
+    low = blob.lower()
+    if not blob.strip():
+        return FAILURE_UNKNOWN
+    if "local deadline" in low or "time budget" in low:
+        return FAILURE_LOCAL_DEADLINE
+    if "no providers configured" in low or "no usable providers" in low:
+        return FAILURE_NO_PROVIDERS
+    if "quota" in low or "credit" in low or "http 402" in low or "insufficient" in low:
+        return FAILURE_QUOTA
+    if "rate limited" in low or "429" in low:
+        return FAILURE_RATE_LIMIT
+    if "timeout" in low or "timed out" in low:
+        return FAILURE_TIMEOUT
+    if "http 401" in low or "http 403" in low or "auth" in low or "billing" in low:
+        return FAILURE_AUTH_BILLING
+    if "http 404" in low or "http 410" in low or "model" in low:
+        return FAILURE_MODEL
+    if "cooled down" in low or "parked" in low:
+        return FAILURE_ALL_PARKED
+    if "no devanagari characters" in low:
+        return FAILURE_VALIDATION_LANGUAGE
+    if "validation failed" in low:
+        return FAILURE_VALIDATION_OTHER
+    return FAILURE_UNKNOWN
+
+
+_LANG_STRIKE_THRESHOLD = int(os.getenv("ALP_LANG_STRIKE_THRESHOLD", "3"))
+_LANG_STRIKE_PARK_SECONDS = int(os.getenv("ALP_LANG_STRIKE_PARK_SECONDS", "900"))
+_LANG_STRIKES: Dict[str, int] = {}
 
 
 class ProviderRateLimited(Exception):
@@ -175,6 +310,28 @@ def _park_provider(name: str, seconds: float | None) -> None:
         _COOLDOWN_UNTIL.pop(name, None)  # parked for the whole run
     else:
         _COOLDOWN_UNTIL[name] = time.time() + max(1.0, seconds)
+
+
+def _wrong_language_issue(issues) -> bool:
+    return any(str(i).strip() == "no Devanagari characters" for i in (issues or []))
+
+
+def _note_language_quality(name: str, model: str, task: str, issues) -> bool:
+    if not _wrong_language_issue(issues):
+        _LANG_STRIKES.pop(name, None)
+        return False
+    count = _LANG_STRIKES.get(name, 0) + 1
+    _LANG_STRIKES[name] = count
+    logger.warning("[Translator] wrong-language strike %d/%d for provider=%s model=%s task=%s: %s",
+                   count, _LANG_STRIKE_THRESHOLD, name, model or "?", task, list(issues)[:2])
+    if count >= max(1, _LANG_STRIKE_THRESHOLD):
+        seconds = max(RATE_LIMIT_COOLDOWN, _LANG_STRIKE_PARK_SECONDS)
+        _park_provider(name, seconds)
+        _LANG_STRIKES.pop(name, None)
+        logger.warning("[Translator] parking provider=%s (model=%s task=%s) for %ds after "
+                       "%d consecutive wrong-language outputs", name, model or "?", task,
+                       seconds, count)
+    return True
 
 
 class ProviderRequestFailed(Exception):
@@ -264,6 +421,7 @@ def reset_provider_cache() -> None:
     _PROVIDERS_CACHE = None
     _RATE_LIMITED_PROVIDERS.clear()
     _COOLDOWN_UNTIL.clear()
+    _LANG_STRIKES.clear()
 
 
 # --------------------------------------------------------------------------- #
@@ -336,8 +494,18 @@ def _call_provider(provider: Dict[str, Any], system: str, user: str) -> str:
                    "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
     try:
         router = _router()
-        timeout = min(TIMEOUT, router.request_timeout(provider["name"])) if router else TIMEOUT
-        r = requests.post(url, headers=headers, json=payload, timeout=timeout)
+        if router is not None:
+            left = router.ai_time_left()
+            if left is not None and left <= 0:
+                raise ProviderRequestFailed("stage AI time budget exhausted", timeout=True)
+            timeout = min(TIMEOUT, router.request_timeout(provider["name"]))
+            post_wall = getattr(router, "post_with_wall_deadline", None)
+            if callable(post_wall):
+                r = post_wall(url, headers=headers, json_payload=payload, wall_timeout=timeout)
+            else:
+                r = requests.post(url, headers=headers, json=payload, timeout=timeout)
+        else:
+            r = requests.post(url, headers=headers, json=payload, timeout=TIMEOUT)
     except requests.Timeout as exc:
         logger.warning("[Translator] %s request timed out", provider["name"])
         raise ProviderRequestFailed("request timed out", timeout=True) from exc
@@ -955,6 +1123,8 @@ def _validate(english: str, hindi: str) -> Tuple[bool, float, List[str]]:
 
     if not _DEVANAGARI_RE.search(hindi):
         issues.append("no Devanagari characters")
+    if _OTHER_INDIC_RE.search(hindi):
+        issues.append("non-Devanagari Indic script characters")
     try:
         from pipeline.hindi_postfix import mixed_words, untranslated_run
         from pipeline.text_normalize import garbled_hi, hi_truncated_start
@@ -1039,7 +1209,8 @@ def translate_content(text: str, task: str = "general") -> Dict[str, Any]:
     text = (text or "").strip()
     if not text:
         return {"translated_hi": "", "passed": False, "confidence": 0.0,
-                "provider": "none", "issues": ["empty input"]}
+                "provider": "none", "issues": ["empty input"],
+                "failure_class": FAILURE_UNKNOWN}
 
     # Cache hit?
     key = _cache_key(text, task)
@@ -1047,6 +1218,11 @@ def translate_content(text: str, task: str = "general") -> Dict[str, Any]:
     if cached is not None:
         logger.debug("[Translator] cache hit for task=%s", task)
         return cached
+    disk_cached = _disk_cache_get(key)
+    if disk_cached is not None:
+        _CACHE.put(key, disk_cached)
+        logger.debug("[Translator] disk cache hit for task=%s", task)
+        return disk_cached
 
     providers = _discover_providers()
     if not providers:
@@ -1056,26 +1232,41 @@ def translate_content(text: str, task: str = "general") -> Dict[str, Any]:
             "confidence": 0.0,
             "provider": "none",
             "issues": ["no providers configured"],
+            "failure_class": FAILURE_NO_PROVIDERS,
         }
         _CACHE.put(key, result)
         return result
 
     system, user = _build_prompt(text, task)
     provider_issues: List[str] = []
-    result = _translate_with(providers, text, task, key, system, user, provider_issues)
-    if result is None and _wait_for_cooldown(providers):
-        provider_issues = []
+    try:
         result = _translate_with(providers, text, task, key, system, user, provider_issues)
+        if result is None and _wait_for_cooldown(providers):
+            provider_issues = []
+            result = _translate_with(providers, text, task, key, system, user, provider_issues)
+    except _LocalBudgetDenied as exc:
+        logger.warning("[Translator] local stage AI budget exhausted; returning "
+                       "untranslated (%s)", exc)
+        return {
+            "translated_hi": "",
+            "passed": False,
+            "confidence": 0.0,
+            "provider": "local-budget-denied",
+            "issues": [LOCAL_BUDGET_ISSUE],
+            "failure_class": FAILURE_LOCAL_DEADLINE,
+        }
     if result is not None:
         return result
 
     # All providers failed
+    issues = provider_issues or ["no usable providers available"]
     result = {
         "translated_hi": "",
         "passed": False,
         "confidence": 0.0,
         "provider": "all-failed",
-        "issues": provider_issues or ["no usable providers available"],
+        "issues": issues,
+        "failure_class": classify_translation_failure(issues),
     }
     _CACHE.put(key, result)
     return result
@@ -1092,8 +1283,7 @@ def _translate_with(providers, text, task, key, system, user, provider_issues):
         if router is not None:
             left = router.ai_time_left()
             if left is not None and left <= 0:
-                provider_issues.append("stage AI time budget used")
-                return None
+                raise _LocalBudgetDenied(f"stage AI time budget used (left={left:.1f}s)")
             if not router.provider_ready(name):
                 # Shared health: cooled down by the router / an earlier stage.
                 logger.info("[Translator] skipping %s (cooled down in shared provider health)", name)
@@ -1191,8 +1381,11 @@ def _translate_with(providers, text, task, key, system, user, provider_issues):
                         hindi, passed = fixed, True
                         conf = min(retry_conf, REPAIRED_CONFIDENCE_CAP)
                         issues, repaired = [], swapped
+            wrong_lang = _note_language_quality(name, live.get("model", ""), task,
+                                                [] if passed else issues)
             detail = ("acronym auto-repair: " + ",".join(repaired)) if repaired else (
-                "" if passed else "validation rejected")
+                "" if passed else
+                ("validation rejected: wrong-language" if wrong_lang else "validation rejected"))
             record_ai_usage(name, live.get("model", ""), f"translator:{task}", passed, detail)
             if passed:
                 result = {
@@ -1201,9 +1394,11 @@ def _translate_with(providers, text, task, key, system, user, provider_issues):
                     "confidence": round(conf, 3),
                     "provider": name,
                     "issues": [],
+                    "failure_class": "",
                     "repaired": repaired,
                 }
                 _CACHE.put(key, result)
+                _disk_cache_put(key, result)
                 logger.debug("[Translator] ✔ %s (conf=%.2f) for task=%s",
                              name, conf, task)
                 return result
@@ -1220,6 +1415,9 @@ def _translate_with(providers, text, task, key, system, user, provider_issues):
 
 def clear_cache() -> None:
     _CACHE.clear()
+    with _DISK_LOCK:
+        _DISK_MEM["path"] = None
+        _DISK_MEM["entries"] = {}
     logger.info("[Translator] cache cleared")
 
 

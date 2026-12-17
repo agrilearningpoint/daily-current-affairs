@@ -56,6 +56,29 @@ RAW_FILE_RE = re.compile(
     re.IGNORECASE,
 )
 
+# SWAYAM Plus promotional/internship ads & portal navigation breadcrumb items
+SWAYAM_AD_RE = re.compile(
+    r"(?:\bswayam\s+plus\b.*(?:internship|course|register|enroll|portal|free\s+online)|"
+    r"\b(?:free\s+online\s+course|virtual\s+internship|employability\s+skills)\b.*\bswayam\b)",
+    re.IGNORECASE,
+)
+BREADCRUMB_RE = re.compile(
+    r"(?:^(?:home|skip\s+to\s+main\s+content|menu|about\s+us)\s*(?:[>|/»]|$)|"
+    r"\bhome\s*[>|»]\s*(?:ministry|department|media\s+center|press\s+releases)\b)",
+    re.IGNORECASE,
+)
+
+
+def classify_noise_headline(title: str, link: str = "") -> str:
+    """Return specific noise tag ('swayam_ad', 'breadcrumb') or '' if not noise."""
+    t = (title or "").strip()
+    lnk = (link or "").strip().lower()
+    if SWAYAM_AD_RE.search(t) or ("swayam-plus" in lnk and "internship" in t.lower()):
+        return "swayam_ad"
+    if BREADCRUMB_RE.search(t):
+        return "breadcrumb"
+    return ""
+
 # Publisher paywalls and consent walls sometimes return HTTP 200 and their UI
 # copy was previously mistaken for article text.  Such copy must never enter a
 # study edition, even when a valid RSS headline is available.
@@ -202,6 +225,20 @@ def clean_url(url: str) -> str:
         if m:
             cid = m.group(0)
             url = "https://news.google.com/articles/" + cid
+    # Strip UTM and ad-tracking query parameters for clean canonical provenance
+    try:
+        from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
+        parsed = urlparse(url)
+        if parsed.query:
+            tracking = {"fbclid", "gclid", "mc_cid", "mc_eid", "ref", "ref_src", "igshid"}
+            kept = [
+                (k, v)
+                for k, v in parse_qsl(parsed.query, keep_blank_values=True)
+                if k.lower() not in tracking and not k.lower().startswith("utm_")
+            ]
+            url = urlunparse(parsed._replace(query=urlencode(kept, doseq=True)))
+    except Exception:
+        pass
     return url[:300]
 
 
@@ -249,6 +286,10 @@ def clean_and_validate_headline(raw_title: str, source_name: str = "") -> Tuple[
             suffix_clean = re.sub(r"[^\w\s]", "", parts[1]).lower().strip()
             if suffix_clean == s_clean or (s_clean and s_clean in suffix_clean):
                 title = parts[0].strip()
+
+    # Reject SWAYAM Plus promotional ads and portal breadcrumb navigation noise
+    if classify_noise_headline(title):
+        return title, False
 
     # Reject placeholder "Untitled"
     if re.search(r"\buntitled\b", title, re.IGNORECASE):
@@ -427,7 +468,7 @@ def fetch_spec(spec: SourceSpec, window_start: datetime, window_end: datetime,
         return [], 0, 0, f"feed parse error ({err})"
 
     entries = list(getattr(parsed, "entries", []) or [])
-    reasons = {"bad_title": 0, "bad_link": 0, "no_date": 0, "feed_dated": 0}
+    reasons = {"bad_title": 0, "swayam_ad": 0, "breadcrumb": 0, "bad_link": 0, "no_date": 0, "out_of_window": 0, "feed_dated": 0}
     # Official feeds (e.g. PIB RssMain.aspx) often omit per-item <pubDate>.  Such
     # items are accepted ONLY for official sources and ONLY when the channel's
     # own lastBuildDate/pubDate falls inside the job window; they are stamped
@@ -444,7 +485,11 @@ def fetch_spec(spec: SourceSpec, window_start: datetime, window_end: datetime,
         link = clean_url((getattr(entry, "link", "") or "").strip())
         if not is_valid or not link.lower().startswith(("http://", "https://")):
             malformed += 1
-            reasons["bad_title" if not is_valid else "bad_link"] += 1
+            if not is_valid:
+                noise_tag = classify_noise_headline(title, link)
+                reasons[noise_tag or "bad_title"] += 1
+            else:
+                reasons["bad_link"] += 1
             continue  # validated at collection boundary; logged via counter
         published = _parse_entry_time(entry)
         date_source = "entry"
@@ -457,6 +502,7 @@ def fetch_spec(spec: SourceSpec, window_start: datetime, window_end: datetime,
             reasons["no_date"] += 1
             continue
         if not (window_start <= published <= window_end):
+            reasons["out_of_window"] += 1
             continue  # outside the requested job window
         h = content_hash(title, link)
         if h in seen_hashes:
@@ -629,6 +675,7 @@ def main() -> int:
         "sources_fetched_ok": ok_feeds,
         "sources_failed": len(feed_failures),
         "feed_failures": feed_failures,
+        "skip_reasons": dict(SKIP_REASONS),
         "news_apis": api_report,
         "article_count": len(all_articles),
         "articles_with_image": sum(1 for a in all_articles if a.get("image_url")),

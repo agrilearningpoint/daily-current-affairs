@@ -23,6 +23,7 @@ from typing import Any, Dict, List, Optional, Tuple
 logger = logging.getLogger("pipeline.hindi_editor")
 
 DEVA_RE = re.compile(r"[\u0900-\u097F]")
+_OTHER_INDIC_RE = re.compile(r"[\u0980-\u0DFF]")
 _REPLACEMENT_RE = re.compile(r"[\ufffd\uFFFE\uFFFF]")
 # Dependent Devanagari vowel signs / virama / anusvara appearing without a base consonant
 _ISOLATED_MATRA_RE = re.compile(
@@ -113,10 +114,15 @@ _TERMINOLOGY_RULES: List[Tuple[re.Pattern, str]] = [
 
 
 def edit_hindi_text(text: Any, english_ref: str = "") -> str:
-    """Apply Devanagari matra/nukta cleanup, grammar/agreement fixes, and terminology rules."""
+    """Apply Devanagari matra/nukta cleanup, grammar/agreement fixes, markup & dangling repair."""
     if not text:
         return ""
-    s = unicodedata.normalize("NFC", str(text))
+    from pipeline.content_sanitizer import (
+        is_dangling_sentence,
+        repair_dangling_sentence,
+        strip_untrusted_markup,
+    )
+    s = unicodedata.normalize("NFC", strip_untrusted_markup(str(text)))
     if not DEVA_RE.search(s):
         return s.strip()
 
@@ -129,6 +135,10 @@ def edit_hindi_text(text: Any, english_ref: str = "") -> str:
 
     # Collapse spaces
     s = re.sub(r"[ \t]{2,}", " ", s).strip()
+    if is_dangling_sentence(s):
+        repaired = repair_dangling_sentence(s, drop_if_unrepairable=True)
+        if repaired:
+            s = repaired
     return s
 
 
@@ -176,6 +186,9 @@ def review_hindi_line(english: str, hindi: str) -> Dict[str, Any]:
         if _INCOMPLETE_HI_RE.search(edited):
             issues.append("incomplete_hindi_sentence")
             critical_issues.append("incomplete_hindi_sentence")
+        if _OTHER_INDIC_RE.search(edited):
+            issues.append("mixed_indic_script")
+            critical_issues.append("mixed_indic_script")
         if edited.count("(") > edited.count(")") or edited.count(")") > edited.count("("):
             issues.append("unbalanced_parentheses")
         deva_words = len(re.findall(r"[\u0900-\u097F]+", edited))
@@ -224,7 +237,7 @@ def audit_edition_hindi(
             is_crit = code in {
                 "missing_devanagari", "replacement_char_detected",
                 "isolated_hindi_matra", "broken_devanagari_matras",
-                "incomplete_hindi_sentence",
+                "incomplete_hindi_sentence", "mixed_indic_script",
             }
             if is_crit:
                 critical_count += 1

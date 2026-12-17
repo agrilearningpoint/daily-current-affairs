@@ -113,7 +113,6 @@ EN_TO_HI: Dict[str, str] = {
     "Ministry of Fisheries, Animal Husbandry & Dairying": "मत्स्यपालन, पशुपालन एवं डेयरी मंत्रालय",
     "Ministry of Panchayati Raj": "पंचायती राज मंत्रालय",
     "Ministry of Rural Development": "ग्रामीण विकास मंत्रालय",
-    "Ministry of New and Renewable Energy": "नवीन एवं नवीकरणीय ऊर्जा मंत्रालय",
     "Ministry of Food Processing Industries": "खाद्य प्रसंस्करण उद्योग मंत्रालय",
     "Ministry of Consumer Affairs, Food and Public Distribution": "उपभोक्ता मामले, खाद्य एवं सार्वजनिक वितरण मंत्रालय",
     "Ministry of Statistics and Programme Implementation": "सांख्यिकी एवं कार्यक्रम कार्यान्वयन मंत्रालय",
@@ -122,7 +121,6 @@ EN_TO_HI: Dict[str, str] = {
     "Ministry of Jal Shakti": "जल शक्ति मंत्रालय",
     "Ministry of Cooperation": "सहकारिता मंत्रालय",
     "Ministry of Steel": "इस्पात मंत्रालय",
-    "Ministry of Power": "विद्युत मंत्रालय",
     "Ministry of Micro, Small and Medium Enterprises": "सूक्ष्म, लघु एवं मध्यम उद्यम मंत्रालय",
     "Ministry of Earth Sciences": "पृथ्वी विज्ञान मंत्रालय",
     "Ministry of Science and Technology": "विज्ञान एवं प्रौद्योगिकी मंत्रालय",
@@ -158,7 +156,22 @@ LEFTOVER_WORD_HI: Dict[str, str] = {
 # Proper-noun brand names that Hindi copy commonly keeps in Latin script.
 ALLOWED_BRANDS = {"google", "whatsapp", "youtube", "iphone", "android", "chatgpt", "openai", "microsoft",
                   "instagram", "facebook", "nvidia", "starlink", "paytm", "phonepe", "bhim", "aadhaar",
-                  "digilocker", "umang", "swayam", "diksha", "meta", "apple", "amazon", "tesla"}
+                  "digilocker", "umang", "swayam", "diksha", "meta", "apple", "amazon", "tesla",
+                  "swiggy", "zomato", "flipkart", "jio", "airtel", "infosys", "wipro", "rupay"}
+
+# Capitalised proper nouns / weekdays / months commonly left untranslated in Hindi MT.
+LEFTOVER_PROPER_HI: Dict[str, str] = {
+    "Monday": "सोमवार", "Tuesday": "मंगलवार", "Wednesday": "बुधवार", "Thursday": "गुरुवार",
+    "Friday": "शुक्रवार", "Saturday": "शनिवार", "Sunday": "रविवार",
+    "January": "जनवरी", "February": "फरवरी", "March": "मार्च", "April": "अप्रैल",
+    "May": "मई", "June": "जून", "July": "जुलाई", "August": "अगस्त",
+    "September": "सितंबर", "October": "अक्टूबर", "November": "नवंबर", "December": "दिसंबर",
+    "India": "भारत", "China": "चीन", "Pakistan": "पाकिस्तान", "Russia": "रूस",
+    "Ukraine": "यूक्रेन", "Europe": "यूरोप", "Asia": "एशिया",
+    "Delhi": "दिल्ली", "Gujarat": "गुजरात", "Maharashtra": "महाराष्ट्र",
+    "Karnataka": "कर्नाटक", "Kerala": "केरल", "Bihar": "बिहार",
+    "Rajasthan": "राजस्थान", "Odisha": "ओडिशा", "Punjab": "पंजाब",
+}
 
 # Wrong Hindi renderings -> correct ones.  (pattern, replacement, english condition or None)
 _HI_FIX_RULES: List[Tuple[str, str, Optional[str]]] = [
@@ -185,6 +198,7 @@ _HI_FIX_RULES: List[Tuple[str, str, Optional[str]]] = [
     (r"मछली\s+पालन,\s+पशुपालन\s+(?:एवं|और)\s+डेयरी\s+मंत्रालय", "मत्स्यपालन, पशुपालन और डेयरी मंत्रालय", None),
     (r"संयुक्त\s+राज्य\s+अमेरिका\s+डॉलर", "अमेरिकी डॉलर", None),
     (r"इंडिया-यूएस", "भारत-अमेरिका", None),
+    (r"\bVice[\-\s]+राष्ट्रपति", "उपराष्ट्रपति", None),
 ]
 _HI_FIX_RX = [(re.compile(p), r, re.compile(c, re.I) if c else None) for p, r, c in _HI_FIX_RULES]
 _BILL_HI_RE = re.compile(r"विधेयक")
@@ -272,10 +286,10 @@ _LONE_WORD_RE = re.compile(r"(?<![A-Za-z0-9])([A-Za-z]+)(?![A-Za-z0-9])")
 
 
 def _replace_lone_words(hi: str) -> str:
-    """Swap a lowercase English word that sits between Hindi words for its Hindi form."""
+    """Swap a lone English word (or known leftover proper noun) between Hindi words for its Hindi form."""
     def rep(m: re.Match) -> str:
         w = m.group(1)
-        h = LEFTOVER_WORD_HI.get(w.lower()) if w[:1].islower() else None
+        h = LEFTOVER_WORD_HI.get(w.lower()) if w[:1].islower() else LEFTOVER_PROPER_HI.get(w)
         if not h:
             return w
         before = hi[max(0, m.start() - 12):m.start()]
@@ -376,6 +390,8 @@ def leftover_words(hi: str) -> List[str]:
     """Latin words in a Hindi line that are not acronyms, units, numbers or initials."""
     text = _PAREN_RE.sub(" ", _URL_RE.sub(" ", hi or ""))  # '(Alternative Dispute Resolution)' is a gloss
     out = []
+    # Strip valid numeric tokens like 15th, 1st, FY26, FY2026, Q3 before checking Latin leftovers
+    text = re.sub(r"\b(?:\d+(?:st|nd|rd|th)|FY\d{2,4}|Q[1-4])\b", " ", text, flags=re.I)
     for m in _LATIN_WORD_RE.finditer(text):
         w = m.group(0).strip("'’-")
         if len(w) < 3 or w.lower() in _UNITS:

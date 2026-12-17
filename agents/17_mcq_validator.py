@@ -42,14 +42,21 @@ class Agent:
         
         try:
             from pipeline.content import validate_mcqs
+            from pipeline.mcq_distribution import validate_question_formats
             from pipeline.mcq_examiner import examine_mcq_set
             
             logging.info(f"[{self.name}] Running mcq_validator (FAIL-CLOSED)...")
             validated_mcqs, rejected_mcqs = validate_mcqs(mcqs, items)
+            strict_qt = bool(
+                content.get("mcq_format_distribution") is not None
+                or any(isinstance(m, dict) and m.get("question_type") is not None for m in mcqs)
+            )
+            validated_mcqs, fmt_rejected, fmt_report = validate_question_formats(validated_mcqs, strict=strict_qt)
             validated_mcqs, examiner_rejected, examiner_report = examine_mcq_set(validated_mcqs, items)
-            rejected_mcqs = list(rejected_mcqs) + list(examiner_rejected)
+            rejected_mcqs = list(rejected_mcqs) + list(fmt_rejected) + list(examiner_rejected)
             self.context["examiner_report"] = examiner_report
-            validation_method = "mcq_validator_v2+examiner"
+            self.context["mcq_format_report"] = fmt_report
+            validation_method = "mcq_validator_v2+format+examiner"
             
             rejected = len(mcqs) - len(validated_mcqs)
             logging.info(f"[{self.name}] Validation: {len(validated_mcqs)}/{len(mcqs)} passed ({rejected} rejected)")
@@ -138,7 +145,12 @@ class Agent:
                 logging.warning(f"[{self.name}] removing {len(current_items) - len(kept)} stor(y/ies) left without a valid MCQ")
                 content["items"] = kept
                 refresh_content_summaries(content)
-                write_json_atomic(data_path(CONTENT_DIR, self.job_id), content)
+
+        # Record final verified question-format distribution report
+        _, _, final_fmt_report = validate_question_formats(validated_mcqs, strict=False)
+        content["mcq_format_validation"] = final_fmt_report
+        self.context["mcq_format_report"] = final_fmt_report
+        write_json_atomic(data_path(CONTENT_DIR, self.job_id), content)
         
         logging.info(f"[{self.name}] ✓ Final: {len(validated_mcqs)} VALIDATED MCQs using {validation_method}")
         self.context["mcqs_validated"] = len(validated_mcqs)
