@@ -39,7 +39,16 @@ TRUNCATED_DOMAIN_RE = re.compile(
     re.I)
 
 TRAILING_PUBLISHER_RE = re.compile(
-    r"(?<=\S)\s+(?:Reuters|PTI|ANI|IANS|UNI|DD\s+News|PIB)\.?[।]?\s*$", re.I)
+    r"(?<=\S)(?:\s*[|–—-]\s*|\s+)(?:"
+    r"Reuters|PTI|ANI|IANS|UNI|DD\s+News|PIB|"
+    r"Press\s+Information\s+Bureau|Ministry\s+of\s+External\s+Affairs|"
+    r"All\s+India\s+Radio|Newsonair|Hindustan\s+Times|Economic\s+Times|"
+    r"Business\s+Standard|ThePrint|The\s+Hindu|LiveMint|Mint|"
+    r"Indian\s+Express|Times\s+of\s+India|NDTV|"
+    r"पत्र\s+सूचना\s+कार्यालय|विदेश\s+मंत्रालय"
+    r")(?:\s*(?:\.{3}|…|[.।]))?\s*$",
+    re.I,
+)
 
 _ATTR_LABEL_TAIL_RE = re.compile(
     r"(?:source|sources|स्रोत|via|from|report(?:ed)?\s+by|जारीकर्ता)\s*[:–—-]\s*$", re.I)
@@ -75,6 +84,7 @@ def strip_source_fragments(text: str) -> str:
     t = (text or "").strip()
     if ATTRIBUTION_LABEL_RE.match(t):
         return t
+    stripped_any = False
     for _ in range(4):
         prev = t
         t = MIDTEXT_DOMAIN_RE.sub(
@@ -87,6 +97,9 @@ def strip_source_fragments(text: str) -> str:
         t = re.sub(r"[\s\u2013\u2014-]+$", "", t)
         if t == prev:
             break
+        stripped_any = True
+    if stripped_any and t and not t.endswith(_TERMINALS) and not is_dangling_sentence(t):
+        t = _finish_clause(t)
     return t
 
 
@@ -158,7 +171,7 @@ def is_dangling_sentence(text: str) -> bool:
     if not text or not isinstance(text, str):
         return False
     t = str(text).strip()
-    if t.endswith("…") or t.startswith(("…", "...")):
+    if t.endswith(("…", "...")) or t.startswith(("…", "...")):
         return True
     clean_tail = re.sub(r"[.!?।…|\s]+$", "", t).strip()
     return bool(clean_tail and DANGLING_SENTENCE_ENDINGS.search(clean_tail))
@@ -228,7 +241,7 @@ def repair_dangling_sentence(
         logger.debug("D1 reject: empty_after_ellipsis_strip input=%r", t[:80])
         return ""
 
-    if has_leading_ellipsis or t.endswith("…") or DANGLING_SENTENCE_ENDINGS.search(clean_tail):
+    if has_leading_ellipsis or t.endswith(("…", "...")) or DANGLING_SENTENCE_ENDINGS.search(clean_tail):
         # Leading ellipsis fragment without a valid complete clause (e.g. "…के लिए।", "…की योजना।", "…जिसके कारण।")
         if has_leading_ellipsis and (
             DANGLING_SENTENCE_ENDINGS.search(clean_tail)
@@ -470,8 +483,28 @@ def raw_word_count(item) -> int:
     return len(facts.split())
 
 
+def _non_headline_body_words(item) -> int:
+    """Words in raw_facts that add new information beyond headline_en and publisher tags."""
+    if not isinstance(item, dict):
+        return 0
+    facts = strip_source_fragments(sanitize_raw_facts(item.get("raw_facts") or ""))
+    headline = strip_source_fragments(str(item.get("headline_en") or ""))
+    if not headline:
+        return len(facts.split())
+    h_tokens = {w.lower() for w in re.findall(r"[A-Za-z0-9]+", headline) if len(w) > 2}
+    b_tokens = [w for w in re.findall(r"[A-Za-z0-9]+", facts) if w.lower() not in h_tokens]
+    return len(b_tokens)
+
+
 def is_shallow(item) -> bool:
-    return raw_word_count(item) < SHALLOW_RAW_WORDS
+    if raw_word_count(item) < SHALLOW_RAW_WORDS:
+        return True
+    if isinstance(item, dict) and (item.get("headline_en") or "").strip():
+        ev = item.get("article_evidence") if isinstance(item.get("article_evidence"), dict) else {}
+        if not (ev and (ev.get("body_excerpt") or "").strip()):
+            if _non_headline_body_words(item) < 8:
+                return True
+    return False
 
 
 MAJOR_INDIAN_CITIES = (

@@ -23,6 +23,7 @@ from typing import Any, Dict, List, Optional, Tuple
 logger = logging.getLogger("pipeline.hindi_editor")
 
 DEVA_RE = re.compile(r"[\u0900-\u097F]")
+_OTHER_INDIC_RE = re.compile(r"[\u0980-\u0DFF]")
 _REPLACEMENT_RE = re.compile(r"[\ufffd\uFFFE\uFFFF]")
 # Dependent Devanagari vowel signs / virama / anusvara appearing without a base consonant
 _ISOLATED_MATRA_RE = re.compile(
@@ -185,6 +186,9 @@ def review_hindi_line(english: str, hindi: str) -> Dict[str, Any]:
         if _INCOMPLETE_HI_RE.search(edited):
             issues.append("incomplete_hindi_sentence")
             critical_issues.append("incomplete_hindi_sentence")
+        if _OTHER_INDIC_RE.search(edited):
+            issues.append("mixed_indic_script")
+            critical_issues.append("mixed_indic_script")
         if edited.count("(") > edited.count(")") or edited.count(")") > edited.count("("):
             issues.append("unbalanced_parentheses")
         deva_words = len(re.findall(r"[\u0900-\u097F]+", edited))
@@ -233,7 +237,7 @@ def audit_edition_hindi(
             is_crit = code in {
                 "missing_devanagari", "replacement_char_detected",
                 "isolated_hindi_matra", "broken_devanagari_matras",
-                "incomplete_hindi_sentence",
+                "incomplete_hindi_sentence", "mixed_indic_script",
             }
             if is_crit:
                 critical_count += 1

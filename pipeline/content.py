@@ -402,9 +402,24 @@ def extract_key_points(item, max_points=4):
             continue
         if any(_similar(s, p) > 0.9 for p in pts):      # exact or near duplicate
             continue
-        clipped = _clip(s, 220) if len(s) <= 220 or not is_dangling_sentence(_clip(s, 220)) else (
-            s if len(s) <= 280 and not is_dangling_sentence(s) else repair_dangling_sentence(_clip(s, 220), drop_if_unrepairable=True)
-        )
+        if len(s) <= 320 and not is_dangling_sentence(s):
+            clipped = s if s.endswith((".", "!", "?", "।", "…", "...")) else (s + ".")
+        elif len(s) > 320:
+            sub = s[:280]
+            clipped = ""
+            for sep in ("; ", " — ", " – ", ", "):
+                pos = sub.rfind(sep)
+                if pos >= 80:
+                    cand = sub[:pos].strip() + "."
+                    if not is_dangling_sentence(cand):
+                        clipped = cand
+                        break
+            if not clipped:
+                cut = sub.rsplit(" ", 1)[0].strip() if " " in sub else sub
+                cand = cut.rstrip(",;:-–— ") + "."
+                clipped = repair_dangling_sentence(cand, drop_if_unrepairable=True)
+        else:
+            clipped = repair_dangling_sentence(s, drop_if_unrepairable=True)
         clipped = repair_dangling_sentence(clipped, drop_if_unrepairable=True)
         if not clipped or is_dangling_sentence(clipped):
             continue
@@ -412,7 +427,7 @@ def extract_key_points(item, max_points=4):
         if len(pts) >= max_points:
             break
     if not pts and headline:
-        clean_hd = repair_dangling_sentence(_clip(headline, 220), drop_if_unrepairable=False)
+        clean_hd = repair_dangling_sentence(_clip(headline, 280), drop_if_unrepairable=False)
         pts = [clean_hd]
     return pts
 
@@ -610,9 +625,9 @@ def _prefill_headline_translation_cache(items):
     saved = 0
     for title, hindi in zip(titles, translations):
         hindi = _norm_ws(str(hindi or ""))
-        # Do not let a JSON-shaped but English/mangled reply pass strict QA.
-        if len(re.findall(r"[\u0900-\u097F]", hindi)) < 3:
-            logger.warning("[Translation] rejected non-Hindi batch value for: %s", title[:70])
+        # Do not let a JSON-shaped but English/mangled/wrong-Indic-script reply pass strict QA.
+        if len(re.findall(r"[\u0900-\u097F]", hindi)) < 3 or re.search(r"[\u0980-\u0DFF]", hindi):
+            logger.warning("[Translation] rejected invalid/non-Devanagari batch value for: %s", title[:70])
             continue
         _TRANSLATION_CACHE[("headline", title)] = (hindi, "ai_translator", 1.0)
         saved += 1

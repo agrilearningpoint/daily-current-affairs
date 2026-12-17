@@ -80,6 +80,7 @@ _NUM_RE = re.compile(
 )
 _CAP_RE = re.compile(r"\b[A-Z][A-Za-z&]{2,}(?:\s+[A-Z][A-Za-z&]+)*\b")
 _DEVANAGARI_RE = re.compile(r"[\u0900-\u097F]")
+_OTHER_INDIC_RE = re.compile(r"[\u0980-\u0DFF]")
 
 # --------------------------------------------------------------------------- #
 # LRU Cache
@@ -1122,6 +1123,8 @@ def _validate(english: str, hindi: str) -> Tuple[bool, float, List[str]]:
 
     if not _DEVANAGARI_RE.search(hindi):
         issues.append("no Devanagari characters")
+    if _OTHER_INDIC_RE.search(hindi):
+        issues.append("non-Devanagari Indic script characters")
     try:
         from pipeline.hindi_postfix import mixed_words, untranslated_run
         from pipeline.text_normalize import garbled_hi, hi_truncated_start

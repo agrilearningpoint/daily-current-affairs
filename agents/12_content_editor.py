@@ -582,6 +582,34 @@ def main() -> int:
         key=lambda it: primary_rank.get(str(it.get("event_id") or ""), 10**9),
     )
     clean_reserves = [it for it in clean if str(it.get("event_id") or "") not in primary_set]
+
+    def _story_has_substantive_body(it: Dict[str, Any]) -> bool:
+        if it.get("shallow_source"):
+            return False
+        def _norm_txt(x: Any) -> str:
+            return re.sub(r"[^0-9a-z\u0900-\u097f]+", " ", str(x or "").lower()).strip()
+        head_n = _norm_txt(it.get("headline_en"))
+        for k in list(it.get("key_points_en") or []) + [it.get("summary_en"), it.get("detailed_explanation_en")]:
+            n = _norm_txt(k)
+            if n and n != head_n and not head_n.startswith(n) and len(n.split()) >= 4:
+                return True
+        return False
+
+    # Replace headline-only primary stories with verified full-body reserves when available
+    demoted_headline_only: List[Dict[str, Any]] = []
+    for idx, p_it in enumerate(list(clean_primary)):
+        if not _story_has_substantive_body(p_it):
+            rep_idx = next((r_i for r_i, r_it in enumerate(clean_reserves) if _story_has_substantive_body(r_it)), None)
+            if rep_idx is not None:
+                rep_it = clean_reserves.pop(rep_idx)
+                logger.warning(
+                    "[Content Editor] replaced headline-only primary story %s with full-body reserve %s",
+                    p_it.get("event_id"),
+                    rep_it.get("event_id"),
+                )
+                clean_primary[idx] = rep_it
+                demoted_headline_only.append(p_it)
+    clean_reserves.extend(demoted_headline_only)
     clean = clean_primary + clean_reserves
 
     kept_primary_eids = {str(it.get("event_id") or "") for it in clean_primary}

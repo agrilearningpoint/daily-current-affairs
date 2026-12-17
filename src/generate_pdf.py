@@ -3119,10 +3119,12 @@ def _generate_pdf_once(
                 ]
             if expl:
                 from reportlab.platypus import CondPageBreak
-                story.append(CondPageBreak(65 * pt))
+                story.append(CondPageBreak(42 * pt))
                 head = text_flowable("Explanation | व्याख्या:", STYLES["block_head"])
                 first_pair = bi_line(*expl[0], STYLES["bullet_en"], STYLES["hi_body"], highlight=True)
-                story.append(KeepTogether([head, Spacer(PRINT_W, 3 * pt)] + first_pair))
+                story.append(KeepTogether([head, Spacer(PRINT_W, 3 * pt), first_pair[0]]))
+                if len(first_pair) > 1:
+                    story.extend(first_pair[1:])
                 story.append(Spacer(PRINT_W, 2.5 * pt))
                 for ep_en, ep_hi in expl[1:]:
                     story.extend(bi_line(ep_en, ep_hi, STYLES["bullet_en"], STYLES["hi_body"], highlight=True))
