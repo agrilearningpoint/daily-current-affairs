@@ -4253,9 +4253,9 @@
       "start": "2026-12-16T01:22:54.406346+05:30",
       "end": "2026-12-17T06:00:00+05:30"
     },
-    "github_run_id": "49971612668",
-    "status": "failed",
-    "updated_at": "2026-12-17T03:57:23.362059+00:00",
+    "github_run_id": "49986471523",
+    "status": "running",
+    "updated_at": "2026-12-17T05:47:41.825475+00:00",
     "started_at": "2026-12-17T02:39:47.811395+00:00",
     "artifacts": {
       "data/raw/daily_2026-12-17.json": {
@@ -4294,6 +4294,18 @@
     "last_success_stage": "18_pdf_design",
     "last_error": "19_pdf_qa: failed after 3 attempt(s):  Qs:    0\nDistinct stems:  16 (6-word prefixes)\nURLs:            0\nImages:          434\nBlank pages:     none\nSubstantive pgs: 60 (min page chars 271)\nNear-empty pgs:  [3, 5]\n\n--- Issues ---\n  [WARN] [near_empty_pages] 2 near-empty/heading-only page(s): [3, 5]\n  [WARN] [text_overflow] Text may overflow page bounds on pages: [6]\n  [ERROR] [visual_edge_clipping] Dark text/ink touches horizontal margin on page(s): [6]\n  [WARN] [title_only_stories] 7 headline-only stories (no body/bullets), e.g. '>> Government unveils roadmap for green urea production, pushes 7.24 lakh MT green ammonia'\n  [INFO] [few_photos] 6 real news photos (target 10)\n========================================================================\n\n2026-12-17 03:57:19 | ERROR    | agent.19_pdf_qa | ✘ PDF QA failed — DO NOT publish; 19_pdf_qa reported passed=False",
     "failed_stage": "19_pdf_qa",
-    "checkpoint_run_id": "49971612668"
+    "checkpoint_run_id": "49971612668",
+    "deterministic_run_id": "daily_2026-12-17--a3--713ac3a8acaa",
+    "deterministic_artifact_id": "art-daily_2026-12-17-pending",
+    "lifecycle_state": "FETCHING",
+    "state_history": [
+      {
+        "from": "PDF_RENDERING",
+        "to": "FETCHING",
+        "at": "2026-12-17T05:47:41.825507+00:00",
+        "run_id": "49986471523",
+        "reason": "running"
+      }
+    ]
   }
 }
