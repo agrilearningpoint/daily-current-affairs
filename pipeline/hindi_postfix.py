@@ -143,6 +143,19 @@ EN_TO_HI: Dict[str, str] = {
     # common words seen half-translated
     "protest": "विरोध", "protests": "विरोध", "economy": "अर्थव्यवस्था", "inflation": "मुद्रास्फीति",
     "survey": "सर्वेक्षण", "export": "निर्यात", "exports": "निर्यात",
+    # Agriculture & competitive-exam canonical terminology
+    "Safflower": "कुसुम", "safflower": "कुसुम",
+    "Lentil": "मसूर", "lentil": "मसूर",
+    "Rapeseed": "तोरिया", "Mustard": "सरसों",
+    "Minimum Support Price": "न्यूनतम समर्थन मूल्य",
+    "Free Trade Agreement": "मुक्त व्यापार समझौता",
+    "Central Road Research Institute": "केंद्रीय सड़क अनुसंधान संस्थान",
+    "Defence Research and Development Organisation": "रक्षा अनुसंधान एवं विकास संगठन",
+    "bullock labour": "बैल श्रम",
+    "Year Ender": "वर्षांत समीक्षा",
+    "Rabi crops": "रबी फसलें",
+    "Kharif crops": "खरीफ फसलें",
+    "Zaid crops": "जायद फसलें",
 }
 
 # Lowercase English words left alone between Hindi words ("ऐसे सभी infiltrators को").
@@ -199,6 +212,20 @@ _HI_FIX_RULES: List[Tuple[str, str, Optional[str]]] = [
     (r"संयुक्त\s+राज्य\s+अमेरिका\s+डॉलर", "अमेरिकी डॉलर", None),
     (r"इंडिया-यूएस", "भारत-अमेरिका", None),
     (r"\bVice[\-\s]+राष्ट्रपति", "उपराष्ट्रपति", None),
+    # Verified agriculture & competitive-exam Hindi translation fixes
+    (r"कापस\s*\(\s*सफेदर\s*\)", "कुसुम (सैफ्लावर)", r"safflower"),
+    (r"सफेदर(?![\u0900-\u097F])", "कुसुम", r"safflower"),
+    (r"खरीफ\s+फसलों\s+के\s+लिए\s+सभी\s+मंडेटेड\s+रबी(?:\s+फसलों)?", "सभी अधिदेशित रबी फसलों", None),
+    (r"मंडेटेड", "अधिदेशित", None),
+    (r"डॉ\.?\s*डी\.?\s*आर\.?\s*डी\.?\s*ओ\.?", "डीआरडीओ", None),
+    (r"एपीईडीए", "एपीडा", None),
+    (r"भारत\s+प्रतियोगिता\s+आयोग", "भारतीय प्रतिस्पर्धा आयोग", None),
+    (r"हमिरपुर", "हमीरपुर", None),
+    (r"वर्ष\s+आहांत", "वर्षांत", None),
+    (r"बुलॉक\s+लेबर|बैल\s+मजदूरी", "बैल श्रम", r"bullock"),
+    (r"लेंटिल", "मसूर", r"\blentil\b"),
+    (r"ध्वजारोहण", "झंडी दिखाकर रवाना", r"\bflag(?:ged|ging)?[\s-]+off\b"),
+    (r"सीएसआईआर[\s-]+सीआरआरआई", "CSIR-CRRI", None),
 ]
 _HI_FIX_RX = [(re.compile(p), r, re.compile(c, re.I) if c else None) for p, r, c in _HI_FIX_RULES]
 _BILL_HI_RE = re.compile(r"विधेयक")

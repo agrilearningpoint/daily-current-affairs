@@ -857,6 +857,19 @@ def check_editorial_quality(report: QAReport, text: str) -> None:
                    "PDF contains publisher subscription/account UI text",
                    sample=paywall_ui.group(0))
 
+    # Fail-closed guard against raw scraping artifacts (Tweets embeds, portal breadcrumbs, wire datelines)
+    scraping_leak = re.search(
+        r"(?:\bTweets?\s+by\s+[A-Za-z0-9_@.-]{2,40}\b|"
+        r"\bHome(?:India|National|World|Economy|Business|Agriculture)\b|"
+        r"(?:New\s+Delhi|Lucknow|Mumbai)\s*\[India\],\s*(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2}\s*\((?:ANI|PTI|IANS)\)|"
+        r"\bPhoto\s*:\s*\.)",
+        text,
+    )
+    if scraping_leak:
+        report.add("error", "scraping_artifact_leakage",
+                   "PDF contains raw scraping/portal/wire dateline artifact",
+                   sample=scraping_leak.group(0))
+
     # 12. Truncated / dangling sentence check (P0 critical defect)
     # Inspect both explicit truncated tokens AND line-wrap-aware Hindi endings so
     # valid wrapped sentences ("5 लाख रुपये\nका स्वास्थ्य बीमा") do not false-positive

@@ -434,7 +434,7 @@ def strip_untrusted_markup(text: str) -> str:
 
 def clean_line(line: str) -> str:
     """One key point / fact line: drop markup, paywall sentences, source fragments, and dangling clips."""
-    t = strip_untrusted_markup((line or "").strip())
+    t = strip_scraping_artifacts(strip_untrusted_markup((line or "").strip()))
     if not t:
         return ""
     t = " ".join(s.strip() for s in re.split(r"(?<=[.!?।])\s+", t) if not PAYWALL_RE.search(s)).strip()
@@ -468,7 +468,7 @@ def sanitize_raw_facts(text: str) -> str:
     t = (text or "").strip()
     if not t:
         return t
-    t = strip_markdown_media(t)
+    t = strip_scraping_artifacts(strip_markdown_media(t))
     kept = []
     for s in re.split(r"(?<=[.!?।])\s+", t):
         s = strip_source_fragments(s.strip())
@@ -544,11 +544,86 @@ TRAILING_CONCLUSION_RE = re.compile(
 )
 
 
+# --- Scraping / Wire Dateline / Portal Chrome Scrubbing (Content Intelligence Upgrade) ---
+_MONTH_WORDS = (
+    r"(?:January|February|March|April|May|June|July|August|September|October|November|December|"
+    r"Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)"
+)
+_WEEKDAY_WORDS = r"(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)"
+
+WIRE_DATELINE_RE = re.compile(
+    r"^(?:[A-Z][A-Za-z .'-]{1,30}(?:\s*\[[A-Za-z .'-]{2,25}\])?\s*,?\s*"
+    r"(?:" + _MONTH_WORDS + r"\s+\d{1,2}(?:,?\s*\d{4})?|\d{1,2}\s+" + _MONTH_WORDS + r"(?:,?\s*\d{4})?)?\s*"
+    r"\(\s*(?:ANI|PTI|IANS|UNI|AFP|AP|Reuters|DD\s+News|PIB|ENS|TNN|Agencies)\s*\)\s*[:–—-]*\s*|"
+    r"(?:" + MAJOR_INDIAN_CITIES + r")(?:\s*\[India\])?\s*,\s*" + _MONTH_WORDS + r"\s+\d{1,2}(?:,?\s*\d{4})?\s*[:–—-]+\s*)",
+    re.I,
+)
+
+SOCIAL_CHROME_RE = re.compile(
+    r"\bTweets?\s+by\s+[A-Za-z0-9_@.-]{2,40}\b|"
+    r"\bFollow\s+us\s+on\s+(?:Twitter|X|Facebook|Instagram|Telegram|WhatsApp)\b|"
+    r"\b(?:Share|Print)\s+this\s+(?:article|story)\b",
+    re.I,
+)
+
+PORTAL_BREADCRUMB_RE = re.compile(
+    r"(?:^|\s)Home(?:India|National|World|Economy|Business|Agriculture|States|News|Politics|Opinion)"
+    r"(?:[A-Z][a-z]+){0,3}(?=\s|[A-Z]|$)|"
+    r"(?:^|\s)Home\s*[>»/|]\s*(?:India|National|News|Business|Agriculture|States)(?:\s*[>»/|]\s*[A-Za-z &]+){0,3}",
+)
+
+BRACKET_DATE_ARTIFACT_RE = re.compile(
+    r"\[\s*" + _WEEKDAY_WORDS + r",?\s*" + _MONTH_WORDS + r"\s+\d{1,2},?\s*\d{4}\.?\]?|"
+    r"\[\s*" + _MONTH_WORDS + r"\s+\d{1,2},?\s*\d{4}\.?\]?",
+    re.I,
+)
+
+INLINE_PHOTO_ARTIFACT_RE = re.compile(
+    r"(?:^|\s)(?:Photo|Image|Picture|File\s+Photo|Representational\s+Image)\s*:\s*(?:\.|,|$)|"
+    r"\(\s*(?:File\s+Photo|Representational\s+Image|Photo\s+Credit[^)]*)\s*\)",
+    re.I,
+)
+
+
+def strip_scraping_artifacts(text: str) -> str:
+    """Remove wire datelines, social embeds (Tweets by ...), portal breadcrumbs, and bare photo credits."""
+    if not text or not isinstance(text, str):
+        return ""
+    t = str(text).strip()
+    t = WIRE_DATELINE_RE.sub("", t).strip()
+    t = SOCIAL_CHROME_RE.sub(" ", t)
+    t = PORTAL_BREADCRUMB_RE.sub(" ", t)
+    t = BRACKET_DATE_ARTIFACT_RE.sub(" ", t)
+    t = INLINE_PHOTO_ARTIFACT_RE.sub(" ", t)
+    t = re.sub(r"\s{2,}", " ", t).strip()
+    t = re.sub(r"^[\[\]|•:–—-]+\s*", "", t).strip()
+    return t
+
+
+def has_scraping_artifacts(text: str) -> List[str]:
+    """Return list of scraping artifact codes found in *text* (empty when clean)."""
+    if not text or not isinstance(text, str):
+        return []
+    t = str(text)
+    found: List[str] = []
+    if WIRE_DATELINE_RE.search(t.strip()):
+        found.append("wire_dateline")
+    if SOCIAL_CHROME_RE.search(t):
+        found.append("social_chrome")
+    if PORTAL_BREADCRUMB_RE.search(t):
+        found.append("portal_breadcrumb")
+    if BRACKET_DATE_ARTIFACT_RE.search(t):
+        found.append("bracket_date_artifact")
+    if INLINE_PHOTO_ARTIFACT_RE.search(t):
+        found.append("inline_photo_artifact")
+    return found
+
+
 def clean_explanation_text(text: str) -> str:
     """Scrub news timestamps, datelines, untrusted markup, raw URLs and boilerplate."""
     if not text or not isinstance(text, str):
         return ""
-    t = strip_untrusted_markup(text.strip())
+    t = strip_scraping_artifacts(strip_untrusted_markup(text.strip()))
     t = DATELINE_SUB_RE.sub("", t).strip()
     t = DATELINE_RE.sub("", t).strip()
     t = re.sub(
@@ -590,7 +665,16 @@ def audit_item_fields(item: dict) -> List[dict]:
             issues.append({"severity": "error", "scope": f"item:{eid}:{field}",
                            "code": "source_fragment_leak", "sample": text[:120]})
             break
+        artifacts = has_scraping_artifacts(text)
+        if artifacts:
+            issues.append({"severity": "error", "scope": f"item:{eid}:{field}",
+                           "code": f"scraping_artifact:{artifacts[0]}", "sample": text[:120]})
     for kp in item.get("key_points_en") or []:
+        kp_artifacts = has_scraping_artifacts(str(kp))
+        if kp_artifacts:
+            issues.append({"severity": "error", "scope": f"item:{eid}:key_points_en",
+                           "code": f"scraping_artifact:{kp_artifacts[0]}", "sample": str(kp)[:120]})
+            break
         if _FRAGMENT_LEAK_RE.search(str(kp)) and not _FRAGMENT_ALLOW_RE.search(str(kp)):
             issues.append({"severity": "error", "scope": f"item:{eid}:key_points_en",
                            "code": "source_fragment_leak", "sample": str(kp)[:120]})

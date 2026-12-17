@@ -81,6 +81,8 @@ Rules:
   When a headline names two partner organisations (e.g. "NABARD and AIIB"), do NOT ask "which organisation is
   associated with..." while dropping one of them.
   For domestic Indian governance/ministerial news, NEVER ask "which country is involved?" with India as an option.
+  NEVER ask "Which State/UT?" based solely on a wire dateline (e.g. "New Delhi [India], (ANI)") or an international FTA/summit.
+  Ensure Hindi agricultural terms are accurate (Rabi=रबी, Kharif=खरीफ, Safflower=कुसुम, Lentil=मसूर, bullock labour=बैल श्रम).
 - distractors: real, related entities of the same kind (other real ministries, bodies, States, schemes). Never
   invent person names. Never give a person a post (minister, governor, chairman...) unless VERIFIED OFFICEHOLDERS
   lists them in it. Percentages must be plausible (never above 100% for a share).
@@ -88,7 +90,7 @@ Rules:
   must be copied exactly from NEWS (or be the well-known body for a static fact, e.g. MSP -> CACP). Never use "None of the above" / "All of the above".
 - Hindi: natural exam-style Devanagari. Keep numbers, ₹ amounts, acronyms and proper nouns accurate. Ensure correct
   Hindi grammar (never write broken constructs like "ने में").
-- explanation: 4 or 5 full sentences, each with its Hindi translation. NEVER include raw URLs (http://, https://, www.).
+- explanation: 4 or 5 rich educational sentences (News + Underlying Concept + Institutional Background + Exam Relevance), each with natural competitive-exam Hindi translation. Teach the topic rather than repeating the headline. NEVER include raw URLs.
 - static_gk: 4 to 6 short label/value facts in English and Hindi.
 - theme: 1-3 words grouping this story with similar ones (e.g. "Loans", "MoU", "Appointments", "Awards", "Agriculture").
 - one_liner: one exam-ready sentence summarising the story, English and Hindi.

@@ -42,7 +42,9 @@ INDIAN_STATES: Dict[str, str] = {
 STATE_ALIASES = {"Keralam": "Kerala", "Orissa": "Odisha", "J&K": "Jammu and Kashmir", "Pondicherry": "Puducherry",
                  "Andhra": "Andhra Pradesh", "Bengal": "West Bengal", "Kashmir": "Jammu and Kashmir",
                  "Himachal": "Himachal Pradesh", "Arunachal": "Arunachal Pradesh", "Uttaranchal": "Uttarakhand",
-                 "Andaman": "Andaman and Nicobar Islands", "New Delhi": "Delhi", "NCT of Delhi": "Delhi"}
+                 "Andaman": "Andaman and Nicobar Islands", "New Delhi": "Delhi", "NCT of Delhi": "Delhi",
+                 "UP": "Uttar Pradesh", "U.P.": "Uttar Pradesh", "MP": "Madhya Pradesh", "M.P.": "Madhya Pradesh",
+                 "HP": "Himachal Pradesh", "H.P.": "Himachal Pradesh", "TN": "Tamil Nadu", "WB": "West Bengal"}
 
 COUNTRIES: Dict[str, str] = {
     "United States": "संयुक्त राज्य अमेरिका", "China": "चीन", "Russia": "रूस", "Japan": "जापान",
@@ -252,6 +254,35 @@ def _place_mcq(ci: Dict[str, Any], evidence: str, table: Dict[str, str], aliases
         canon, surface = _find_named(evidence, table, aliases)
     if not canon:
         return None
+
+    # Dateline & national/international context guard for state_mcq:
+    # Never turn a wire dateline ("New Delhi [India], Dec 16 (ANI)") or an international FTA /
+    # national NITI Aayog report with incidental state attendees into a "Which State/UT?" MCQ.
+    if mtype == "place-state":
+        full_ctx = f"{headline} {evidence}"
+        if canon == "Delhi" and re.search(
+            r"\b(?:FTA|Free\s+Trade\s+Agreement|India[-–]EU|European\s+Union|bilateral|multilateral|"
+            r"treaty|United\s+Nations|WTO|WHO|World\s+Bank|IMF|G20|BRICS|SCO|foreign\s+minister|"
+            r"Union\s+Cabinet|Parliament|Supreme\s+Court\s+of\s+India|PIB\s+Delhi|New\s+Delhi\s*\[India\])\b",
+            full_ctx, re.I,
+        ):
+            if not re.search(r"\bDelhi\s+(?:Government|Govt|CM|Chief\s+Minister|Assembly|Police|Metro|Jal\s+Board|High\s+Court)\b", full_ctx, re.I):
+                return None
+        # If the state is NOT in the headline and only appears in a wire dateline or incidental attendee phrase, skip.
+        if not _find_named(headline, table, aliases)[0]:
+            ev_no_dateline = re.sub(
+                r"(?:^|[.\n])\s*[A-Z][A-Za-z .'-]{1,25}(?:\s*\[India\])?\s*,\s*(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2}[^:]{0,25}:",
+                " ",
+                evidence,
+            )
+            ev_no_attendee = re.sub(
+                r"(?:Chief\s+Secretary|Secretary|Minister|representative|delegate)[^.]{0,40}\b" + re.escape(surface) + r"\b",
+                " ",
+                ev_no_dateline,
+                flags=re.I,
+            )
+            if not _find_named(ev_no_attendee, table, aliases)[0]:
+                return None
 
     # Domestic Indian governance guard: NEVER generate country_mcq with "India" as
     # correct option against foreign distractors for domestic Indian news/events.
