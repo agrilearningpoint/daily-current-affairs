@@ -1,8 +1,9 @@
 {
-  "generated_at": "2026-12-17T01:19:19.634316+00:00",
+  "generated_at": "2026-12-17T08:08:24.378941+00:00",
   "stuck_running": [],
   "recent_failed_final": [
     "daily_2026-12-15",
+    "daily_2026-12-17",
     "monthly_2026-12-02"
   ],
   "missing_expected": [],
@@ -18,5 +19,10 @@
       "reason": "recovery budget exhausted"
     }
   ],
-  "resolved": []
+  "resolved": [
+    {
+      "job_id": "daily_2026-12-17",
+      "reason": "cooldown active (30m)"
+    }
+  ]
 }
