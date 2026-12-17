@@ -4629,5 +4629,31 @@
       "pin_status": "verified"
     },
     "delivered_at": "2026-12-17T09:22:56.121574+00:00"
+  },
+  "daily_2026-12-18": {
+    "run_attempts": 0,
+    "job_id": "daily_2026-12-18",
+    "job_type": "daily",
+    "job_date": "2026-12-18",
+    "dry_run": false,
+    "deterministic_run_id": "daily_2026-12-18--a0--e0516f0dfaa6",
+    "deterministic_artifact_id": "art-daily_2026-12-18-pending",
+    "window": {
+      "start": "2026-12-17T06:00:00+05:30",
+      "end": "2026-12-18T04:26:24.374096+05:30"
+    },
+    "github_run_id": "50177907668",
+    "status": "running",
+    "lifecycle_state": "FETCHING",
+    "state_history": [
+      {
+        "from": "FETCHING",
+        "to": "FETCHING",
+        "at": "2026-12-17T22:56:24.382121+00:00",
+        "run_id": "50177907668",
+        "reason": "running"
+      }
+    ],
+    "updated_at": "2026-12-17T22:56:24.382043+00:00"
   }
 }
