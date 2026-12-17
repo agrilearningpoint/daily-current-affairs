@@ -4244,7 +4244,7 @@
     "checkpoint_run_id": "49766908213"
   },
   "daily_2026-12-17": {
-    "run_attempts": 0,
+    "run_attempts": 1,
     "job_id": "daily_2026-12-17",
     "job_type": "daily",
     "job_date": "2026-12-17",
@@ -4254,7 +4254,46 @@
       "end": "2026-12-17T06:00:00+05:30"
     },
     "github_run_id": "49961049406",
-    "status": "running",
-    "updated_at": "2026-12-17T02:39:42.826022+00:00"
+    "status": "failed",
+    "updated_at": "2026-12-17T03:19:00.188072+00:00",
+    "started_at": "2026-12-17T02:39:47.811395+00:00",
+    "artifacts": {
+      "data/raw/daily_2026-12-17.json": {
+        "stage": "01_source_fetch",
+        "sha256": "fcf6303f08ef93ff83fe57a627cdd80658594d464f144b07a2be4cd7127c1f97"
+      },
+      "data/verified/daily_2026-12-17.json": {
+        "stage": "04_fact_verification",
+        "sha256": "f4174fbf0f56e7b601bc5852d34b64cd3364a92222924ee1cb2456be27d4927b"
+      },
+      "data/dedup/daily_2026-12-17.json": {
+        "stage": "05_deduplication",
+        "sha256": "8c544a0f9cb5617beb61fedeb07ec83c59a96929a58057c12a1866b2475ecb70"
+      },
+      "data/scored/daily_2026-12-17.json": {
+        "stage": "06_news_importance",
+        "sha256": "b76a21bf44b7d08e7740413dcdfe4f82586ae8109c69d0558258668b304b3fc4"
+      },
+      "data/selected/daily_2026-12-17.json": {
+        "stage": "10_final_news_selection",
+        "sha256": "a2f11400a3bb47bbded1bd01cc97b7203fc9e91a9d8d1314b28b948092f5d846"
+      },
+      "data/content/daily_2026-12-17.json": {
+        "stage": "12_content_editor",
+        "sha256": "6f36cf6f01431a9af368528db8be7703ae662283495761966ee42da098371c52"
+      },
+      "data/mcq/daily_2026-12-17.json": {
+        "stage": "16_mcq_generator",
+        "sha256": "9b11b3e441c0b4b638b7a2d30f9ed4a6a54eec98801a9fba3ee937346bf691ed"
+      },
+      "output/daily_2026-12-17.pdf": {
+        "stage": "18_pdf_design",
+        "sha256": "9386634ee7dcc35402441214ddbf15276890b86c0f3687ccc42d403782b8c601"
+      }
+    },
+    "last_success_stage": "18_pdf_design",
+    "last_error": "19_pdf_qa: failed after 3 attempt(s):  Qs:    0\nDistinct stems:  16 (6-word prefixes)\nURLs:            0\nImages:          434\nBlank pages:     none\nSubstantive pgs: 60 (min page chars 271)\nNear-empty pgs:  [3, 5]\n\n--- Issues ---\n  [WARN] [near_empty_pages] 2 near-empty/heading-only page(s): [3, 5]\n  [WARN] [text_overflow] Text may overflow page bounds on pages: [6]\n  [ERROR] [visual_edge_clipping] Dark text/ink touches horizontal margin on page(s): [6]\n  [WARN] [title_only_stories] 7 headline-only stories (no body/bullets), e.g. '>> Government unveils roadmap for green urea production, pushes 7.24 lakh MT green ammonia'\n  [INFO] [few_photos] 6 real news photos (target 10)\n========================================================================\n\n2026-12-17 03:18:56 | ERROR    | agent.19_pdf_qa | ✘ PDF QA failed — DO NOT publish; 19_pdf_qa reported passed=False",
+    "failed_stage": "19_pdf_qa",
+    "checkpoint_run_id": "49961049406"
   }
 }
