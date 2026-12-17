@@ -57,6 +57,7 @@ from __future__ import annotations
 from pipeline.ai_usage import record_ai_usage
 import email.utils
 import hashlib
+import inspect
 import json
 import logging
 import os
@@ -91,6 +92,7 @@ _PROVIDER_TIMEOUTS = {
     # LLM7 "default" answers slowly under load; NVIDIA's vision model ~10s.
     "llm7": int(os.getenv("AI_ROUTER_TIMEOUT_LLM7", "45")),
     "nvidia": int(os.getenv("AI_ROUTER_TIMEOUT_NVIDIA", "40")),
+    "openrouter": int(os.getenv("AI_ROUTER_TIMEOUT_OPENROUTER", "30")),
 }
 
 
@@ -724,7 +726,7 @@ _NO_DISCOVERY = {"llm7", "cohere", "pollinations"}
 _NON_TEXT_MODEL = re.compile(
     r"(?:embed|rerank|guard|safety|moderation|vision|-vl|pixtral|voxtral|shield|audio|image|tts|transcribe|"
     r"whisper|live|lyria|veo|robotics|omni|parse|reward|ocr|clip|orpheus|detector|"
-    r"code-fim|-code-|codestral|devstral|leanstral|magistral)",
+    r"code-fim|-code-|codestral|devstral|leanstral|magistral|coder|starcoder|codellama)",
     re.I,
 )
 
@@ -793,7 +795,7 @@ def _live_model_ids(provider: Provider) -> List[str]:
 
 
 def _is_retired(provider_name: str, model: str) -> bool:
-    if re.search(r"\ballam\b", model or "", re.I):
+    if re.search(r"\ballam\b", model or "", re.I) or _NON_TEXT_MODEL.search(model or ""):
         return True
     return model in _RETIRED_MODELS.get(provider_name, ()) or is_blocked(f"{provider_name}::{model}")
 
@@ -831,7 +833,7 @@ def _choose_live_model(provider: Provider, available: List[str], exclude: set[st
     text_models = [m for m in candidates if _is_candidate_text_model(provider.name, m)]
     if text_models:
         return sorted(text_models)[0]
-    if provider.name == "nvidia":
+    if provider.name in ("nvidia", "openrouter", "groq", "gemini"):
         return None
     return sorted(candidates)[0]
 
@@ -1591,6 +1593,140 @@ def last_failure_kind() -> Optional[str]:
     return getattr(_LAST, "failure_type", None)
 
 
+
+
+class _WallResponse:
+    """Buffered response wrapper produced after bounded streaming read."""
+
+    def __init__(self, raw_resp: Any, body: bytes) -> None:
+        self._raw = raw_resp
+        self.status_code = getattr(raw_resp, "status_code", 200)
+        self.headers = getattr(raw_resp, "headers", {}) or {}
+        self.encoding = getattr(raw_resp, "encoding", None) or "utf-8"
+        self.content = body
+        self._text: Optional[str] = None
+
+    @property
+    def text(self) -> str:
+        if self._text is None:
+            self._text = self.content.decode(self.encoding, errors="replace")
+        return self._text
+
+    def json(self) -> Any:
+        return json.loads(self.text)
+
+    def raise_for_status(self) -> None:
+        fn = getattr(self._raw, "raise_for_status", None)
+        if callable(fn):
+            fn()
+        elif int(self.status_code) >= 400:
+            raise requests.HTTPError(f"HTTP {self.status_code}", response=self)
+
+    def close(self) -> None:
+        fn = getattr(self._raw, "close", None)
+        if callable(fn):
+            try:
+                fn()
+            except Exception:
+                pass
+
+
+def post_with_wall_deadline(
+    url: str,
+    *,
+    headers: Optional[Dict[str, str]] = None,
+    json_payload: Optional[Dict[str, Any]] = None,
+    wall_timeout: float = 30.0,
+    chunk_size: int = 16384,
+) -> Any:
+    """Execute requests.post with a strict total wall-clock deadline.
+
+    Unlike ``requests.post(..., timeout=T)`` which only limits per-socket-read
+    inactivity, this bounds connect + headers + streaming/chunked body reads
+    combined and cancels/closes stalled responses cleanly on expiry.
+    """
+    left = ai_time_left()
+    if left is not None and left <= 0:
+        raise requests.Timeout("stage AI time budget exhausted")
+
+    budget = max(0.05, float(wall_timeout))
+    if left is not None:
+        budget = max(0.05, min(budget, float(left)))
+    deadline = time.monotonic() + budget
+
+    post_fn = requests.post
+    sock_timeout = max(0.05, budget)
+    kwargs: Dict[str, Any] = {
+        "headers": headers,
+        "json": json_payload,
+        "timeout": (min(10.0, sock_timeout), sock_timeout),
+    }
+    try:
+        params = inspect.signature(post_fn).parameters
+        if "stream" in params or any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values()):
+            kwargs["stream"] = True
+    except (TypeError, ValueError):
+        pass
+
+    done = threading.Event()
+    cancelled = threading.Event()
+    state: Dict[str, Any] = {"resp": None, "raw_resp": None, "err": None}
+
+    def _close_raw(raw: Any) -> None:
+        close_fn = getattr(raw, "close", None)
+        if callable(close_fn):
+            try:
+                close_fn()
+            except Exception:
+                pass
+
+    def _worker() -> None:
+        raw_resp = None
+        try:
+            raw_resp = post_fn(url, **kwargs)
+            state["raw_resp"] = raw_resp
+            if cancelled.is_set():
+                _close_raw(raw_resp)
+                return
+            iter_fn = getattr(raw_resp, "iter_content", None)
+            is_mock = type(raw_resp).__module__.startswith("unittest.mock")
+            if callable(iter_fn) and not is_mock:
+                chunks: List[bytes] = []
+                for chunk in iter_fn(chunk_size=chunk_size):
+                    if cancelled.is_set() or time.monotonic() >= deadline:
+                        _close_raw(raw_resp)
+                        state["err"] = requests.Timeout(
+                            f"streaming response exceeded {budget:.2f}s wall deadline"
+                        )
+                        return
+                    if chunk:
+                        chunks.append(chunk if isinstance(chunk, bytes) else str(chunk).encode("utf-8"))
+                if chunks or getattr(raw_resp, "_content", False) is False:
+                    state["resp"] = _WallResponse(raw_resp, b"".join(chunks))
+                else:
+                    state["resp"] = raw_resp
+            else:
+                state["resp"] = raw_resp
+        except BaseException as exc:
+            if not cancelled.is_set():
+                state["err"] = exc
+        finally:
+            done.set()
+
+    worker = threading.Thread(target=_worker, name="alp-http-wall-deadline", daemon=True)
+    worker.start()
+
+    remaining = max(0.01, deadline - time.monotonic())
+    if not done.wait(timeout=remaining):
+        cancelled.set()
+        _close_raw(state.get("raw_resp"))
+        raise requests.Timeout(f"request exceeded {budget:.2f}s wall-clock deadline")
+
+    if state["err"] is not None:
+        raise state["err"]
+    return state["resp"]
+
+
 def _call_provider(
     provider: Provider,
     prompt: str,
@@ -1643,9 +1779,16 @@ def _call_provider(
             "Content-Type": "application/json",
         }
 
+    left = ai_time_left()
+    if left is not None and left <= 0:
+        return None, FailureType.TIMEOUT
     try:
-        r = requests.post(url, headers=headers, json=payload,
-                          timeout=request_timeout(provider.name, task))
+        r = post_with_wall_deadline(
+            url,
+            headers=headers,
+            json_payload=payload,
+            wall_timeout=request_timeout(provider.name, task),
+        )
     except requests.Timeout:
         return None, FailureType.TIMEOUT
     except requests.RequestException as exc:

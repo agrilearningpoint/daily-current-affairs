@@ -117,6 +117,81 @@ class _LRUCache:
 
 
 _CACHE = _LRUCache()
+
+_DISK_LOCK = threading.Lock()
+_DISK_MEM: Dict[str, Any] = {"path": None, "entries": {}}
+
+
+def _job_tx_cache_path():
+    if os.getenv("ALP_DISABLE_TX_DISK_CACHE", "0") == "1":
+        return None
+    explicit = os.getenv("ALP_TX_CACHE_FILE", "").strip()
+    if explicit:
+        from pathlib import Path
+        return Path(explicit)
+    job = os.getenv("ALP_JOB_ID", "").strip()
+    if job and re.fullmatch(r"[A-Za-z0-9_.-]+", job):
+        from pathlib import Path
+        root = Path(__file__).resolve().parent.parent
+        return root / "data" / "content" / f".tx_cache_{job}.json"
+    return None
+
+
+def _load_disk_cache_locked(path):
+    p_str = str(path)
+    if _DISK_MEM["path"] == p_str:
+        return _DISK_MEM["entries"]
+    entries = {}
+    try:
+        if path.is_file():
+            import json
+            raw = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(raw, dict) and isinstance(raw.get("entries"), dict):
+                entries = raw["entries"]
+    except Exception:
+        entries = {}
+    _DISK_MEM["path"] = p_str
+    _DISK_MEM["entries"] = entries
+    return entries
+
+
+def _disk_cache_get(key: str) -> Optional[Dict[str, Any]]:
+    path = _job_tx_cache_path()
+    if path is None:
+        return None
+    with _DISK_LOCK:
+        entries = _load_disk_cache_locked(path)
+        hit = entries.get(key)
+        if isinstance(hit, dict) and hit.get("passed") and hit.get("translated_hi"):
+            return dict(hit)
+    return None
+
+
+def _disk_cache_put(key: str, result: Dict[str, Any]) -> None:
+    if not (isinstance(result, dict) and result.get("passed") and result.get("translated_hi")):
+        return
+    path = _job_tx_cache_path()
+    if path is None:
+        return
+    with _DISK_LOCK:
+        entries = _load_disk_cache_locked(path)
+        entries[key] = {
+            "translated_hi": result["translated_hi"],
+            "passed": True,
+            "confidence": result.get("confidence", 1.0),
+            "provider": result.get("provider", ""),
+            "issues": [],
+            "failure_class": "",
+            "repaired": list(result.get("repaired") or []),
+        }
+        try:
+            import json
+            path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = path.with_suffix(f".tmp.{os.getpid()}")
+            tmp.write_text(json.dumps({"entries": entries}, ensure_ascii=False), encoding="utf-8")
+            os.replace(tmp, path)
+        except Exception:
+            pass
 _RATE_LIMITED_PROVIDERS = set()
 # A 429 is usually a per-minute limit, so a provider is parked for a cooldown
 # instead of the whole edition. Credit/auth/model errors (401/402/403/404)
@@ -418,8 +493,18 @@ def _call_provider(provider: Dict[str, Any], system: str, user: str) -> str:
                    "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
     try:
         router = _router()
-        timeout = min(TIMEOUT, router.request_timeout(provider["name"])) if router else TIMEOUT
-        r = requests.post(url, headers=headers, json=payload, timeout=timeout)
+        if router is not None:
+            left = router.ai_time_left()
+            if left is not None and left <= 0:
+                raise ProviderRequestFailed("stage AI time budget exhausted", timeout=True)
+            timeout = min(TIMEOUT, router.request_timeout(provider["name"]))
+            post_wall = getattr(router, "post_with_wall_deadline", None)
+            if callable(post_wall):
+                r = post_wall(url, headers=headers, json_payload=payload, wall_timeout=timeout)
+            else:
+                r = requests.post(url, headers=headers, json=payload, timeout=timeout)
+        else:
+            r = requests.post(url, headers=headers, json=payload, timeout=TIMEOUT)
     except requests.Timeout as exc:
         logger.warning("[Translator] %s request timed out", provider["name"])
         raise ProviderRequestFailed("request timed out", timeout=True) from exc
@@ -1130,6 +1215,11 @@ def translate_content(text: str, task: str = "general") -> Dict[str, Any]:
     if cached is not None:
         logger.debug("[Translator] cache hit for task=%s", task)
         return cached
+    disk_cached = _disk_cache_get(key)
+    if disk_cached is not None:
+        _CACHE.put(key, disk_cached)
+        logger.debug("[Translator] disk cache hit for task=%s", task)
+        return disk_cached
 
     providers = _discover_providers()
     if not providers:
@@ -1305,6 +1395,7 @@ def _translate_with(providers, text, task, key, system, user, provider_issues):
                     "repaired": repaired,
                 }
                 _CACHE.put(key, result)
+                _disk_cache_put(key, result)
                 logger.debug("[Translator] ✔ %s (conf=%.2f) for task=%s",
                              name, conf, task)
                 return result
@@ -1321,6 +1412,9 @@ def _translate_with(providers, text, task, key, system, user, provider_issues):
 
 def clear_cache() -> None:
     _CACHE.clear()
+    with _DISK_LOCK:
+        _DISK_MEM["path"] = None
+        _DISK_MEM["entries"] = {}
     logger.info("[Translator] cache cleared")
 
 

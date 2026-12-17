@@ -578,8 +578,11 @@ def _prefill_headline_translation_cache(items):
         return 0
 
     try:
-        from pipeline.ai_router import is_configured, route
+        from pipeline.ai_router import ai_time_left, is_configured, route
         if not is_configured():
+            return 0
+        left = ai_time_left()
+        if left is not None and left <= 0:
             return 0
         prompt = json.dumps({"headlines": titles}, ensure_ascii=False)
         answer = route(
@@ -761,8 +764,11 @@ def _prefill_body_translation_cache(lines, task="body"):
     if not todo:
         return 0
     try:
-        from pipeline.ai_router import is_configured, route
+        from pipeline.ai_router import ai_time_left, is_configured, route
         if not is_configured():
+            return 0
+        left = ai_time_left()
+        if left is not None and left <= 0:
             return 0
         answer = route(
             json.dumps({"lines": todo}, ensure_ascii=False),
@@ -1014,15 +1020,48 @@ def _build_entry(it, stats):
     return entry
 
 
-def build_content(items, job_meta):
+def _item_event_id(it: Any) -> str:
+    if not isinstance(it, dict):
+        return ""
+    if it.get("event_id"):
+        return str(it["event_id"])
+    title = _plain_headline(it.get("headline_en"))
+    return ("ev_" + hashlib.sha1(title.encode("utf-8")).hexdigest()[:12]) if title else ""
+
+
+def build_content(items, job_meta, *, existing_by_id=None, item_callback=None, deadline_check=None):
     items = list(items or [])
+    existing_map = existing_by_id if isinstance(existing_by_id, dict) else {}
     logger.info("[Content Builder] Building content for %d items...", len(items))
-    _prefill_headline_translation_cache(items)
+    pending_for_prefill = [
+        it for it in items
+        if not (
+            isinstance(existing_map.get(_item_event_id(it)), dict)
+            and not existing_map[_item_event_id(it)].get("translation_incomplete")
+        )
+    ]
+    if pending_for_prefill and not (deadline_check is not None and deadline_check()):
+        _prefill_headline_translation_cache(pending_for_prefill)
     stats = {"total_items": len(items), "ai_passed": 0, "ai_failed": 0,
-             "deterministic_fallback": 0, "untranslated": 0, "skipped_items": 0}
+             "deterministic_fallback": 0, "untranslated": 0, "skipped_items": 0,
+             "reused_cached": 0, "stopped_at_deadline": False}
     out = []
     out_sources: List[Any] = []
     for idx, it in enumerate(items):
+        eid = _item_event_id(it)
+        cached_entry = existing_map.get(eid) if eid else None
+        if isinstance(cached_entry, dict) and not cached_entry.get("translation_incomplete"):
+            reused = dict(cached_entry)
+            out.append(reused)
+            out_sources.append(it)
+            stats["ai_passed"] += 1
+            stats["reused_cached"] += 1
+            continue
+        if deadline_check is not None and deadline_check():
+            logger.warning("[Content Builder] deadline reached; stopping before item #%d (%d remaining)",
+                           idx, len(items) - idx)
+            stats["stopped_at_deadline"] = True
+            break
         try:
             entry = _build_entry(it, stats)
         except Exception:
@@ -1033,6 +1072,11 @@ def build_content(items, job_meta):
         else:
             out.append(entry)
             out_sources.append(it)
+            if item_callback is not None and not entry.get("translation_incomplete"):
+                try:
+                    item_callback(entry)
+                except Exception as cb_exc:
+                    logger.debug("[Content Builder] item_callback skipped: %s", cb_exc)
 
     stats["ai_failed"] = stats["deterministic_fallback"] + stats["untranslated"]
 
@@ -1043,7 +1087,7 @@ def build_content(items, job_meta):
     # failed at once, wait out the soonest provider cooldown (once, capped,
     # within the stage AI budget) and rebuild just the failed entries.
     incomplete = [idx for idx, e in enumerate(out) if e.get("translation_incomplete")]
-    if len(incomplete) >= 3 and len(incomplete) * 2 >= max(1, len(out)):
+    if len(incomplete) >= 3 and len(incomplete) * 2 >= max(1, len(out)) and not (deadline_check is not None and deadline_check()):
         try:
             from pipeline import ai_router
             import time as _time
@@ -1064,6 +1108,8 @@ def build_content(items, job_meta):
                                "deterministic_fallback": 0, "untranslated": 0, "skipped_items": 0}
                 recovered = 0
                 for idx in incomplete:
+                    if deadline_check is not None and deadline_check():
+                        break
                     src = out_sources[idx] if idx < len(out_sources) else None
                     if src is None:
                         continue
@@ -1074,6 +1120,11 @@ def build_content(items, job_meta):
                     if fresh is not None and not fresh.get("translation_incomplete"):
                         out[idx] = fresh
                         recovered += 1
+                        if item_callback is not None:
+                            try:
+                                item_callback(fresh)
+                            except Exception:
+                                pass
                 if recovered:
                     stats["ai_passed"] += recovered
                     for k in ("deterministic_fallback", "untranslated", "ai_failed"):

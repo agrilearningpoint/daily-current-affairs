@@ -21,6 +21,8 @@ import os
 import re
 import sys
 import json
+import time
+import inspect
 import hashlib
 import logging
 from pathlib import Path
@@ -313,7 +315,62 @@ def main() -> int:
     except Exception as exc:
         logger.warning("[Content Editor] reserves unavailable: %s", exc)
 
-    content = build_content(items, job)
+    out_path = Path(ctx.output_path("content"))
+    partial_path = out_path.parent / f".{ctx.job_id}.partial.json"
+    existing_by_id: Dict[str, Dict[str, Any]] = {}
+    try:
+        if partial_path.is_file():
+            raw_partial = json.loads(partial_path.read_text(encoding="utf-8"))
+            if isinstance(raw_partial, dict) and raw_partial.get("job_id") == ctx.job_id:
+                entries = raw_partial.get("entries")
+                if isinstance(entries, dict):
+                    existing_by_id = {
+                        str(k): v for k, v in entries.items()
+                        if isinstance(v, dict) and not v.get("translation_incomplete")
+                    }
+                    if existing_by_id:
+                        logger.info("[Content Editor] loaded %d completed cached story entry(ies) from partial checkpoint",
+                                    len(existing_by_id))
+    except Exception as exc:
+        logger.debug("[Content Editor] partial checkpoint load skipped: %s", exc)
+
+    def _save_partial(entry: Dict[str, Any]) -> None:
+        if not isinstance(entry, dict) or entry.get("translation_incomplete"):
+            return
+        eid = str(entry.get("event_id") or "")
+        if not eid:
+            return
+        existing_by_id[eid] = dict(entry)
+        try:
+            partial_path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = partial_path.with_suffix(f".tmp.{os.getpid()}")
+            tmp.write_text(
+                json.dumps({"job_id": ctx.job_id, "entries": existing_by_id}, ensure_ascii=False),
+                encoding="utf-8",
+            )
+            os.replace(tmp, partial_path)
+        except Exception:
+            pass
+
+    def _build_compat(batch, job_dict, *, deadline_check=None):
+        try:
+            params = inspect.signature(build_content).parameters
+        except (TypeError, ValueError):
+            params = {}
+        kwargs: Dict[str, Any] = {}
+        if "existing_by_id" in params:
+            kwargs["existing_by_id"] = existing_by_id
+        if "item_callback" in params:
+            kwargs["item_callback"] = _save_partial
+        if "deadline_check" in params and deadline_check is not None:
+            kwargs["deadline_check"] = deadline_check
+        return build_content(batch, job_dict, **kwargs)
+
+    primary_eids = [str(it.get("event_id") or "") for it in items if isinstance(it, dict) and it.get("event_id")]
+    primary_rank = {eid: idx for idx, eid in enumerate(primary_eids)}
+    primary_set = set(primary_eids)
+
+    content = _build_compat(items, job)
     if not content["items"] and not reserves:
         logger.error("Content builder produced no items")
         return 1
@@ -327,23 +384,64 @@ def main() -> int:
         spares = max(0, int(os.getenv("ALP_CONTENT_SPARES", "10")))
     except ValueError:
         spares = 10
+    try:
+        reserve_max_items = max(0, int(os.getenv("ALP_RESERVE_MAX_ITEMS", "6")))
+    except ValueError:
+        reserve_max_items = 6
+    try:
+        reserve_time_budget = float(os.getenv("ALP_RESERVE_TIME_BUDGET", "120"))
+    except ValueError:
+        reserve_time_budget = 120.0
+    try:
+        reserve_shortfall_budget = float(os.getenv("ALP_RESERVE_SHORTFALL_TIME_BUDGET", "240"))
+    except ValueError:
+        reserve_shortfall_budget = 240.0
+    try:
+        reserve_min_stage_left = float(os.getenv("ALP_RESERVE_MIN_STAGE_LEFT", "120"))
+    except ValueError:
+        reserve_min_stage_left = 120.0
+
     strict = not dry_run and not allow_fallback
 
     def _clean(entries):
         return [it for it in entries if not (strict and it.get("needs_review"))]
 
-    # Backfill: stories dropped by the builder (junk/paywall evidence) or held back
-    # for unreviewed translation are replaced by the next reserve stories, and spare
-    # stories are prepared for stage 16 (stories that get no valid MCQ).
+    # Backfill: primary stories get first priority; once primary stories are ready,
+    # reserve translation is strictly bounded by item count, reserve wall budget,
+    # and remaining stage AI budget so reserves never starve or time out the stage.
     clean = _clean(content["items"])
     flagged = [it for it in content["items"] if strict and it.get("needs_review")]
     seen = {str(it.get("event_id") or "") for it in clean + flagged}
+
+    effective_spares = spares if len(clean) < target else min(spares, reserve_max_items)
+    reserve_goal = target + effective_spares
+    budget_s = reserve_shortfall_budget if len(clean) < target else reserve_time_budget
+    reserve_deadline = time.monotonic() + max(0.0, budget_s)
+
+    def _reserve_deadline_reached() -> bool:
+        if time.monotonic() >= reserve_deadline:
+            return True
+        try:
+            from pipeline import ai_router
+            left = ai_router.ai_time_left()
+            if left is not None and left <= reserve_min_stage_left:
+                return True
+        except Exception:
+            pass
+        return False
+
     rounds = 0
-    while reserves and len(clean) < target + spares and rounds < 6:
-        need = target + spares - len(clean)
-        take = need + (2 if len(clean) < target else 0)  # small margin only when short of target
+    reserve_stopped_reason = ""
+    while reserves and len(clean) < reserve_goal and rounds < 6:
+        if _reserve_deadline_reached():
+            reserve_stopped_reason = "reserve deadline / stage AI floor reached"
+            logger.info("[Content Editor] stopping reserve translation early (%s); keeping %d clean stories",
+                        reserve_stopped_reason, len(clean))
+            break
+        need = reserve_goal - len(clean)
+        take = need + (2 if len(clean) < target else 0)
         batch, reserves = reserves[:take], reserves[take:]
-        extra = build_content(batch, job)
+        extra = _build_compat(batch, job, deadline_check=_reserve_deadline_reached)
         if allow_fallback:
             for item in extra["items"]:
                 item["needs_review"] = False
@@ -363,16 +461,19 @@ def main() -> int:
                 seen.add(eid)
                 flagged.append(it)
         rounds += 1
-    if rounds:
-        logger.info("[Content Editor] reserve backfill: %d round(s), %d clean stories available for target %d",
-                    rounds, len(clean), target)
+        if (extra.get("translation_stats") or {}).get("stopped_at_deadline"):
+            reserve_stopped_reason = "reserve deadline reached mid-batch"
+            break
+    if rounds or reserve_stopped_reason:
+        logger.info("[Content Editor] reserve backfill: %d round(s), %d clean stories available for target %d (goal %d%s)",
+                    rounds, len(clean), target, reserve_goal,
+                    f", stopped={reserve_stopped_reason}" if reserve_stopped_reason else "")
 
-    # Overflow replenishment from validated Stage 10 scored candidates when selected
-    # reserves were exhausted, so Stage 16 never enters with 0 reserves while verified
-    # candidates remain unused.
+    # Overflow replenishment from validated Stage 10 scored candidates only when
+    # reserve_goal is still unmet AND reserve time/stage budget remains.
     overflow_pool = []
     overflow_used = 0
-    if len(clean) < target + spares:
+    if len(clean) < reserve_goal and not _reserve_deadline_reached():
         try:
             scored_path = ctx.find_input("scored")
         except Exception:
@@ -386,7 +487,6 @@ def main() -> int:
                 for cand in scored_cands:
                     if not isinstance(cand, dict):
                         continue
-                    # Only strictly live-verified candidates may replenish production editions.
                     if strict and not (
                         cand.get("is_verified") is True
                         and cand.get("provenance_verified") is True
@@ -409,11 +509,15 @@ def main() -> int:
                 logger.warning("[Content Editor] scored overflow unavailable: %s", exc)
 
     overflow_rounds = 0
-    while overflow_pool and len(clean) < target + spares and overflow_rounds < 2:
-        need = target + spares - len(clean)
+    while overflow_pool and len(clean) < reserve_goal and overflow_rounds < 2:
+        if _reserve_deadline_reached():
+            logger.info("[Content Editor] stopping scored overflow early at reserve deadline (%d clean total)",
+                        len(clean))
+            break
+        need = reserve_goal - len(clean)
         batch, overflow_pool = overflow_pool[:need], overflow_pool[need:]
         overflow_used += len(batch)
-        extra = build_content(batch, job)
+        extra = _build_compat(batch, job, deadline_check=_reserve_deadline_reached)
         if allow_fallback:
             for item in extra["items"]:
                 item["needs_review"] = False
@@ -426,6 +530,8 @@ def main() -> int:
             else:
                 flagged.append(it)
         overflow_rounds += 1
+        if (extra.get("translation_stats") or {}).get("stopped_at_deadline"):
+            break
     if overflow_used:
         logger.info("[Content Editor] scored overflow: processed %d extra verified candidate(s), %d clean total",
                     overflow_used, len(clean))
@@ -471,6 +577,25 @@ def main() -> int:
     if not clean:
         logger.error("Content builder produced no items")
         return 1
+    clean_primary = sorted(
+        [it for it in clean if str(it.get("event_id") or "") in primary_set],
+        key=lambda it: primary_rank.get(str(it.get("event_id") or ""), 10**9),
+    )
+    clean_reserves = [it for it in clean if str(it.get("event_id") or "") not in primary_set]
+    clean = clean_primary + clean_reserves
+
+    kept_primary_eids = {str(it.get("event_id") or "") for it in clean_primary}
+    flagged_by_eid = {str(it.get("event_id") or ""): it for it in flagged if it.get("event_id")}
+    for peid in primary_eids:
+        if peid not in kept_primary_eids:
+            f_it = flagged_by_eid.get(peid)
+            reason = (
+                "untranslated" if (f_it and f_it.get("translation_incomplete"))
+                else ("verification_failed" if (f_it and f_it.get("verification_passed") is False)
+                      else ("needs_review" if f_it else "skipped_or_unbuilt"))
+            )
+            logger.warning("[Content Editor] primary story %s excluded (reason=%s)", peid, reason)
+
     if len(clean) < target:
         logger.warning("[Content Editor] only %d/%d stories after reserve backfill", len(clean), target)
     content["items"] = clean[:target]
@@ -528,7 +653,11 @@ def main() -> int:
     from pipeline.content import refresh_content_summaries
     refresh_content_summaries(content)
 
-    write_json_atomic(ctx.output_path("content"), content)
+    write_json_atomic(out_path, content)
+    try:
+        partial_path.unlink(missing_ok=True)
+    except Exception:
+        pass
     return 0
 
 

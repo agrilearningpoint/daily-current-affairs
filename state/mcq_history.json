@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-16T15:46:20.720611+05:30",
+  "updated": "2026-12-17T08:45:06.331987+05:30",
   "questions": {
     "whichministryorganisationisresponsibleforimplementingvisitof": {
       "count": 2,
@@ -7861,6 +7861,153 @@
       "type": "llm-schema",
       "q": "The recent government approval of subsidy rates concerned which two categories of fertilizers?",
       "published": true
+    },
+    "whichorganisationisassociatedwiththenewsapprovesacquisitionofcertainshareholdingoftropicalagrosystemindiaprivateltdandjuagri": {
+      "count": 1,
+      "last_seen": "2026-12-17",
+      "type": "org-pool",
+      "q": "Which organisation is associated with the news \"approves acquisition of certain shareholding of Tropical Agro ",
+      "published": false
+    },
+    "whichinstitutionorentityiscentrallyfeaturedinapprovesacquisitionofcertainshareholdingoftropicalagrosystemindia": {
+      "count": 1,
+      "last_seen": "2026-12-17",
+      "type": "who-org",
+      "q": "Which institution or entity is centrally featured in \"approves acquisition of certain shareholding of Tropical",
+      "published": false
+    },
+    "underwhichoverarchingnationalinitiativehasthegovernmentpushedtheprocurementof724lakhmetrictonnesmtofgreenammoniatosupportsustainablefertilizermanufacturing": {
+      "count": 1,
+      "last_seen": "2026-12-17",
+      "type": "llm-schema",
+      "q": "Under which overarching national initiative has the government pushed the procurement of 7.24 lakh Metric Tonn",
+      "published": false
+    },
+    "whichstateunionterritoryisassociatedwiththefollowingdevelopmentmousignedbetweensicciandmepztoestablishexportsfacilitationcentre": {
+      "count": 1,
+      "last_seen": "2026-12-17",
+      "type": "place-state",
+      "q": "Which State / Union Territory is associated with the following development: \"MoU signed between SICCI and MEPZ",
+      "published": false
+    },
+    "whichcountryisassociatedwiththefollowingbilateralinternationaldevelopmentmousignedbetweensicciandmepztoestablishexportsfacilitationcentre": {
+      "count": 1,
+      "last_seen": "2026-12-17",
+      "type": "place-country",
+      "q": "Which country is associated with the following bilateral/international development: \"MoU signed between SICCI ",
+      "published": false
+    },
+    "considertherecentlegalchallengeinthesupremecourtregardingthelegislativemeasuresconcerningwomensreservationwhichspecificconstitutionalamendmentandassociatedactshavebeenchallengedinthisplea": {
+      "count": 1,
+      "last_seen": "2026-12-17",
+      "type": "llm-schema",
+      "q": "Consider the recent legal challenge in the Supreme Court regarding the legislative measures concerning women's",
+      "published": false
+    },
+    "inwhichdistrictwasthe43rdinstalmentoftheladlibehnaschemereleasedbythechiefministerofmadhyapradesh": {
+      "count": 1,
+      "last_seen": "2026-12-17",
+      "type": "llm-schema",
+      "q": "In which district was the 43rd instalment of the Ladli Behna Scheme released by the Chief Minister of Madhya P",
+      "published": false
+    },
+    "whichcountryisassociatedwiththefollowingbilateralinternationaldevelopmentinterceptscruisemissilelaunchedbyyemenshouthistowardsriyadh": {
+      "count": 1,
+      "last_seen": "2026-12-17",
+      "type": "place-country",
+      "q": "Which country is associated with the following bilateral/international development: \"intercepts cruise missile",
+      "published": false
+    },
+    "whichmajorportentityhasreceivedcabinetapprovalforthedevelopmentofitssecondcontainerterminalunderthepublicprivatepartnershippppmodeonadesignbuildfinanceoperateandtransferdbfotbasis": {
+      "count": 1,
+      "last_seen": "2026-12-17",
+      "type": "llm-schema",
+      "q": "Which major port entity has received cabinet approval for the development of its Second Container Terminal und",
+      "published": false
+    },
+    "whatistheaggregateeligibledailycapacityofthenewlyapprovedcompressedbiogasinitiativessanctionedbythecentre": {
+      "count": 1,
+      "last_seen": "2026-12-17",
+      "type": "llm-schema",
+      "q": "What is the aggregate eligible daily capacity of the newly approved compressed biogas initiatives sanctioned b",
+      "published": false
+    },
+    "withwhichtransnationallegislativebodysleadershipdidtheprimeministerofindiaholdahighlevelmeetingrecentlyaspertheofficialgovernmentupdates": {
+      "count": 1,
+      "last_seen": "2026-12-17",
+      "type": "llm-schema",
+      "q": "With which transnational legislative body's leadership did the Prime Minister of India hold a high-level meeti",
+      "published": false
+    },
+    "withwhichorganizationhasthegovernmentemarketplacegemrecentlysignedamemorandumofunderstandingtoenhancemarketaccessandpublicprocurementparticipationfortribalbusinessowners": {
+      "count": 1,
+      "last_seen": "2026-12-17",
+      "type": "llm-schema",
+      "q": "With which organization has the Government e-Marketplace (GeM) recently signed a Memorandum of Understanding t",
+      "published": false
+    },
+    "whichministryisresponsiblefortheconductofindiasforeignrelationsasindicatedbythereleaseoftheindiabelgiumjointstatement": {
+      "count": 1,
+      "last_seen": "2026-12-17",
+      "type": "llm-schema",
+      "q": "Which ministry is responsible for the conduct of India's foreign relations, as indicated by the release of the",
+      "published": false
+    },
+    "wherewastheindiaeubusinessroundtableheldfeaturingparticipationbytheprimeministerofindiaandtheeuropeancommissionpresident": {
+      "count": 1,
+      "last_seen": "2026-12-17",
+      "type": "llm-schema",
+      "q": "Where was the India-EU Business Roundtable held, featuring participation by the Prime Minister of India and th",
+      "published": false
+    },
+    "whichstateunionterritoryisassociatedwiththefollowingdevelopmentunionenvironmentministerreviewsairpollutionmitigationmeasuresncrcallsformeasurablemonthly": {
+      "count": 1,
+      "last_seen": "2026-12-17",
+      "type": "place-state",
+      "q": "Which State / Union Territory is associated with the following development: \"Union Environment Minister review",
+      "published": false
+    },
+    "whichunionministryrecentlycelebratedthehistoricmilestoneofliftingnearly50crorecitizensoutofpoverty": {
+      "count": 1,
+      "last_seen": "2026-12-17",
+      "type": "llm-schema",
+      "q": "Which Union Ministry recently celebrated the historic milestone of lifting nearly 50 crore citizens out of pov",
+      "published": false
+    },
+    "whichofthefollowingdignitariesisscheduledtolaunchthewelfareprogramsforwomeninitiatedbythegovernmentofdelhi": {
+      "count": 1,
+      "last_seen": "2026-12-17",
+      "type": "llm-schema",
+      "q": "Which of the following dignitaries is scheduled to launch the welfare programs for women initiated by the Gove",
+      "published": false
+    },
+    "whichstateunionterritoryisassociatedwiththefollowingdevelopmentpresidentmurmutolaunchgovernmentswelfareschemesforwomentoday": {
+      "count": 1,
+      "last_seen": "2026-12-17",
+      "type": "place-state",
+      "q": "Which State / Union Territory is associated with the following development: \"President Murmu to launch governm",
+      "published": false
+    },
+    "whichstateunionterritoryisassociatedwiththefollowingdevelopmentscextendsdeadlinesirenumerationformsubmissiontodec31": {
+      "count": 1,
+      "last_seen": "2026-12-17",
+      "type": "place-state",
+      "q": "Which State / Union Territory is associated with the following development: \"SC extends deadline SIR enumerati",
+      "published": false
+    },
+    "whichofthefollowinggovernmentaldepartmentsisofficiallyresponsiblefortheconductofindiasforeignrelationsaspertheprovideddetails": {
+      "count": 1,
+      "last_seen": "2026-12-17",
+      "type": "llm-schema",
+      "q": "Which of the following governmental departments is officially responsible for the conduct of India's foreign r",
+      "published": false
+    },
+    "whichstateunionterritoryisassociatedwiththefollowingdevelopmentdroughtreliefpackageturnsthelensonagribadloans": {
+      "count": 1,
+      "last_seen": "2026-12-17",
+      "type": "place-state",
+      "q": "Which State / Union Territory is associated with the following development: \"drought relief package turns the ",
+      "published": false
     }
   },
   "concepts": {
