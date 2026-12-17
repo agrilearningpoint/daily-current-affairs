@@ -3277,26 +3277,26 @@
     "artifacts": {
       "data/selected/monthly_2026-12-02.json": {
         "stage": "21_monthly_editor",
-        "sha256": "83f173297319d28262849578d3277c06453c52543692e3e274bc3bbe667f702c"
+        "sha256": "2b2a2e5df6860e78964e447b1fbbafaf2ec133a59e96ad844c4815d1a449c16f"
       },
       "data/scored/monthly_2026-12-02.json": {
         "stage": "21_monthly_editor",
-        "sha256": "36c96bdc097c895e6b02db677e10f8b0481e0ea2f9751ac2341c49e77d05493f"
+        "sha256": "a4c73e824cbfbc9603b37e1f056173e2132de58aa4f9aa5ed41c822404280dbc"
       },
       "data/content/monthly_2026-12-02.json": {
         "stage": "21_monthly_editor",
-        "sha256": "182698d37927c387a465dc1e45d3ba46c5b57fe9c76f5f6f39b4a325b71ede43"
+        "sha256": "3524b533cf1ff6c51b3da3e5bda30d7baa3cd51aa098f1bc4be9e3be6ec3cc88"
       },
       "data/mcq/monthly_2026-12-02.json": {
         "stage": "21_monthly_editor",
-        "sha256": "c848d8e08afbe547477057a1b2e1904a6357ab9617df6f301ac01e198389bf2d"
+        "sha256": "be422ef47f643fcd7bf298d42d31ab43feb681782cf4d769daedb1b74cdf217e"
       },
       "output/monthly_2026-12-02.pdf": {
         "stage": "18_pdf_design",
-        "sha256": "4f6c8d37c51a2585eff428c1d8f98d743fb2f31f19ebe69b50e77a31e4f2af7c"
+        "sha256": "69f23d48b9b415389fc267d5229be2e31c5852ea6a0d724162330de09b8c24ff"
       }
     },
-    "run_attempts": 5,
+    "run_attempts": 6,
     "job_id": "monthly_2026-12-02",
     "job_type": "monthly",
     "job_date": "2026-12-02",
@@ -3306,15 +3306,13 @@
       "end": "2026-11-30T23:59:59.999999+05:30"
     },
     "github_run_id": "50007099964",
-    "status": "running",
-    "updated_at": "2026-12-17T08:09:05.579594+00:00",
+    "status": "failed",
+    "updated_at": "2026-12-17T08:18:13.412101+00:00",
     "last_success_stage": "18_pdf_design",
-    "last_error": "19_pdf_qa: failed after 3 attempt(s):  [dangling_preposition_in_mcq] PDF contains dangling double preposition syntax defect: 'in to E'\n  [ERROR] [truncated_dangling_sentence] PDF contains truncated sentence ending mid-thought: 'को…'\n  [INFO] [repeated_lines] 2 non-header line(s) repeat more than 2 times\n  [WARN] [mcq_repeat_from_earlier_edition] 5 question(s) were printed by an earlier edition within their window (e.g. 'How many decisions were approved by the Bihar Cabinet in that meeting?', last seen 2026-11-26) — the history filter was relaxed or the bank ran out of phrasings\n  [ERROR] [critical_hindi_defect] 1 unresolved critical Hindi defect(s) in edition content/MCQs\n========================================================================\n\n2026-12-17 06:50:47 | ERROR    | agent.19_pdf_qa | ✘ PDF QA failed — DO NOT publish; 19_pdf_qa reported passed=False",
-    "failed_stage": "19_pdf_qa",
-    "checkpoint_run_id": "49949562240",
-    "deterministic_run_id": "monthly_2026-12-02--a5--fb45db2fd4bc",
+    "checkpoint_run_id": "50007099964",
+    "deterministic_run_id": "monthly_2026-12-02--a6--91cce039aed0",
     "deterministic_artifact_id": "art-monthly_2026-12-02-pending",
-    "lifecycle_state": "FETCHING",
+    "lifecycle_state": "FAILED",
     "state_history": [
       {
         "from": "PDF_RENDERING",
@@ -3322,8 +3320,101 @@
         "at": "2026-12-17T08:09:05.579650+00:00",
         "run_id": "50007099964",
         "reason": "running"
+      },
+      {
+        "from": "FETCHING",
+        "to": "PROCESSING",
+        "at": "2026-12-17T08:10:40.562563+00:00",
+        "run_id": "50007099964",
+        "reason": "21_monthly_editor"
+      },
+      {
+        "from": "PROCESSING",
+        "to": "MCQ_GENERATION",
+        "at": "2026-12-17T08:10:49.414325+00:00",
+        "run_id": "50007099964",
+        "reason": "17c_static_gk_validator"
+      },
+      {
+        "from": "MCQ_GENERATION",
+        "to": "PDF_RENDERING",
+        "at": "2026-12-17T08:12:12.172366+00:00",
+        "run_id": "50007099964",
+        "reason": "18_pdf_design"
+      },
+      {
+        "from": "PDF_RENDERING",
+        "to": "PROCESSING",
+        "at": "2026-12-17T08:12:35.053024+00:00",
+        "run_id": "50007099964",
+        "reason": "21_monthly_editor"
+      },
+      {
+        "from": "PROCESSING",
+        "to": "MCQ_GENERATION",
+        "at": "2026-12-17T08:12:45.993582+00:00",
+        "run_id": "50007099964",
+        "reason": "17c_static_gk_validator"
+      },
+      {
+        "from": "MCQ_GENERATION",
+        "to": "PDF_RENDERING",
+        "at": "2026-12-17T08:14:08.640000+00:00",
+        "run_id": "50007099964",
+        "reason": "18_pdf_design"
+      },
+      {
+        "from": "PDF_RENDERING",
+        "to": "PROCESSING",
+        "at": "2026-12-17T08:14:35.522567+00:00",
+        "run_id": "50007099964",
+        "reason": "21_monthly_editor"
+      },
+      {
+        "from": "PROCESSING",
+        "to": "MCQ_GENERATION",
+        "at": "2026-12-17T08:14:44.352089+00:00",
+        "run_id": "50007099964",
+        "reason": "17c_static_gk_validator"
+      },
+      {
+        "from": "MCQ_GENERATION",
+        "to": "PDF_RENDERING",
+        "at": "2026-12-17T08:16:07.014549+00:00",
+        "run_id": "50007099964",
+        "reason": "18_pdf_design"
+      },
+      {
+        "from": "PDF_RENDERING",
+        "to": "PROCESSING",
+        "at": "2026-12-17T08:16:33.692531+00:00",
+        "run_id": "50007099964",
+        "reason": "21_monthly_editor"
+      },
+      {
+        "from": "PROCESSING",
+        "to": "MCQ_GENERATION",
+        "at": "2026-12-17T08:16:44.035652+00:00",
+        "run_id": "50007099964",
+        "reason": "17c_static_gk_validator"
+      },
+      {
+        "from": "MCQ_GENERATION",
+        "to": "PDF_RENDERING",
+        "at": "2026-12-17T08:18:06.619216+00:00",
+        "run_id": "50007099964",
+        "reason": "18_pdf_design"
+      },
+      {
+        "from": "PDF_RENDERING",
+        "to": "FAILED",
+        "at": "2026-12-17T08:18:11.743851+00:00",
+        "run_id": "50007099964",
+        "reason": "failed"
       }
-    ]
+    ],
+    "last_error": "19_pdf_qa: failed after 1 attempt(s): 125\nBlank pages:     none\nSubstantive pgs: 140 (min page chars 256)\nNear-empty pgs:  [12, 73, 124]\n\n--- Issues ---\n  [WARN] [near_empty_pages] 3 near-empty/heading-only page(s): [12, 73, 124]\n  [ERROR] [truncated_dangling_sentence] PDF contains truncated sentence ending mid-thought: 'में।'\n  [INFO] [repeated_lines] 3 non-header line(s) repeat more than 2 times\n  [WARN] [mcq_repeat_from_earlier_edition] 5 question(s) were printed by an earlier edition within their window (e.g. 'How many decisions were approved by the Bihar Cabinet in that meeting?', last seen 2026-11-26) — the history filter was relaxed or the bank ran out of phrasings\n========================================================================\n\n2026-12-17 13:48:11 | ERROR    | agent.19_pdf_qa | ✘ PDF QA failed — DO NOT publish; 19_pdf_qa reported passed=False",
+    "failed_stage": "19_pdf_qa"
   },
   "daily_2026-12-02": {
     "run_attempts": 6,
