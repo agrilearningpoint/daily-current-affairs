@@ -370,3 +370,13 @@ def test_enriched_edition_builds_clean_pdf_and_passes_qa(tmp_path):
     assert "Minimum Support Price" in full_text
     assert "Tweets by" not in full_text
     assert "HomeIndia" not in full_text
+
+
+def test_midtext_and_bullet_wire_datelines_scrubbed_cleanly():
+    raw = "Policy update: • New Delhi [India], December 17 (ANI): Cabinet approved agri exports. Lucknow [India], Dec 17 (PTI): State launched scheme."
+    cleaned = clean_explanation_text(raw)
+    assert "(ANI)" not in cleaned
+    assert "(PTI)" not in cleaned
+    assert "[India]" not in cleaned
+    assert "Cabinet approved agri exports." in cleaned
+    assert not has_scraping_artifacts(cleaned)
