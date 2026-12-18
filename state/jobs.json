@@ -4668,9 +4668,17 @@
       "output/daily_2026-12-18.pdf": {
         "stage": "18_pdf_design",
         "sha256": "ad6f7a11c1f212a58963813878ad0d12e051ab7753a629bfb1e62809a726c8c2"
+      },
+      "logs/qa/daily_2026-12-18_qa.json": {
+        "stage": "19_pdf_qa",
+        "sha256": "6fce5319032cccd364de553d78c375fc70fa3196302560822da4f065145c76c0"
+      },
+      "logs/qa/daily_2026-12-18_health.json": {
+        "stage": "24_final_health_audit",
+        "sha256": "5d475a7b07962f2de922a95394e42d9206e9e9ff9100b5bad74eb5edc051e5e0"
       }
     },
-    "lifecycle_state": "FAILED",
+    "lifecycle_state": "DELIVERED",
     "state_history": [
       {
         "from": null,
@@ -4790,26 +4798,59 @@
         "at": "2026-12-18T08:49:26.678466+00:00",
         "run_id": "50256029780",
         "reason": "failed"
+      },
+      {
+        "from": "FAILED",
+        "to": "READY_FOR_DELIVERY",
+        "at": "2026-12-18T08:56:20.806277+00:00",
+        "run_id": "50261222078",
+        "reason": "19_pdf_qa"
+      },
+      {
+        "from": "READY_FOR_DELIVERY",
+        "to": "DELIVERING",
+        "at": "2026-12-18T08:56:24.123599+00:00",
+        "run_id": "50261222078",
+        "reason": "22_telegram_publisher"
+      },
+      {
+        "from": "DELIVERING",
+        "to": "DELIVERING",
+        "at": "2026-12-18T08:56:25.951673+00:00",
+        "run_id": "50261222078",
+        "reason": "23_telegram_pin_verifier"
+      },
+      {
+        "from": "DELIVERING",
+        "to": "DELIVERED",
+        "at": "2026-12-18T08:56:26.090526+00:00",
+        "run_id": "50261222078",
+        "reason": "24_final_health_audit"
+      },
+      {
+        "from": "DELIVERED",
+        "to": "DELIVERED",
+        "at": "2026-12-18T08:56:26.096843+00:00",
+        "run_id": "50261222078",
+        "reason": "success"
       }
     ],
-    "run_attempts": 1,
+    "run_attempts": 2,
     "job_id": "daily_2026-12-18",
     "job_type": "daily",
     "job_date": "2026-12-18",
     "dry_run": false,
-    "deterministic_run_id": "daily_2026-12-18--a1--4b00c63eef11",
+    "deterministic_run_id": "daily_2026-12-18--a2--b8c4d3ee3999",
     "deterministic_artifact_id": "art-daily_2026-12-18-pending",
     "window": {
       "start": "2026-12-17T06:00:00+05:30",
       "end": "2026-12-18T06:00:00+05:30"
     },
     "github_run_id": "50261222078",
-    "status": "running",
-    "updated_at": "2026-12-18T08:56:12.107504+00:00",
-    "last_success_stage": "18_pdf_design",
-    "last_error": "19_pdf_qa: failed after 1 attempt(s): s:          477\nBlank pages:     none\nSubstantive pgs: 66 (min page chars 710)\nNear-empty pgs:  none\n\n--- Issues ---\n  [WARN] [orphan_heading] Section/story heading near page bottom on page(s): [20]\n  [WARN] [edition_story_shortfall] Edition has 17/18 selected-story slots filled\n  [INFO] [few_photos] 8 real news photos (target 10)\n  [ERROR] [critical_hindi_defect] 5 unresolved critical Hindi defect(s) in edition content/MCQs\n  [WARN] [factual_contradiction] [405347a8f8bb1d4d] Multiple demographic/beneficiary counts ([('25', 'crore'), ('30.7', 'crore'), ('49.6', 'crore'), ('50', 'crore')]) lack clear target vs population qualification.\n========================================================================\n\n2026-12-18 08:49:26 | ERROR    | agent.19_pdf_qa | ✘ PDF QA failed — DO NOT publish; 19_pdf_qa reported passed=False",
-    "failed_stage": "19_pdf_qa",
-    "checkpoint_run_id": "50256029780",
-    "checkpoint_artifact_id": "17210287973"
+    "status": "success",
+    "updated_at": "2026-12-18T08:56:28.720215+00:00",
+    "last_success_stage": "24_final_health_audit",
+    "checkpoint_run_id": "50261222078",
+    "checkpoint_artifact_id": "17210354512"
   }
 }
