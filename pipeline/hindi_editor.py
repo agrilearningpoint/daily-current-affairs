@@ -149,6 +149,35 @@ def edit_hindi_text(text: Any, english_ref: str = "") -> str:
     return s
 
 
+_EN_PROSE_STOP_RE = re.compile(
+    r"\b(?:the|is|are|was|were|be|been|has|have|had|will|would|can|could|may|might|"
+    r"only|both|neither|none|all|this|that|these|those|with|from|for|and|but|into|"
+    r"under|over|between|among|which|who|what|when|where|here|there|text|english|"
+    r"statement|statements|correct|incorrect|true|false|option|above|below|"
+    r"launched|approved|announced|signed|released|started|inaugurated)\b",
+    re.IGNORECASE,
+)
+
+
+def _is_universal_non_deva_label(text: str) -> bool:
+    """Return True for numbers, acronyms, and scientific/alphanumeric codes that stay in Latin script
+    (e.g. '₹500', '2026-27', 'ISRO', 'H5N1 (Clade 2.3.2.1a)', 'PSLV-C58', 'ISO 9001:2015')."""
+    s = str(text or "").strip()
+    if not s or len(s) > 48:
+        return False
+    if re.fullmatch(r"[\d\s.,%₹$€+\-–—/():A-Z&]{1,32}", s):
+        return True
+    if (
+        len(s.split()) <= 4
+        and re.search(r"\d", s)
+        and re.search(r"[A-Za-z]", s)
+        and re.fullmatch(r"[A-Za-z0-9\s.,%₹$€+\-–—/():&']{1,48}", s)
+        and not _EN_PROSE_STOP_RE.search(s)
+    ):
+        return True
+    return False
+
+
 def review_hindi_line(english: str, hindi: str) -> Dict[str, Any]:
     """Audit a bilingual line pair for common Hindi defects.
 
@@ -165,7 +194,7 @@ def review_hindi_line(english: str, hindi: str) -> Dict[str, Any]:
         issues.append("replacement_char_detected")
         critical_issues.append("replacement_char_detected")
 
-    if re.fullmatch(r"[\d\s.,%₹$€+\-–—/():A-Z&]{1,18}", edited or hi_in):
+    if _is_universal_non_deva_label(edited or hi_in):
         return {
             "ok": True,
             "critical": False,
@@ -230,7 +259,7 @@ def audit_edition_hindi(
         en_s = str(en_val or "").strip()
         hi_s = str(hi_val or "").strip()
         if not hi_s:
-            if allow_blank or not en_s or re.fullmatch(r"[A-Z0-9&.\- /]{1,14}", en_s):
+            if allow_blank or not en_s or _is_universal_non_deva_label(en_s):
                 return
             checked += 1
             critical_count += 1

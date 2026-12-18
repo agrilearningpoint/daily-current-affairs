@@ -429,3 +429,44 @@ def test_strip_dangling_ellipsis_tails_and_mcq_clip():
     assert not clipped_hi.endswith("के लिए…")
     assert not clipped_hi.endswith("के…")
     assert clip_words(long_hi, 112) == clipped_hi
+
+
+def test_hindi_editor_allows_scientific_strain_codes_but_blocks_english_prose():
+    from pipeline.hindi_editor import audit_edition_hindi, review_hindi_line
+
+    # Exact regression from 2026-12-18 run 50256029780
+    for code in [
+        "H7N9 (Clade 3.0.0.1)",
+        "H5N1 (Clade 2.3.2.1a)",
+        "H3N8 (Clade 1.0.0.1)",
+        "H9N2 (Clade 2.0.0.2)",
+        "H5N8 (Clade 1.1.1.1)",
+        "PSLV-C58",
+        "ISO 9001:2015",
+    ]:
+        rev = review_hindi_line(code, code)
+        assert rev["ok"] is True
+        assert rev["critical"] is False
+        assert "missing_devanagari" not in rev["issues"]
+
+    # English prose sentences must still fail missing_devanagari
+    bad = review_hindi_line("Cabinet approves MSP hike", "Only English text here")
+    assert bad["critical"] is True
+    assert "missing_devanagari" in bad["issues"]
+
+    bad_num = review_hindi_line("Scheme launched in 2026", "Both statements 1 and 2 are correct")
+    assert bad_num["critical"] is True
+    assert "missing_devanagari" in bad_num["issues"]
+
+    # Full edition audit passes with scientific strain MCQ options
+    mcq = {
+        "event_id": "ee43fc501f9458af",
+        "question_en": "Which avian influenza strain was detected?",
+        "question_hi": "कौन सा एवियन इन्फ्लूएंजा स्ट्रेन पाया गया?",
+        "options": ["H7N9 (Clade 3.0.0.1)", "H5N1 (Clade 2.3.2.1a)", "H3N8 (Clade 1.0.0.1)", "H9N2 (Clade 2.0.0.2)", "H5N8 (Clade 1.1.1.1)"],
+        "options_hi": ["H7N9 (Clade 3.0.0.1)", "H5N1 (Clade 2.3.2.1a)", "H3N8 (Clade 1.0.0.1)", "H9N2 (Clade 2.0.0.2)", "H5N8 (Clade 1.1.1.1)"],
+        "explanation_en": "H5N1 (Clade 2.3.2.1a) was detected.",
+        "explanation_hi": "H5N1 (Clade 2.3.2.1a) स्ट्रेन पाया गया।",
+    }
+    rep = audit_edition_hindi(None, [mcq])
+    assert rep["passed"] is True
