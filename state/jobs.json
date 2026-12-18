@@ -4670,7 +4670,7 @@
         "sha256": "a700294c22c538d15df9fd6fa8ad28c971bfb899c052dceeed8011b1cd7fbeba"
       }
     },
-    "lifecycle_state": "FAILED",
+    "lifecycle_state": "MISSED_DELIVERY_WINDOW",
     "state_history": [
       {
         "from": null,
@@ -4825,6 +4825,13 @@
         "at": "2026-12-18T06:31:27.462483+00:00",
         "run_id": "50235358501",
         "reason": "failed"
+      },
+      {
+        "from": "FAILED",
+        "to": "MISSED_DELIVERY_WINDOW",
+        "at": "2026-12-18T06:44:33.360164+00:00",
+        "run_id": "50242381042",
+        "reason": "missed 06:00-07:00 IST delivery window"
       }
     ],
     "run_attempts": 1,
@@ -4840,11 +4847,14 @@
     },
     "github_run_id": "50235358501",
     "status": "failed",
-    "updated_at": "2026-12-18T06:31:34.070798+00:00",
+    "updated_at": "2026-12-18T06:44:33.360164+00:00",
     "last_success_stage": "18_pdf_design",
     "last_error": "19_pdf_qa: failed after 1 attempt(s): one\nSubstantive pgs: 65 (min page chars 315)\nNear-empty pgs:  [3, 41, 68]\n\n--- Issues ---\n  [WARN] [near_empty_pages] 3 near-empty/heading-only page(s): [3, 41, 68]\n  [ERROR] [truncated_dangling_sentence] PDF contains truncated sentence ending mid-thought: 'के लिए…'\n  [WARN] [edition_story_shortfall] Edition has 17/18 selected-story slots filled\n  [INFO] [few_photos] 8 real news photos (target 10)\n  [WARN] [mcq_stem_monotony] 8 of 26 questions (31%) share the stem 'which organisation is associated with the'; 16 distinct 6-word stems; next: 'which state union territory is associated' x3, 'consider the following statements i cabinet' x2\n========================================================================\n\n2026-12-18 06:31:27 | ERROR    | agent.19_pdf_qa | ✘ PDF QA failed — DO NOT publish; 19_pdf_qa reported passed=False",
     "failed_stage": "19_pdf_qa",
     "checkpoint_run_id": "50235358501",
-    "checkpoint_artifact_id": "17201043021"
+    "checkpoint_artifact_id": "17201043021",
+    "missed_delivery_window": true,
+    "missed_delivery_at": "2026-12-18T06:44:33.360164+00:00",
+    "error": "missed 06:00-07:00 IST delivery window"
   }
 }
