@@ -396,3 +396,36 @@ def test_clip_words_never_leaves_dangling_hindi_postposition():
     assert not clipped.endswith("के लिए…")
     assert not clipped.endswith("में…")
     assert not clipped.endswith("और…")
+
+
+def test_strip_dangling_ellipsis_tails_and_mcq_clip():
+    from pipeline.text_normalize import clip_words, strip_dangling_ellipsis_tails
+    from pipeline.mcq_builder import _clip
+    from src.generate_pdf import _clean_text_for_display
+
+    # Exact regression from 2026-12-18 live run 50248488081
+    quoted_hi = (
+        '"MoD ने भारतीय नौसेना के लिए Barak Point Defence Missile System '
+        'के आधुनिकीकरण और obsolescence प्रबंधन के लिए…" — यह घटनाक्रम किस देश से संबंधित है?'
+    )
+    cleaned = strip_dangling_ellipsis_tails(quoted_hi)
+    assert "के लिए…" not in cleaned
+    assert "प्रबंधन…" in cleaned
+    assert "भारतीय नौसेना के लिए Barak" in cleaned  # non-ellipsis 'के लिए' preserved
+
+    # Display cleaner protects render time even if upstream emitted quoted dangling ellipsis
+    disp = _clean_text_for_display(quoted_hi)
+    assert "के लिए…" not in disp
+
+    # English dangling preposition before ellipsis inside quotes
+    quoted_en = 'Which country is associated with "MoD inks contract for upgradation & obsolescence management of…"?'
+    cleaned_en = strip_dangling_ellipsis_tails(quoted_en)
+    assert " of…" not in cleaned_en
+    assert "management…" in cleaned_en
+
+    # mcq_builder._clip delegates to clip_words and never stops on 'के लिए…' or 'of…'
+    long_hi = "MoD ने भारतीय नौसेना के लिए Barak Point Defence Missile System के आधुनिकीकरण और obsolescence प्रबंधन के लिए बड़ा अनुबंध किया"
+    clipped_hi = _clip(long_hi, 112)
+    assert not clipped_hi.endswith("के लिए…")
+    assert not clipped_hi.endswith("के…")
+    assert clip_words(long_hi, 112) == clipped_hi

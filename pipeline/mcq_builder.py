@@ -139,8 +139,8 @@ def _strip_term(text: str, terms: Iterable[str]) -> str:
 
 
 def _clip(t: str, n: int) -> str:
-    t = _ws(t)
-    return t if len(t) <= n else t[:n].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+    from pipeline.text_normalize import clip_words
+    return clip_words(_ws(t), n)
 
 
 def _sentences(t: Any) -> List[str]:

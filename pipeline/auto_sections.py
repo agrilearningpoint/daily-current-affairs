@@ -211,8 +211,8 @@ def two_line_text(item: Dict[str, Any], limit: int = EN_MAX_CHARS) -> str:
             out = f"{out} {sent}"
         break
     if len(out) > limit:
-        cut = out[:limit].rsplit(" ", 1)[0].rstrip(",;:-")
-        out = cut + "…"
+        from pipeline.text_normalize import clip_words
+        out = clip_words(out, limit)
     return out
 
 
