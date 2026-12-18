@@ -343,6 +343,11 @@ def resolve_weekdays(text: Any, pub: Optional[date]) -> str:
 # --------------------------------------------------------------------------- #
 # Word-boundary clipping
 # --------------------------------------------------------------------------- #
+_CLIP_DANGLING_HI_RE = re.compile(
+    r"(?:^|\s)(?:के\s+लिए|की\s+योजना|जिसके\s+कारण|में|को|और|एवं|के|की|का|से|पर)\s*$"
+)
+
+
 def clip_words(text: Any, n: int) -> str:
     t = str(text or "").strip()
     if len(t) <= n:
@@ -350,4 +355,11 @@ def clip_words(text: Any, n: int) -> str:
     cut = t[:n]
     if " " in cut:
         cut = cut.rsplit(" ", 1)[0]
-    return cut.rstrip(",;:-–— ") + "…"
+    cut = cut.rstrip(",;:-–— ")
+    # Never leave a clipped Hindi phrase ending on a dangling postposition ("के लिए…", "में…", "और…")
+    for _ in range(3):
+        stripped = _CLIP_DANGLING_HI_RE.sub("", cut).rstrip(",;:-–— ")
+        if not stripped or stripped == cut:
+            break
+        cut = stripped
+    return cut + "…"

@@ -387,3 +387,12 @@ def test_photo_credit_never_becomes_bare_photo_dot():
     assert clean_explanation_text("Photo: ANI") == "Photo: ANI"
     assert clean_explanation_text("Photo:.") == ""
     assert clean_explanation_text("Cabinet approved scheme. Photo:.") == "Cabinet approved scheme."
+
+
+def test_clip_words_never_leaves_dangling_hindi_postposition():
+    from pipeline.text_normalize import clip_words
+    sample = "भारत सरकार ने किसानों की आय बढ़ाने के लिए नई कृषि योजना शुरू की है"
+    clipped = clip_words(sample, 42)
+    assert not clipped.endswith("के लिए…")
+    assert not clipped.endswith("में…")
+    assert not clipped.endswith("और…")
