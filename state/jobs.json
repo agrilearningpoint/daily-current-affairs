@@ -4852,5 +4852,31 @@
     "last_success_stage": "24_final_health_audit",
     "checkpoint_run_id": "50261222078",
     "checkpoint_artifact_id": "17210354512"
+  },
+  "daily_2026-12-19": {
+    "run_attempts": 0,
+    "job_id": "daily_2026-12-19",
+    "job_type": "daily",
+    "job_date": "2026-12-19",
+    "dry_run": false,
+    "deterministic_run_id": "daily_2026-12-19--a0--3e71690c4d6c",
+    "deterministic_artifact_id": "art-daily_2026-12-19-pending",
+    "window": {
+      "start": "2026-12-18T06:00:00+05:30",
+      "end": "2026-12-19T04:32:27.990126+05:30"
+    },
+    "github_run_id": "50405992683",
+    "status": "running",
+    "lifecycle_state": "FETCHING",
+    "state_history": [
+      {
+        "from": "FETCHING",
+        "to": "FETCHING",
+        "at": "2026-12-18T23:02:27.994918+00:00",
+        "run_id": "50405992683",
+        "reason": "running"
+      }
+    ],
+    "updated_at": "2026-12-18T23:02:27.994874+00:00"
   }
 }
