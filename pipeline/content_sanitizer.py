@@ -51,7 +51,7 @@ TRAILING_PUBLISHER_RE = re.compile(
 )
 
 _ATTR_LABEL_TAIL_RE = re.compile(
-    r"(?:source|sources|स्रोत|via|from|report(?:ed)?\s+by|जारीकर्ता)\s*[:–—-]\s*$", re.I)
+    r"(?:source|sources|स्रोत|via|from|report(?:ed)?\s+by|जारीकर्ता|photo|image|picture|graphic|credit)\s*[:–—-]\s*$", re.I)
 
 MIDTEXT_DOMAIN_RE = re.compile(
     r"(?<![A-Za-z0-9.@-])(?:www\.)?[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*"
@@ -646,6 +646,7 @@ def clean_explanation_text(text: str) -> str:
     t = TRAILING_CONCLUSION_RE.sub("", t).strip()
     t = re.sub(r"https?://\S+|www\.\S+", "", t).strip()
     t = strip_source_fragments(t)
+    t = strip_scraping_artifacts(t)
     return t
 
 

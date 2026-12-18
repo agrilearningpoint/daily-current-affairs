@@ -380,3 +380,10 @@ def test_midtext_and_bullet_wire_datelines_scrubbed_cleanly():
     assert "[India]" not in cleaned
     assert "Cabinet approved agri exports." in cleaned
     assert not has_scraping_artifacts(cleaned)
+
+
+def test_photo_credit_never_becomes_bare_photo_dot():
+    assert clean_explanation_text("Photo: PIB") == "Photo: PIB"
+    assert clean_explanation_text("Photo: ANI") == "Photo: ANI"
+    assert clean_explanation_text("Photo:.") == ""
+    assert clean_explanation_text("Cabinet approved scheme. Photo:.") == "Cabinet approved scheme."
