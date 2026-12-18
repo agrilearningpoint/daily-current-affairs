@@ -326,7 +326,8 @@ def clip_dangling(
         return t[:idx + 1].strip()
     if _NUMERIC_RUPEE_TAIL_RE.search(t):
         return _finish_clause(t)
-    return t + "…"
+    from pipeline.text_normalize import strip_dangling_ellipsis_tails
+    return strip_dangling_ellipsis_tails(t + "…")
 
 
 # --- P7: Markdown emphasis stripping -----------------------------------------

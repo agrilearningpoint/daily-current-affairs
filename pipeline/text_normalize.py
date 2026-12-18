@@ -344,22 +344,61 @@ def resolve_weekdays(text: Any, pub: Optional[date]) -> str:
 # Word-boundary clipping
 # --------------------------------------------------------------------------- #
 _CLIP_DANGLING_HI_RE = re.compile(
-    r"(?:^|\s)(?:के\s+लिए|की\s+योजना|जिसके\s+कारण|में|को|और|एवं|के|की|का|से|पर)\s*$"
+    r"(?:^|\s)(?:(?:लागत\s+)?(?:लगभग|करीब)\s+रुपये?|"
+    r"के\s+लिए|की\s+योजना|जिसके\s+कारण|"
+    r"में|को|और|एवं|तथा|के|की|का|से|पर|द्वारा|हेतु)\s*$"
 )
+_CLIP_DANGLING_EN_RE = re.compile(
+    r"(?:^|\s)(?:(?:worth\s+around|worth|costing|around)\s+Rs\.?|"
+    r"of|for|to|with|in|on|the|and|a|an|by|at|from|than)\s*$",
+    re.IGNORECASE,
+)
+_INLINE_DANGLING_ELLIPSIS_HI_RE = re.compile(
+    r"[ \t]+(?:(?:लागत[ \t]+)?(?:लगभग|करीब)[ \t]+रुपये?|"
+    r"के[ \t]+लिए|की[ \t]+योजना|जिसके[ \t]+कारण|"
+    r"में|को|और|एवं|तथा|के|की|का|से|पर|द्वारा|हेतु)"
+    r"[ \t]*(?=…|\.{3})"
+)
+_INLINE_DANGLING_ELLIPSIS_EN_RE = re.compile(
+    r"[ \t]+\b(?:(?:worth[ \t]+around|worth|costing|around)[ \t]+Rs\.?|"
+    r"of|for|to|with|in|on|the|and|a|an|by|at|from|than)[ \t]*(?=…|\.{3})",
+    re.IGNORECASE,
+)
+_LEAD_ELLIPSIS_DANGLING_HI_RE = re.compile(
+    r"(?:…|\.{3})[ \t]*(?:के[ \t]+लिए|की[ \t]+योजना|जिसके[ \t]+कारण|में|को|और)[ \t]*(?:[।.]|…)?"
+)
+
+
+def strip_dangling_ellipsis_tails(text: Any) -> str:
+    """Remove dangling Hindi postpositions or English prepositions immediately before '…'/'...'
+    anywhere in the string (including inside quoted MCQ stems)."""
+    s = str(text or "")
+    if not s or ("…" not in s and "..." not in s):
+        return s
+    s = _LEAD_ELLIPSIS_DANGLING_HI_RE.sub("", s)
+    for _ in range(3):
+        nxt = _INLINE_DANGLING_ELLIPSIS_HI_RE.sub("", s)
+        nxt = _INLINE_DANGLING_ELLIPSIS_EN_RE.sub("", nxt)
+        nxt = re.sub(r"[,;:\-–—]+(?=…|\.{3})", "", nxt)
+        if nxt == s:
+            break
+        s = nxt
+    return s
 
 
 def clip_words(text: Any, n: int) -> str:
     t = str(text or "").strip()
     if len(t) <= n:
-        return t
+        return strip_dangling_ellipsis_tails(t)
     cut = t[:n]
     if " " in cut:
         cut = cut.rsplit(" ", 1)[0]
     cut = cut.rstrip(",;:-–— ")
-    # Never leave a clipped Hindi phrase ending on a dangling postposition ("के लिए…", "में…", "और…")
-    for _ in range(3):
-        stripped = _CLIP_DANGLING_HI_RE.sub("", cut).rstrip(",;:-–— ")
-        if not stripped or stripped == cut:
+    # Never leave a clipped Hindi/English phrase ending on a dangling postposition/preposition
+    for _ in range(4):
+        stripped = _CLIP_DANGLING_HI_RE.sub("", cut)
+        stripped = _CLIP_DANGLING_EN_RE.sub("", stripped).rstrip(",;:-–— ")
+        if not stripped or stripped == cut or len(stripped) < 12:
             break
         cut = stripped
-    return cut + "…"
+    return strip_dangling_ellipsis_tails(cut + "…")

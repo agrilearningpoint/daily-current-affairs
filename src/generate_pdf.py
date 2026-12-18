@@ -55,7 +55,7 @@ from PIL import Image as PILImage, ImageDraw, ImageFont, features as PILFeatures
 _ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _ROOT_DIR not in sys.path:
     sys.path.insert(0, _ROOT_DIR)
-from pipeline.text_normalize import clip_words, normalise_money, strip_source_tags, tidy  # noqa: E402
+from pipeline.text_normalize import clip_words, normalise_money, strip_dangling_ellipsis_tails, strip_source_tags, tidy  # noqa: E402
 from pipeline.content_sanitizer import clean_explanation_text  # noqa: E402
 
 # --- HARFBUZZ + FREETYPE CHECK ---
@@ -300,7 +300,7 @@ def _clean_text_for_display(t: Any) -> str:
     s = re.sub(r'&gt;&gt;|&gt;|>>|>', '', s)
     s = re.sub(r'\s+', ' ', s).strip()
     # Typography + money + trailing outlet tags (EN and HI): "?." -> "?", "Rs 5" -> "₹5", "- पीएम इंडिया".
-    return tidy(normalise_money(strip_source_tags(s), hindi=False))
+    return strip_dangling_ellipsis_tails(tidy(normalise_money(strip_source_tags(s), hindi=False)))
 
 
 DEVANAGARI_RE = re.compile(r"[\u0900-\u097F]")
