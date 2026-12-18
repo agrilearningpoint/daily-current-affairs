@@ -4642,8 +4642,8 @@
       "start": "2026-12-17T06:00:00+05:30",
       "end": "2026-12-18T04:26:24.374096+05:30"
     },
-    "github_run_id": "50202706735",
-    "status": "failed",
+    "github_run_id": "50210041658",
+    "status": "running",
     "lifecycle_state": "FAILED",
     "state_history": [
       {
@@ -4850,7 +4850,7 @@
         "reason": "generation_cutoff_missed: 06:00 IST reached before 19_pdf_qa completed"
       }
     ],
-    "updated_at": "2026-12-18T01:38:37.277136+00:00",
+    "updated_at": "2026-12-18T02:31:51.425186+00:00",
     "started_at": "2026-12-17T22:56:29.692029+00:00",
     "artifacts": {
       "data/raw/daily_2026-12-18.json": {
