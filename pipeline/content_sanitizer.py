@@ -559,6 +559,16 @@ WIRE_DATELINE_RE = re.compile(
     re.I,
 )
 
+# Unanchored wire dateline matcher for mid-paragraph or bullet-prefixed datelines
+WIRE_DATELINE_MID_RE = re.compile(
+    r"(?:^|(?<=[\s•(\[.;:—–-]))(?:" + MAJOR_INDIAN_CITIES + r")\s*(?:\[India\])?\s*,?\s*"
+    r"(?:" + _MONTH_WORDS + r"\s+\d{1,2}(?:,?\s*\d{4})?|\d{1,2}\s+" + _MONTH_WORDS + r"(?:,?\s*\d{4})?)?\s*"
+    r"\(\s*(?:ANI|PTI|IANS|UNI|AFP|AP|Reuters|DD\s+News|PIB|ENS|TNN|Agencies)\s*\)\s*[:–—-]*\s*|"
+    r"(?:^|(?<=[\s•(\[.;:—–-]))[A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,2}\s*\[India\]\s*,?\s*"
+    r"(?:" + _MONTH_WORDS + r"\s+\d{1,2}(?:,?\s*\d{4})?|\d{1,2}\s+" + _MONTH_WORDS + r"(?:,?\s*\d{4})?)?\s*"
+    r"(?:\(\s*(?:ANI|PTI|IANS|UNI|AFP|AP|Reuters|DD\s+News|PIB|ENS|TNN|Agencies)\s*\))?\s*[:–—-]*\s*"
+)
+
 SOCIAL_CHROME_RE = re.compile(
     r"\bTweets?\s+by\s+[A-Za-z0-9_@.-]{2,40}\b|"
     r"\bFollow\s+us\s+on\s+(?:Twitter|X|Facebook|Instagram|Telegram|WhatsApp)\b|"
@@ -567,7 +577,7 @@ SOCIAL_CHROME_RE = re.compile(
 )
 
 PORTAL_BREADCRUMB_RE = re.compile(
-    r"(?:^|\s)Home(?:India|National|World|Economy|Business|Agriculture|States|News|Politics|Opinion)"
+    r"\bHome(?:India|National|World|Economy|Business|Agriculture|States|News|Politics|Opinion)"
     r"(?:[A-Z][a-z]+){0,3}(?=\s|[A-Z]|$)|"
     r"(?:^|\s)Home\s*[>»/|]\s*(?:India|National|News|Business|Agriculture|States)(?:\s*[>»/|]\s*[A-Za-z &]+){0,3}",
 )
@@ -579,7 +589,7 @@ BRACKET_DATE_ARTIFACT_RE = re.compile(
 )
 
 INLINE_PHOTO_ARTIFACT_RE = re.compile(
-    r"(?:^|\s)(?:Photo|Image|Picture|File\s+Photo|Representational\s+Image)\s*:\s*(?:\.|,|$)|"
+    r"\b(?:Photo|Image|Picture|File\s+Photo|Representational\s+Image)\s*:\s*(?:\.|,|$)|"
     r"\(\s*(?:File\s+Photo|Representational\s+Image|Photo\s+Credit[^)]*)\s*\)",
     re.I,
 )
@@ -591,6 +601,7 @@ def strip_scraping_artifacts(text: str) -> str:
         return ""
     t = str(text).strip()
     t = WIRE_DATELINE_RE.sub("", t).strip()
+    t = WIRE_DATELINE_MID_RE.sub(" ", t).strip()
     t = SOCIAL_CHROME_RE.sub(" ", t)
     t = PORTAL_BREADCRUMB_RE.sub(" ", t)
     t = BRACKET_DATE_ARTIFACT_RE.sub(" ", t)
@@ -606,7 +617,7 @@ def has_scraping_artifacts(text: str) -> List[str]:
         return []
     t = str(text)
     found: List[str] = []
-    if WIRE_DATELINE_RE.search(t.strip()):
+    if WIRE_DATELINE_RE.search(t.strip()) or WIRE_DATELINE_MID_RE.search(t):
         found.append("wire_dateline")
     if SOCIAL_CHROME_RE.search(t):
         found.append("social_chrome")
