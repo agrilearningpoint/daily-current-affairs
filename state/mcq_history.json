@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-18T11:58:14.497457+05:30",
+  "updated": "2026-12-18T13:21:02.977767+05:30",
   "questions": {
     "whichministryorganisationisresponsibleforimplementingvisitof": {
       "count": 2,
@@ -9030,6 +9030,126 @@
       "last_seen": "2026-12-18",
       "type": "static-gk",
       "q": "In which year was APEDA established?",
+      "published": false
+    },
+    "considerthefollowingstatementsiexportedbymsstandardtraderstotacomaportwashingtontheconsignmentmarksanimportantsteptowardsexpandingtheiiwhichoptioncorrectlycompletestheassociateddetailtheagriculturalandprocessedfoodproductsexportdevelopmentauthorityapedafunctionsunderwhichofthefollowingnodal": {
+      "count": 1,
+      "last_seen": "2026-12-18",
+      "type": "llm-schema",
+      "q": "Consider the following statements: (I) Exported by M/s Standard Traders to Tacoma Port, Washington, the consig",
+      "published": false
+    },
+    "underarecentdecisionbytheuttarakhandcabinettofosterwomenseconomicselfreliancewhatisthequantumoffinancialassistanceapprovedforeligibleruralselfhelpgroupmembers": {
+      "count": 1,
+      "last_seen": "2026-12-18",
+      "type": "llm-schema",
+      "q": "Under a recent decision by the Uttarakhand Cabinet to foster women's economic self-reliance, what is the quant",
+      "published": false
+    },
+    "considerthefollowingstatementsiwomenagedbetween18and70whoaremembersofeligibleruralselfhelpgroupsqualifyfor20000inassistancewhichtheiiwhichoptioncorrectlycompletestheassociateddetailwhichstateunionterritoryisassociatedwiththefollowingdevelopmentcabinetclears20000aidfor523lakhshgwomen": {
+      "count": 1,
+      "last_seen": "2026-12-18",
+      "type": "place-state",
+      "q": "Consider the following statements: (I) Women aged between 18 and 70 who are members of eligible rural self-hel",
+      "published": false
+    },
+    "beneficiariesofpmjayareidentifiedonthebasisofwhichdatabase": {
+      "count": 1,
+      "last_seen": "2026-12-18",
+      "type": "concept",
+      "concept_id": "pmjay",
+      "q": "Beneficiaries of PM-JAY are identified on the basis of which database?",
+      "published": false
+    },
+    "considerthefollowingdetailsregardingarecentlyconcludedtrainingprogrammeforallindiaandcentralcivilservicesofficertraineesitwasthesecondconsecutiveyearofthecoursespanningtenweeksandwashostedatwhichspecificinstitutionlocatedinnewdelhi": {
+      "count": 1,
+      "last_seen": "2026-12-18",
+      "type": "llm-schema",
+      "q": "Consider the following details regarding a recently concluded training programme for All India and Central Civ",
+      "published": false
+    },
+    "whichofthefollowingisnotmentionedorassociatedwiththereportministryofskilldevelopmentandentrepreneurshipcelebratesindiasachievementinpovertyreductiona": {
+      "count": 1,
+      "last_seen": "2026-12-18",
+      "type": "not-incorrect",
+      "q": "Which of the following is NOT mentioned or associated with the report 'Ministry of Skill Development and Entre",
+      "published": false
+    },
+    "whichorganisationisassociatedwiththenewsministryofskilldevelopmentandentrepreneurshipcelebratesindiasachievementinpovertyreduction": {
+      "count": 1,
+      "last_seen": "2026-12-18",
+      "type": "org-pool",
+      "q": "Which organisation is associated with the news \"Ministry of Skill Development and Entrepreneurship celebrates ",
+      "published": false
+    },
+    "regardingthetradepartnershipsignedon16december2026whatistheextentoftheeuropeanunionscommitmenttoeliminatedutiesonindiasexportvalue": {
+      "count": 1,
+      "last_seen": "2026-12-18",
+      "type": "llm-schema",
+      "q": "Regarding the trade partnership signed on 16 December 2026, what is the extent of the European Union's commitm",
+      "published": false
+    },
+    "underthenewlyapprovedagriculturalinitiativewhatisthespecificfinancialincentiveprovidedtofarmersperacreperyearforadurationoftwoyears": {
+      "count": 1,
+      "last_seen": "2026-12-18",
+      "type": "llm-schema",
+      "q": "Under the newly approved agricultural initiative, what is the specific financial incentive provided to farmers",
+      "published": false
+    },
+    "whichofthefollowingsectorshasbeenidentifiedasapotentialareaofconcernregardingtheimpactoftheproposedtradeagreementbetweenindiaandtheunitedstates": {
+      "count": 1,
+      "last_seen": "2026-12-18",
+      "type": "llm-schema",
+      "q": "Which of the following sectors has been identified as a potential area of concern regarding the impact of the ",
+      "published": false
+    },
+    "whichcountryisassociatedwiththefollowingbilateralinternationaldevelopmentrahulgandhitargetsallieswhobackeddelimitationbillsaysonlycongresscantakeonpmmodi": {
+      "count": 1,
+      "last_seen": "2026-12-18",
+      "type": "place-country",
+      "q": "Which country is associated with the following bilateral/international development: \"Rahul Gandhi targets alli",
+      "published": false
+    },
+    "whichregulatorybodyisresponsiblefortheadministrationandoversightofthepensionprogrammementionedinthetext": {
+      "count": 1,
+      "last_seen": "2026-12-18",
+      "type": "llm-schema",
+      "q": "Which regulatory body is responsible for the administration and oversight of the pension programme mentioned i",
+      "published": false
+    },
+    "whichstateunionterritoryisassociatedwiththefollowingdevelopmenttractorloandefaultsrisingasdroughtbites": {
+      "count": 1,
+      "last_seen": "2026-12-18",
+      "type": "place-state",
+      "q": "Which State / Union Territory is associated with the following development: \"Tractor loan defaults rising as d",
+      "published": false
+    },
+    "themeetingmentionedinthenewsinvolvedtheprimeministerofindiawiththeheadofwhichinternationallegislativebody": {
+      "count": 1,
+      "last_seen": "2026-12-18",
+      "type": "llm-schema",
+      "q": "The meeting mentioned in the news involved the Prime Minister of India with the head of which international le",
+      "published": false
+    },
+    "whoamongthefollowingconstitutionalauthoritiespresentedthenationalawardsfortheempowermentofpersonswithdisabilitiesfortheyear2026": {
+      "count": 1,
+      "last_seen": "2026-12-18",
+      "type": "llm-schema",
+      "q": "Who among the following constitutional authorities presented the National Awards for the Empowerment of Person",
+      "published": false
+    },
+    "whenwastheapexagriculturalresearchbodyofindiawhichcoordinatesagriculturalresearchandeducationincludingtheworkofinstitutesliketheindianagriculturalresearchinstituteestablished": {
+      "count": 1,
+      "last_seen": "2026-12-18",
+      "type": "llm-schema",
+      "q": "When was the apex agricultural research body of India, which coordinates agricultural research and education i",
+      "published": false
+    },
+    "inwhichyearwastheworldbankestablished": {
+      "count": 1,
+      "last_seen": "2026-12-18",
+      "type": "static-gk",
+      "q": "In which year was The World Bank established?",
       "published": false
     }
   },
