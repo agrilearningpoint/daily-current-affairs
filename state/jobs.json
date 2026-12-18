@@ -4631,186 +4631,200 @@
     "delivered_at": "2026-12-17T09:22:56.121574+00:00"
   },
   "daily_2026-12-18": {
-    "started_at": "2026-12-18T05:20:38.808145+00:00",
+    "started_at": "2026-12-18T05:51:53.840305+00:00",
     "artifacts": {
       "data/raw/daily_2026-12-18.json": {
         "stage": "01_source_fetch",
-        "sha256": "110f777aea061f090b21582bde8398945fa085c00d713d4c361ec98c4c45d818"
+        "sha256": "557f509f3f3f62fc6262db0987c791722a8d8b125ce7c384d13e95903c3f8c82"
       },
       "data/verified/daily_2026-12-18.json": {
         "stage": "04_fact_verification",
-        "sha256": "a4b72fbf0c777725b142365625cf45d56d67a5f60f2ce872f92671fa835c9e2e"
+        "sha256": "a0573cdf80c92c4cb4431d84f79de61c5aa1c41cfd4b23bf14bc0fb34e7be284"
       },
       "data/dedup/daily_2026-12-18.json": {
         "stage": "05_deduplication",
-        "sha256": "3b2dbcd44ee3eb29996b53750b82d4ee41413cc3dbecf783aa36f26ec62eeea2"
+        "sha256": "040bb3cf41a0cf04b090168999319fc8819b2ba4065e557ad671d8f8be7c789c"
       },
       "data/scored/daily_2026-12-18.json": {
         "stage": "06_news_importance",
-        "sha256": "d3ac2321d9344515a18d5351c762ee688456910527c0cdf7e81454ddbed23bf2"
+        "sha256": "3da02174e727dc3cdfb632009debb4c5411e60556e432d257e441263c0a12229"
       },
       "data/selected/daily_2026-12-18.json": {
         "stage": "10_final_news_selection",
-        "sha256": "2aae800ed27d169c9d05e9bda36d06a9f5db364e2a9b2b23673196ef4c74842e"
+        "sha256": "ebcf81421c3601a20a49c42d2a0f8a73d55d070d33122f40e1e27f7a8bbd0199"
       },
       "data/article_evidence/daily_2026-12-18.json": {
         "stage": "10b_article_fetch",
-        "sha256": "fa356152dfbdc26b3976f61b94eea8ce76ce4f5e2e01f0d53238facdd8a2bb89"
+        "sha256": "9aca3b14b608cb39a6520b3c22480abfdcfa5bae05eadc7a69e3e90b7df79cac"
       },
       "data/content/daily_2026-12-18.json": {
         "stage": "12_content_editor",
-        "sha256": "b745f3be1a96dada4d168606dfe3f661ec312992b79b0010039d72728ce6bc9f"
+        "sha256": "b410e673437871850b907b6481302fcbf911fb5c56f19eaf699eb8f1047bc9c4"
       },
       "data/mcq/daily_2026-12-18.json": {
         "stage": "16_mcq_generator",
-        "sha256": "96021fde642ff830634efc7460131c2eb95a033eb10340652a21d819e2b79391"
+        "sha256": "6e6e4041fbeea6144bacd641da51e0e6d546b69443b49d00d0c948e32df9249a"
       },
       "output/daily_2026-12-18.pdf": {
         "stage": "18_pdf_design",
-        "sha256": "9a60aee41dc3bc99e0e1fb71c24c463e26848ce5785130d77009a38b20688bf0"
+        "sha256": "a700294c22c538d15df9fd6fa8ad28c971bfb899c052dceeed8011b1cd7fbeba"
       }
     },
-    "lifecycle_state": "MISSED_DELIVERY_WINDOW",
+    "lifecycle_state": "FAILED",
     "state_history": [
       {
         "from": null,
         "to": "SCHEDULED",
-        "at": "2026-12-18T05:20:38.808156+00:00",
-        "run_id": "50231313569",
+        "at": "2026-12-18T05:51:53.840315+00:00",
+        "run_id": "50235358501",
         "reason": "job initialized"
       },
       {
         "from": "SCHEDULED",
         "to": "FETCHING",
-        "at": "2026-12-18T05:20:44.932201+00:00",
-        "run_id": "50231313569",
+        "at": "2026-12-18T05:52:01.503018+00:00",
+        "run_id": "50235358501",
         "reason": "00_model_orchestrator"
       },
       {
         "from": "FETCHING",
         "to": "FETCHING",
-        "at": "2026-12-18T05:22:19.496385+00:00",
-        "run_id": "50231313569",
+        "at": "2026-12-18T05:53:43.459889+00:00",
+        "run_id": "50235358501",
         "reason": "01_source_fetch"
       },
       {
         "from": "FETCHING",
         "to": "PROCESSING",
-        "at": "2026-12-18T05:28:22.137920+00:00",
-        "run_id": "50231313569",
+        "at": "2026-12-18T05:59:43.200227+00:00",
+        "run_id": "50235358501",
         "reason": "04_fact_verification"
       },
       {
         "from": "PROCESSING",
         "to": "PROCESSING",
-        "at": "2026-12-18T05:28:34.404766+00:00",
-        "run_id": "50231313569",
+        "at": "2026-12-18T05:59:54.183821+00:00",
+        "run_id": "50235358501",
         "reason": "05_deduplication"
       },
       {
         "from": "PROCESSING",
         "to": "PROCESSING",
-        "at": "2026-12-18T05:28:34.984362+00:00",
-        "run_id": "50231313569",
+        "at": "2026-12-18T05:59:54.976009+00:00",
+        "run_id": "50235358501",
         "reason": "06_news_importance"
       },
       {
         "from": "PROCESSING",
         "to": "PROCESSING",
-        "at": "2026-12-18T05:28:36.352446+00:00",
-        "run_id": "50231313569",
+        "at": "2026-12-18T05:59:56.795733+00:00",
+        "run_id": "50235358501",
         "reason": "07_student_domain_relevance"
       },
       {
         "from": "PROCESSING",
         "to": "PROCESSING",
-        "at": "2026-12-18T05:28:51.248913+00:00",
-        "run_id": "50231313569",
+        "at": "2026-12-18T06:00:09.114096+00:00",
+        "run_id": "50235358501",
         "reason": "10_final_news_selection"
       },
       {
         "from": "PROCESSING",
         "to": "PROCESSING",
-        "at": "2026-12-18T05:29:10.447354+00:00",
-        "run_id": "50231313569",
+        "at": "2026-12-18T06:00:38.508865+00:00",
+        "run_id": "50235358501",
         "reason": "10b_article_fetch"
       },
       {
         "from": "PROCESSING",
         "to": "PROCESSING",
-        "at": "2026-12-18T05:29:11.158083+00:00",
-        "run_id": "50231313569",
+        "at": "2026-12-18T06:00:39.601945+00:00",
+        "run_id": "50235358501",
         "reason": "11_importance_memory"
       },
       {
         "from": "PROCESSING",
         "to": "EDITORIAL_QA",
-        "at": "2026-12-18T05:37:46.890304+00:00",
-        "run_id": "50231313569",
+        "at": "2026-12-18T06:05:04.789366+00:00",
+        "run_id": "50235358501",
         "reason": "12_content_editor"
       },
       {
         "from": "EDITORIAL_QA",
         "to": "MCQ_GENERATION",
-        "at": "2026-12-18T05:43:13.253185+00:00",
-        "run_id": "50231313569",
+        "at": "2026-12-18T06:13:23.167500+00:00",
+        "run_id": "50235358501",
         "reason": "16_mcq_generator"
       },
       {
         "from": "MCQ_GENERATION",
         "to": "MCQ_GENERATION",
-        "at": "2026-12-18T05:43:15.515423+00:00",
-        "run_id": "50231313569",
+        "at": "2026-12-18T06:13:25.589443+00:00",
+        "run_id": "50235358501",
         "reason": "17_mcq_validator"
       },
       {
         "from": "MCQ_GENERATION",
         "to": "MCQ_GENERATION",
-        "at": "2026-12-18T05:43:33.879932+00:00",
-        "run_id": "50231313569",
+        "at": "2026-12-18T06:13:50.879980+00:00",
+        "run_id": "50235358501",
         "reason": "17b_auto_sections"
       },
       {
         "from": "MCQ_GENERATION",
         "to": "MCQ_GENERATION",
-        "at": "2026-12-18T05:43:38.396303+00:00",
-        "run_id": "50231313569",
+        "at": "2026-12-18T06:13:57.190655+00:00",
+        "run_id": "50235358501",
         "reason": "17c_static_gk_validator"
       },
       {
         "from": "MCQ_GENERATION",
         "to": "PDF_RENDERING",
-        "at": "2026-12-18T05:44:34.684720+00:00",
-        "run_id": "50231313569",
+        "at": "2026-12-18T06:15:19.189813+00:00",
+        "run_id": "50235358501",
         "reason": "18_pdf_design"
       },
       {
         "from": "PDF_RENDERING",
-        "to": "PDF_RENDERING",
-        "at": "2026-12-18T05:45:11.389347+00:00",
-        "run_id": "50231313569",
-        "reason": "18_pdf_design"
+        "to": "EDITORIAL_QA",
+        "at": "2026-12-18T06:17:39.799807+00:00",
+        "run_id": "50235358501",
+        "reason": "12_content_editor"
       },
       {
-        "from": "PDF_RENDERING",
+        "from": "EDITORIAL_QA",
+        "to": "MCQ_GENERATION",
+        "at": "2026-12-18T06:28:14.598489+00:00",
+        "run_id": "50235358501",
+        "reason": "16_mcq_generator"
+      },
+      {
+        "from": "MCQ_GENERATION",
+        "to": "MCQ_GENERATION",
+        "at": "2026-12-18T06:28:17.028248+00:00",
+        "run_id": "50235358501",
+        "reason": "17_mcq_validator"
+      },
+      {
+        "from": "MCQ_GENERATION",
+        "to": "MCQ_GENERATION",
+        "at": "2026-12-18T06:30:00.321500+00:00",
+        "run_id": "50235358501",
+        "reason": "17c_static_gk_validator"
+      },
+      {
+        "from": "MCQ_GENERATION",
         "to": "PDF_RENDERING",
-        "at": "2026-12-18T05:45:45.925477+00:00",
-        "run_id": "50231313569",
+        "at": "2026-12-18T06:31:24.604051+00:00",
+        "run_id": "50235358501",
         "reason": "18_pdf_design"
       },
       {
         "from": "PDF_RENDERING",
         "to": "FAILED",
-        "at": "2026-12-18T05:45:47.890484+00:00",
-        "run_id": "50231313569",
+        "at": "2026-12-18T06:31:27.462483+00:00",
+        "run_id": "50235358501",
         "reason": "failed"
-      },
-      {
-        "from": "FAILED",
-        "to": "MISSED_DELIVERY_WINDOW",
-        "at": "2026-12-18T05:49:49.646988+00:00",
-        "run_id": "50235161001",
-        "reason": "missed 06:00-07:00 IST delivery window"
       }
     ],
     "run_attempts": 1,
@@ -4825,15 +4839,12 @@
       "end": "2026-12-18T06:00:00+05:30"
     },
     "github_run_id": "50235358501",
-    "status": "running",
-    "updated_at": "2026-12-18T05:51:47.289353+00:00",
+    "status": "failed",
+    "updated_at": "2026-12-18T06:31:34.070798+00:00",
     "last_success_stage": "18_pdf_design",
-    "last_error": "19_pdf_qa: failed after 1 attempt(s): ari:      25832 (30.8%)\nFonts:           6 (AAAAAA+Mukta-Bold, AAAAAA+Mukta-Regular, AAAAAA+Poppins-Bold...)\nMCQs:            23\nAnswer markers:  23\nDuplicate Qs:    0\nDistinct stems:  18 (6-word prefixes)\nURLs:            0\nImages:          483\nBlank pages:     none\nSubstantive pgs: 66 (min page chars 259)\nNear-empty pgs:  [50]\n\n--- Issues ---\n  [WARN] [near_empty_pages] 1 near-empty/heading-only page(s): [50]\n  [ERROR] [scraping_artifact_leakage] PDF contains raw scraping/portal/wire dateline artifact\n  [WARN] [edition_story_shortfall] Edition has 17/18 selected-story slots filled\n  [INFO] [few_photos] 8 real news photos (target 10)\n========================================================================\n\n2026-12-18 05:45:47 | ERROR    | agent.19_pdf_qa | ✘ PDF QA failed — DO NOT publish; 19_pdf_qa reported passed=False",
+    "last_error": "19_pdf_qa: failed after 1 attempt(s): one\nSubstantive pgs: 65 (min page chars 315)\nNear-empty pgs:  [3, 41, 68]\n\n--- Issues ---\n  [WARN] [near_empty_pages] 3 near-empty/heading-only page(s): [3, 41, 68]\n  [ERROR] [truncated_dangling_sentence] PDF contains truncated sentence ending mid-thought: 'के लिए…'\n  [WARN] [edition_story_shortfall] Edition has 17/18 selected-story slots filled\n  [INFO] [few_photos] 8 real news photos (target 10)\n  [WARN] [mcq_stem_monotony] 8 of 26 questions (31%) share the stem 'which organisation is associated with the'; 16 distinct 6-word stems; next: 'which state union territory is associated' x3, 'consider the following statements i cabinet' x2\n========================================================================\n\n2026-12-18 06:31:27 | ERROR    | agent.19_pdf_qa | ✘ PDF QA failed — DO NOT publish; 19_pdf_qa reported passed=False",
     "failed_stage": "19_pdf_qa",
-    "checkpoint_run_id": "50231313569",
-    "checkpoint_artifact_id": "17198624553",
-    "missed_delivery_window": true,
-    "missed_delivery_at": "2026-12-18T05:49:49.646988+00:00",
-    "error": "missed 06:00-07:00 IST delivery window"
+    "checkpoint_run_id": "50235358501",
+    "checkpoint_artifact_id": "17201043021"
   }
 }
