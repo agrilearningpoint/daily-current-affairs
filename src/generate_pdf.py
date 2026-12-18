@@ -1631,7 +1631,7 @@ def _photo_credit(it: Dict[str, Any]) -> str:
     src = it.get("source") if isinstance(it.get("source"), dict) else {}
     name = _clean_text_for_display(it.get("image_credit") or src.get("name") or it.get("source_name") or "")
     name = re.sub(r"https?://\S+", "", name).strip(" -|")
-    if not name:
+    if not name or re.fullmatch(r"(?:photo|image|graphic|credit)\s*[:.\-–—\s]*", name, re.I):
         return ""
     return name if _CREDIT_PREFIX_RE.match(name) else f"Image: {name}"
 
