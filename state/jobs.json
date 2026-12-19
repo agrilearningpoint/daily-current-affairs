@@ -4865,8 +4865,8 @@
       "start": "2026-12-18T06:00:00+05:30",
       "end": "2026-12-19T04:32:27.990126+05:30"
     },
-    "github_run_id": "50405992683",
-    "status": "failed",
+    "github_run_id": "50455663090",
+    "status": "running",
     "lifecycle_state": "MISSED_DELIVERY_WINDOW",
     "state_history": [
       {
@@ -5010,7 +5010,7 @@
         "reason": "missed 06:00-07:00 IST delivery window"
       }
     ],
-    "updated_at": "2026-12-19T05:39:28.511660+00:00",
+    "updated_at": "2026-12-19T06:42:50.182143+00:00",
     "started_at": "2026-12-18T23:02:32.609961+00:00",
     "artifacts": {
       "data/raw/daily_2026-12-19.json": {
