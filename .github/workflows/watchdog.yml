@@ -4,7 +4,8 @@ name: Watchdog
 # checks for stalled/FAILED_FINAL jobs with retry cooldowns to prevent storms.
 on:
   schedule:
-    - cron: '0 */2 * * *'
+    - cron: '17 */2 * * *'
+    - cron: '47 0 * * *'   # 06:17 IST — Post-06:00 delivery health check
   workflow_dispatch: {}
 
 # Shared with daily/weekly/monthly — watchdog also commits state (recovery plan
@@ -26,7 +27,9 @@ jobs:
         with: { persist-credentials: true }
 
       - uses: actions/setup-python@v5
-        with: { python-version: '3.11' }
+        with:
+          python-version: '3.11'
+          cache: pip
 
       - run: pip install requests pytz
 
@@ -41,6 +44,7 @@ jobs:
           ALP_WATCHDOG_ACK: ${{ vars.WATCHDOG_ACK_JOBS }}
           ALP_WATCHDOG_CHECK_MISSING: "1"
           ALP_WATCHDOG_RETRY_COOLDOWN_MINUTES: "30"
+          ALP_WATCHDOG_PUBLISH_GRACE_MINUTES: "20"
           TZ: Asia/Kolkata
         run: |
           git config user.name "AgriLearningPointBot"

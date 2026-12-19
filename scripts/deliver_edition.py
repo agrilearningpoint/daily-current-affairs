@@ -172,7 +172,9 @@ def deliver_edition(edition_date: str | None = None, *, now: datetime | None = N
             log(f"delivery skipped for '{job_id}': before 06:00:00 IST delivery window")
             return 0
         # At or after 07:00:00 IST (including any next-day delayed runner): block & mark terminal MISSED_DELIVERY_WINDOW
-        msg = f"missed 06:00-07:00 IST delivery window for '{job_id}' (at/after 07:00:00 IST)"
+        nb = os.getenv("ALP_PUBLISH_NOT_BEFORE", "06:00")
+        na = os.getenv("ALP_PUBLISH_NOT_AFTER", "07:00")
+        msg = f"missed {nb}-{na} IST delivery window for '{job_id}' (at/after {na}:00 IST)"
         log_err(f"delivery blocked: {msg}")
         with file_lock(JOBS_STATE_PATH.parent / "locks" / "state.lock"):
             st = load_jobs_state(strict=False)

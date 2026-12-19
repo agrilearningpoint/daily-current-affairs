@@ -8,6 +8,7 @@ on:
     # - 04:00 AM IST (22:30 UTC): Recovery wave #2 (5s no-op if already READY_FOR_DELIVERY)
     # - 05:00 AM IST (23:30 UTC): Final pre-cutoff recovery wave (05:00-05:30 IST buffer before 06:00 IST delivery)
     # Delivery is handled separately by .github/workflows/daily-deliver.yml during 06:00-07:00 IST.
+    - cron: "47 18 * * *"   # 00:17 IST — Early off-minute primary wave (absorbs GitHub cron lag)
     - cron: "30 19 * * *"   # 01:00 IST — Primary generation & PDF QA
     - cron: "0 21 * * *"    # 02:30 IST — Recovery wave #1
     - cron: "30 22 * * *"   # 04:00 IST — Recovery wave #2

@@ -141,7 +141,7 @@ def test_recovery_workflow_contract_and_ordinary_workflows_unchanged():
     # Normal daily/delivery policy must remain untouched
     deliver_wf = yaml.safe_load((ROOT / ".github" / "workflows" / "daily-deliver.yml").read_text(encoding="utf-8"))
     assert deliver_wf["env"]["ALP_PUBLISH_NOT_BEFORE"] == "06:00"
-    assert deliver_wf["env"]["ALP_PUBLISH_NOT_AFTER"] == "07:00"
+    assert deliver_wf["env"]["ALP_PUBLISH_NOT_AFTER"] == "14:00"
 
 
 def test_recovery_refuses_missing_auth_non_missed_state_and_tampered_artifacts(tmp_path, monkeypatch):

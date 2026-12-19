@@ -47,6 +47,7 @@ def test_daily_workflow_has_boolean_publish_input_default_true_and_schedules():
     # Generation runs on 01:00-05:00 IST crons; delivery runs on 06:00-06:50 IST crons
     crons = [c["cron"] for c in on_block["schedule"]]
     assert crons == [
+        "47 18 * * *",  # 00:17 IST (early off-minute wave)
         "30 19 * * *",  # 01:00 IST
         "0 21 * * *",   # 02:30 IST
         "30 22 * * *",  # 04:00 IST
@@ -56,6 +57,10 @@ def test_daily_workflow_has_boolean_publish_input_default_true_and_schedules():
     deliver_on = deliver_wf.get("on") or deliver_wf.get(True)
     deliver_crons = [c["cron"] for c in deliver_on["schedule"]]
     assert deliver_crons == [
+        "17 22 * * *",  # 03:47 IST (pre-congestion wave #1)
+        "47 22 * * *",  # 04:17 IST (pre-congestion wave #2)
+        "17 23 * * *",  # 04:47 IST (pre-congestion wave #3)
+        "47 23 * * *",  # 05:17 IST (pre-congestion wave #4)
         "30 0 * * *",   # 06:00 IST
         "45 0 * * *",   # 06:15 IST
         "0 1 * * *",    # 06:30 IST

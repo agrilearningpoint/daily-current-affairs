@@ -1022,12 +1022,13 @@ def watchdog(stuck_hours: float | None = None) -> int:
             continue
         elif status == "awaiting_publish":
             # Parked by the publish gate; flag it only if no publish-window run
-            # picked it up within 90 minutes of the gate opening.
+            # picked it up within ALP_WATCHDOG_PUBLISH_GRACE_MINUTES (default 90m).
+            pub_grace_min = float(os.getenv("ALP_WATCHDOG_PUBLISH_GRACE_MINUTES", "90") or 90)
             try:
                 gate = datetime.fromisoformat(str(entry.get("publish_not_before", "")))
                 if gate.tzinfo is None:
                     gate = gate.replace(tzinfo=timezone.utc)
-                if now > gate + timedelta(minutes=90):
+                if now > gate + timedelta(minutes=pub_grace_min):
                     stuck.append(jid)
             except (ValueError, TypeError):
                 if age_h > (RUNNING_STUCK_HOURS if stuck_hours is None else stuck_hours):
@@ -1083,6 +1084,11 @@ def watchdog(stuck_hours: float | None = None) -> int:
         if max_recovery < 1:
             raise ValueError("recovery budget must be positive")
         cooldown_min = float(os.getenv("ALP_WATCHDOG_RETRY_COOLDOWN_MINUTES", "0") or 0)
+        latest_success_daily = max(
+            (jid.split("_", 1)[1] for jid, ej in state.items()
+             if jid.startswith("daily_") and ej.get("status") == "success" and len(jid) == 16),
+            default="",
+        )
         actions = []
         resolved = []
         for job in candidates:
@@ -1095,6 +1101,18 @@ def watchdog(stuck_hours: float | None = None) -> int:
                 continue
             attempts = int(entry_j.get("run_attempts", 0))
             if job in uncertain or attempts >= max_recovery or entry_j.get("recovery_blocked"):
+                # Auto-resolve historical exhausted daily failures once a strictly newer
+                # daily edition has been delivered (never bypass uncertain/recovery_blocked).
+                if (
+                    job not in uncertain
+                    and not entry_j.get("recovery_blocked")
+                    and job.startswith("daily_")
+                    and len(job) == 16
+                    and latest_success_daily
+                    and job.split("_", 1)[1] < latest_success_daily
+                ):
+                    resolved.append({"job_id": job, "reason": f"superseded by delivered daily_{latest_success_daily}"})
+                    continue
                 manual.append({"job_id": job, "reason": entry_j.get("recovery_blocked") or ("publication outcome uncertain" if job in uncertain else "recovery budget exhausted")})
             else:
                 if cooldown_min > 0 and job in failed:
@@ -1108,6 +1126,16 @@ def watchdog(stuck_hours: float | None = None) -> int:
                             continue
                     except (ValueError, TypeError):
                         pass
+                if (
+                    job in stuck
+                    and job.startswith("daily_")
+                    and entry_j.get("status") == "awaiting_publish"
+                    and entry_j.get("lifecycle_state") == "READY_FOR_DELIVERY"
+                    and not entry_j.get("missed_delivery_window")
+                    and entry_j.get("publish_hold") != "review"
+                ):
+                    actions.append({"job_id": job, "action": "deliver", "reason": "overdue READY_FOR_DELIVERY"})
+                    continue
                 act = {"job_id": job, "action": "retry"}
                 if job in missing_expected:
                     act["reason"] = "missed scheduled edition window"
