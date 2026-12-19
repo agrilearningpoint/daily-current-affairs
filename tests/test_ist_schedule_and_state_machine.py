@@ -259,19 +259,59 @@ def test_workflow_ist_schedule_and_separated_delivery_contracts():
     # Note PyYAML parses unquoted `on:` as boolean True
     daily_on = daily_wf.get("on", daily_wf.get(True))
     daily_crons = [c["cron"] for c in daily_on["schedule"]]
-    assert daily_crons[0] == "30 19 * * *"  # 01:00 IST
+    assert "47 18 * * *" in daily_crons     # 00:17 IST early wave
+    assert "30 19 * * *" in daily_crons     # 01:00 IST
     assert "30 23 * * *" in daily_crons    # 05:00 IST pre-cutoff wave
     assert daily_wf["concurrency"]["cancel-in-progress"] is False
 
     deliver_on = deliver_wf.get("on", deliver_wf.get(True))
     deliver_crons = [c["cron"] for c in deliver_on["schedule"]]
-    assert deliver_crons[0] == "30 0 * * *"  # 06:00 IST
+    assert "17 22 * * *" in deliver_crons    # 03:47 IST pre-congestion wave
+    assert "30 0 * * *" in deliver_crons     # 06:00 IST
     assert "20 1 * * *" in deliver_crons     # 06:50 IST
     assert deliver_wf["env"]["ALP_PUBLISH_NOT_BEFORE"] == "06:00"
-    assert deliver_wf["env"]["ALP_PUBLISH_NOT_AFTER"] == "07:00"
+    assert deliver_wf["env"]["ALP_PUBLISH_NOT_AFTER"] == "14:00"
     assert deliver_wf["concurrency"]["cancel-in-progress"] is False
     # Delivery workflow must remain lightweight (no apt-get HarfBuzz install) and enforce 07:00 cutoff
     deliver_steps_text = json.dumps(deliver_wf["jobs"]["deliver-daily"]["steps"])
     assert "apt-get" not in deliver_steps_text
     assert "deliver_edition.py" in deliver_steps_text
     assert "MISSED_DELIVERY_WINDOW" in deliver_steps_text
+
+
+def test_watchdog_dispatches_deliver_for_overdue_ready_edition_and_resolves_superseded(tmp_path, monkeypatch):
+    from scripts import recover_jobs as rj
+
+    monkeypatch.setattr(main, "ROOT", tmp_path)
+    monkeypatch.setattr(main, "JOBS_STATE_PATH", tmp_path / "state" / "jobs.json")
+    (tmp_path / "state" / "locks").mkdir(parents=True)
+    now = datetime.now(timezone.utc)
+    main.save_jobs_state({
+        "daily_2026-12-15": {
+            "status": "failed",
+            "run_attempts": 6,
+            "updated_at": now.isoformat(),
+        },
+        "daily_2026-12-18": {
+            "status": "success",
+            "lifecycle_state": "DELIVERED",
+            "updated_at": (now - timedelta(days=1)).isoformat(),
+        },
+        "daily_2026-12-19": {
+            "status": "awaiting_publish",
+            "lifecycle_state": "READY_FOR_DELIVERY",
+            "publish_not_before": (now - timedelta(minutes=25)).isoformat(),
+            "updated_at": now.isoformat(),
+            "run_attempts": 1,
+        },
+    })
+    monkeypatch.setenv("ALP_WATCHDOG_CHECK_MISSING", "0")
+    monkeypatch.setenv("ALP_WATCHDOG_PUBLISH_GRACE_MINUTES", "20")
+    rc = main.watchdog()
+    assert rc == 1
+    plan = json.loads((tmp_path / "recovery_plan.json").read_text(encoding="utf-8"))
+    assert plan["manual_attention"] == []
+    assert any(r["job_id"] == "daily_2026-12-15" and "superseded" in r["reason"] for r in plan["resolved"])
+    assert plan["actions"] == [{"job_id": "daily_2026-12-19", "action": "deliver", "reason": "overdue READY_FOR_DELIVERY"}]
+    assert rj.recovery_actions(plan) == [("deliver", "daily_2026-12-19")]
+    assert rj.recovery_jobs(plan) == ["daily_2026-12-19"]

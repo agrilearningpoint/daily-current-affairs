@@ -2,13 +2,19 @@ name: Daily Telegram Delivery
 
 on:
   schedule:
-    # Separated Delivery Window (Asia/Kolkata: 06:00-07:00 IST):
-    # - Generation runs separately in daily.yml (01:00-05:30 IST) and parks as READY_FOR_DELIVERY.
-    # - This workflow only verifies SHA-256 release approval and sends/pins the finished PDF.
+    # Separated Delivery Window (Asia/Kolkata: 06:00-14:00 IST same-day safety net):
+    # - Generation runs separately in daily.yml (00:17-05:00 IST) and parks as READY_FOR_DELIVERY.
+    # - Earlier off-minute crons absorb GitHub Actions 2-5h UTC-midnight scheduler lag.
+    # - If a runner arrives in [05:25, 06:00) IST with READY_FOR_DELIVERY, it waits cleanly
+    #   until 06:00:05 IST and delivers right on time.
+    - cron: "17 22 * * *"   # 03:47 IST — Pre-congestion wave #1 (absorbs ~2h GitHub lag)
+    - cron: "47 22 * * *"   # 04:17 IST — Pre-congestion wave #2
+    - cron: "17 23 * * *"   # 04:47 IST — Pre-congestion wave #3
+    - cron: "47 23 * * *"   # 05:17 IST — Pre-congestion wave #4
     - cron: "30 0 * * *"    # 06:00 IST — Primary delivery trigger
     - cron: "45 0 * * *"    # 06:15 IST — Delivery retry #1
     - cron: "0 1 * * *"     # 06:30 IST — Delivery retry #2
-    - cron: "20 1 * * *"    # 06:50 IST — Final delivery window catch-up
+    - cron: "20 1 * * *"    # 06:50 IST — Final morning catch-up
   workflow_dispatch:
     inputs:
       date:
@@ -37,13 +43,14 @@ permissions:
 env:
   PYTHON_VERSION: "3.11"
   ALP_PUBLISH_NOT_BEFORE: "06:00"
-  ALP_PUBLISH_NOT_AFTER: "07:00"
+  ALP_PUBLISH_NOT_AFTER: "14:00"
+  ALP_DELIVERY_WAIT_MAX_SECONDS: "2100"
 
 jobs:
   deliver-daily:
     name: Deliver Daily Edition
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 45
 
     steps:
       - name: Checkout repository
@@ -57,7 +64,7 @@ jobs:
           git fetch --depth=1 origin "${{ github.ref_name }}"
           git checkout FETCH_HEAD -- state/ || echo "state refresh skipped"
 
-      - name: Check delivery readiness & 06:00-07:00 IST window
+      - name: Check delivery readiness & IST delivery window
         id: gate
         env:
           REQUESTED_DATE: ${{ github.event.inputs.date }}
@@ -66,10 +73,20 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
         run: |
           python3 - <<'PY'
-          import json, os
+          import json, os, time
           from datetime import datetime, date, time as dt_time
           from pathlib import Path
           from zoneinfo import ZoneInfo
+
+          def _parse_hhmm(raw, default):
+              val = (raw or "").strip()
+              if not val:
+                  return dt_time(*default)
+              try:
+                  hh, mm = val.split(":", 1)
+                  return dt_time(int(hh), int(mm))
+              except (ValueError, TypeError):
+                  return dt_time(*default)
 
           IST = ZoneInfo("Asia/Kolkata")
           now_ist = datetime.now(IST)
@@ -90,15 +107,43 @@ jobs:
               isinstance(r, dict) and r.get("job_id") == job_id and r.get("status") == "success"
               for r in (records.values() if isinstance(records, dict) else records))
 
-          gate_start = datetime.combine(ed_day, dt_time(6, 0), tzinfo=IST)
-          gate_end = datetime.combine(ed_day, dt_time(7, 0), tzinfo=IST)
-          before_window = now_ist < gate_start
-          after_window = now_ist >= gate_end
+          not_before_str = os.environ.get("ALP_PUBLISH_NOT_BEFORE", "06:00")
+          not_after_str = os.environ.get("ALP_PUBLISH_NOT_AFTER", "14:00")
+          gate_start = datetime.combine(ed_day, _parse_hhmm(not_before_str, (6, 0)), tzinfo=IST)
+          gate_end = datetime.combine(ed_day, _parse_hhmm(not_after_str, (14, 0)), tzinfo=IST)
+          wait_max_secs = int(os.environ.get("ALP_DELIVERY_WAIT_MAX_SECONDS", "2100") or "0")
+
           manual_publish = os.environ.get("EVENT_NAME") == "workflow_dispatch" and os.environ.get("PUBLISH_INPUT") == "true"
           manual_blocked = bool(job.get("recovery_blocked")) or job.get("lifecycle_state") == "MANUAL_REVIEW_REQUIRED"
           prior_missed = bool(job.get("missed_delivery_window")) or job.get("lifecycle_state") == "MISSED_DELIVERY_WINDOW"
           review_hold = job.get("publish_hold") == "review" and not manual_publish
           allow_rev = os.environ.get("REVISION_REQUEST") == "true"
+          ready_for_delivery = (
+              job.get("status") == "awaiting_publish"
+              and run_id.isdigit()
+              and (job.get("lifecycle_state") == "READY_FOR_DELIVERY" or bool(job.get("publish_not_before")))
+          )
+
+          # Punctual delivery: if an early cron lands within wait_max_secs of 06:00 IST and the
+          # edition is already READY_FOR_DELIVERY, sleep until 06:00:05 IST and deliver on time.
+          if (
+              now_ist < gate_start
+              and ready_for_delivery
+              and not (published and not allow_rev)
+              and not manual_blocked
+              and not review_hold
+              and not (prior_missed and not allow_rev)
+              and not (os.environ.get("EVENT_NAME") == "workflow_dispatch" and not manual_publish)
+          ):
+              wait_secs = (gate_start - now_ist).total_seconds()
+              if 0 < wait_secs <= wait_max_secs:
+                  sleep_for = int(wait_secs) + 5
+                  print(f"{job_id} READY_FOR_DELIVERY {int(wait_secs)}s before {not_before_str} IST; waiting {sleep_for}s for punctual delivery...", flush=True)
+                  time.sleep(sleep_for)
+                  now_ist = datetime.now(IST)
+
+          before_window = now_ist < gate_start
+          after_window = now_ist >= gate_end
 
           skip = False
           alert_missing = False
@@ -110,13 +155,13 @@ jobs:
           elif after_window:
               skip = True
               missed_window = not prior_missed
-              reason = f"{job_id} blocked at/after 07:00 IST cutoff (now={now_ist.isoformat()}); MISSED_DELIVERY_WINDOW"
+              reason = f"{job_id} blocked at/after {not_after_str} IST cutoff (now={now_ist.isoformat()}); MISSED_DELIVERY_WINDOW"
           elif prior_missed and not allow_rev:
               skip = True
               reason = f"{job_id} already marked MISSED_DELIVERY_WINDOW; no automatic late/next-day delivery"
           elif before_window:
               skip = True
-              reason = f"{job_id} blocked before 06:00 IST delivery window (now={now_ist.isoformat()})"
+              reason = f"{job_id} blocked before {not_before_str} IST delivery window (now={now_ist.isoformat()})"
           elif manual_blocked:
               skip = True
               reason = f"{job_id} requires manual review; refusing auto-delivery"
@@ -151,7 +196,7 @@ jobs:
         if: steps.gate.outputs.skip != 'true' || steps.gate.outputs.alert_missing == 'true' || steps.gate.outputs.missed_window == 'true'
         run: python -m pip install --upgrade pip && pip install requests
 
-      - name: Record MISSED_DELIVERY_WINDOW if runner arrived at/after 07:00 IST
+      - name: Record MISSED_DELIVERY_WINDOW if runner arrived after delivery cutoff
         if: steps.gate.outputs.missed_window == 'true'
         env:
           STATE_BRANCH: ${{ github.ref_name }}
@@ -171,7 +216,7 @@ jobs:
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          python scripts/sync_state.py --branch "$STATE_BRANCH" --message "state: missed delivery window (07:00 IST cutoff)"
+          python scripts/sync_state.py --branch "$STATE_BRANCH" --message "state: missed delivery window (cutoff passed)"
 
       - name: Alert admin if READY_FOR_DELIVERY edition is missing at 06:00 IST
         if: steps.gate.outputs.alert_missing == 'true'
