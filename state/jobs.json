@@ -4866,8 +4866,8 @@
       "end": "2026-12-19T04:32:27.990126+05:30"
     },
     "github_run_id": "50405992683",
-    "status": "awaiting_publish",
-    "lifecycle_state": "READY_FOR_DELIVERY",
+    "status": "failed",
+    "lifecycle_state": "MISSED_DELIVERY_WINDOW",
     "state_history": [
       {
         "from": "FETCHING",
@@ -5001,9 +5001,16 @@
         "at": "2026-12-18T23:23:03.867103+00:00",
         "run_id": "50405992683",
         "reason": "awaiting_publish_window:2026-12-19T06:00:00+05:30"
+      },
+      {
+        "from": "READY_FOR_DELIVERY",
+        "to": "MISSED_DELIVERY_WINDOW",
+        "at": "2026-12-19T05:39:28.511660+00:00",
+        "run_id": "50449989312",
+        "reason": "missed 06:00-07:00 IST delivery window"
       }
     ],
-    "updated_at": "2026-12-18T23:23:06.770566+00:00",
+    "updated_at": "2026-12-19T05:39:28.511660+00:00",
     "started_at": "2026-12-18T23:02:32.609961+00:00",
     "artifacts": {
       "data/raw/daily_2026-12-19.json": {
@@ -5051,6 +5058,9 @@
     "pdf_sha256": "8e7dac646927bce631253199e3a637339edb8e3795c29042e3aa8019044b8415",
     "publish_not_before": "2026-12-19T06:00:00+05:30",
     "checkpoint_run_id": "50405992683",
-    "checkpoint_artifact_id": "17277156329"
+    "checkpoint_artifact_id": "17277156329",
+    "missed_delivery_window": true,
+    "missed_delivery_at": "2026-12-19T05:39:28.511660+00:00",
+    "error": "missed 06:00-07:00 IST delivery window"
   }
 }
