@@ -5094,5 +5094,31 @@
     "missed_delivery_window": true,
     "missed_delivery_at": "2026-12-19T05:39:28.511660+00:00",
     "error": "missed 06:00-07:00 IST delivery window"
+  },
+  "daily_2026-12-20": {
+    "run_attempts": 0,
+    "job_id": "daily_2026-12-20",
+    "job_type": "daily",
+    "job_date": "2026-12-20",
+    "dry_run": false,
+    "deterministic_run_id": "daily_2026-12-20--a0--4bc9da0b43fb",
+    "deterministic_artifact_id": "art-daily_2026-12-20-pending",
+    "window": {
+      "start": "2026-12-19T04:32:27.990126+05:30",
+      "end": "2026-12-20T03:13:07.937748+05:30"
+    },
+    "github_run_id": "50543374482",
+    "status": "running",
+    "lifecycle_state": "FETCHING",
+    "state_history": [
+      {
+        "from": "FETCHING",
+        "to": "FETCHING",
+        "at": "2026-12-19T21:43:07.943887+00:00",
+        "run_id": "50543374482",
+        "reason": "running"
+      }
+    ],
+    "updated_at": "2026-12-19T21:43:07.943818+00:00"
   }
 }
