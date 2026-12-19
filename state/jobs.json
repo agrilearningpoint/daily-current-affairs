@@ -4854,20 +4854,20 @@
     "checkpoint_artifact_id": "17210354512"
   },
   "daily_2026-12-19": {
-    "run_attempts": 1,
+    "run_attempts": 2,
     "job_id": "daily_2026-12-19",
     "job_type": "daily",
     "job_date": "2026-12-19",
     "dry_run": false,
-    "deterministic_run_id": "daily_2026-12-19--a1--162a2e296ce2",
+    "deterministic_run_id": "daily_2026-12-19--a2--ca43e223e7d5",
     "deterministic_artifact_id": "art-daily_2026-12-19-8e7dac646927",
     "window": {
       "start": "2026-12-18T06:00:00+05:30",
       "end": "2026-12-19T04:32:27.990126+05:30"
     },
     "github_run_id": "50455663090",
-    "status": "running",
-    "lifecycle_state": "MISSED_DELIVERY_WINDOW",
+    "status": "success",
+    "lifecycle_state": "DELIVERED",
     "state_history": [
       {
         "from": "FETCHING",
@@ -5008,9 +5008,37 @@
         "at": "2026-12-19T05:39:28.511660+00:00",
         "run_id": "50449989312",
         "reason": "missed 06:00-07:00 IST delivery window"
+      },
+      {
+        "from": "MISSED_DELIVERY_WINDOW",
+        "to": "DELIVERING",
+        "at": "2026-12-19T06:43:00.624393+00:00",
+        "run_id": "50455663090",
+        "reason": "22_telegram_publisher"
+      },
+      {
+        "from": "DELIVERING",
+        "to": "DELIVERING",
+        "at": "2026-12-19T06:43:02.413434+00:00",
+        "run_id": "50455663090",
+        "reason": "23_telegram_pin_verifier"
+      },
+      {
+        "from": "DELIVERING",
+        "to": "DELIVERED",
+        "at": "2026-12-19T06:43:02.560214+00:00",
+        "run_id": "50455663090",
+        "reason": "24_final_health_audit"
+      },
+      {
+        "from": "DELIVERED",
+        "to": "DELIVERED",
+        "at": "2026-12-19T06:43:02.566787+00:00",
+        "run_id": "50455663090",
+        "reason": "success"
       }
     ],
-    "updated_at": "2026-12-19T06:42:50.182143+00:00",
+    "updated_at": "2026-12-19T06:43:06.598963+00:00",
     "started_at": "2026-12-18T23:02:32.609961+00:00",
     "artifacts": {
       "data/raw/daily_2026-12-19.json": {
@@ -5052,13 +5080,17 @@
       "logs/qa/daily_2026-12-19_qa.json": {
         "stage": "19_pdf_qa",
         "sha256": "4530ddb845bcbf58c044aa912dc0afcd78bdaf53688666b3ec7b6e839d9d1b88"
+      },
+      "logs/qa/daily_2026-12-19_health.json": {
+        "stage": "24_final_health_audit",
+        "sha256": "5fdb132e49c0af298f420eaebe4b014bc0c89b245670549bed8967fd1c790b56"
       }
     },
-    "last_success_stage": "19_pdf_qa",
+    "last_success_stage": "24_final_health_audit",
     "pdf_sha256": "8e7dac646927bce631253199e3a637339edb8e3795c29042e3aa8019044b8415",
     "publish_not_before": "2026-12-19T06:00:00+05:30",
-    "checkpoint_run_id": "50405992683",
-    "checkpoint_artifact_id": "17277156329",
+    "checkpoint_run_id": "50455663090",
+    "checkpoint_artifact_id": "17296304157",
     "missed_delivery_window": true,
     "missed_delivery_at": "2026-12-19T05:39:28.511660+00:00",
     "error": "missed 06:00-07:00 IST delivery window"
