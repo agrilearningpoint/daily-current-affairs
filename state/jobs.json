@@ -5347,8 +5347,8 @@
       "start": "2026-12-14T00:00:00+05:30",
       "end": "2026-12-20T23:59:59.999999+05:30"
     },
-    "github_run_id": "50584157791",
-    "status": "failed",
+    "github_run_id": "50585496989",
+    "status": "running",
     "lifecycle_state": "FAILED",
     "state_history": [
       {
@@ -5464,7 +5464,7 @@
         "reason": "failed"
       }
     ],
-    "updated_at": "2026-12-20T05:10:17.123953+00:00",
+    "updated_at": "2026-12-20T05:22:05.631122+00:00",
     "started_at": "2026-12-20T05:07:03.351608+00:00",
     "artifacts": {
       "data/selected/weekly_2026-12-20.json": {
