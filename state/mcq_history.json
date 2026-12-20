@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-20T03:29:24.800693+05:30",
+  "updated": "2026-12-20T10:52:18.364839+05:30",
   "questions": {
     "whichministryorganisationisresponsibleforimplementingvisitof": {
       "count": 2,
@@ -9437,175 +9437,175 @@
       "last_seen": "2026-12-20",
       "type": "org-pool",
       "q": "Consider the following statements: (I) India's space programme made significant strides in 2026 across satelli",
-      "published": false
+      "published": true
     },
     "whichindianelectronicssecuritybrandreceivedtheindiasmosttrustedbrandawardattheindianbrandleadershipconclave2026": {
       "count": 1,
       "last_seen": "2026-12-20",
       "type": "llm-schema",
       "q": "Which Indian electronics‑security brand received the 'India's Most Trusted Brand Award' at the Indian Brand & ",
-      "published": false
+      "published": true
     },
     "withreferencetothedevelopmentcppluswinsindiasmosttrustedbrandawardattheindianbrandleadershipconclave2026bythebrandwhichofthefollowingiscorrectlymatchedastheassociatedentityvalue": {
       "count": 1,
       "last_seen": "2026-12-20",
       "type": "place-state",
       "q": "With reference to the development 'CP PLUS Wins India's Most Trusted Brand Award at the Indian Brand & Leaders",
-      "published": false
+      "published": true
     },
     "whichorganisationisassociatedwiththenewsgovernorcallsforfirmandforcefulresponsetoinflationmpcminutesreveal51votefor50bpshike": {
       "count": 1,
       "last_seen": "2026-12-20",
       "type": "org-pool",
       "q": "Which organisation is associated with the news \"Governor calls for ‘firm and forceful’ response to inflation; ",
-      "published": false
+      "published": true
     },
     "whatisthetotalfinancialoutlayallocatedforthesemicon20scheme": {
       "count": 1,
       "last_seen": "2026-12-20",
       "type": "llm-schema",
       "q": "What is the total financial outlay allocated for the Semicon 2.0 scheme?",
-      "published": false
+      "published": true
     },
     "whichorganisationisassociatedwiththenewsdesignedinindiaownedbyindiabuiltfortheworldunionministerashwinivaishnawlaunchesdesign": {
       "count": 1,
       "last_seen": "2026-12-20",
       "type": "org-pool",
       "q": "Which organisation is associated with the news \"Designed in India, Owned by India, Built for the World: Union ",
-      "published": false
+      "published": true
     },
     "the29thsiessrichandrasekarendrasaraswathinationaleminenceawardceremonywheretheimportanceofcombiningtechnologicallearningwithspiritualvalueswasdiscussedwashostedinwhichofthefollowingcities": {
       "count": 1,
       "last_seen": "2026-12-20",
       "type": "llm-schema",
       "q": "The 29th SIES Sri Chandrasekarendra Saraswathi National Eminence Award ceremony, where the importance of combi",
-      "published": false
+      "published": true
     },
     "whichstateunionterritoryisassociatedwiththefollowingdevelopmentindiaschipdesignplaygetsa24000crwarchest": {
       "count": 1,
       "last_seen": "2026-12-20",
       "type": "place-state",
       "q": "Which State / Union Territory is associated with the following development: \"India’s chip design play gets a ₹",
-      "published": false
+      "published": true
     },
     "whichorganisationisassociatedwiththenewsindiaschipdesignplaygetsa24000crwarchest": {
       "count": 1,
       "last_seen": "2026-12-20",
       "type": "org-pool",
       "q": "Which organisation is associated with the news \"India’s chip design play gets a ₹24,000-cr war chest\"?",
-      "published": false
+      "published": true
     },
     "atthe55thannualconferenceisncon2026heldinkochithepresidentialmedalwasawardedtothefoundertrusteeofthetankerfoundationwhoalsoassumedchargeasthepresidentofthesocietyidentifytherecipient": {
       "count": 1,
       "last_seen": "2026-12-20",
       "type": "llm-schema",
       "q": "At the 55th annual conference (ISNCON 2026) held in Kochi, the Presidential Medal was awarded to the founder t",
-      "published": false
+      "published": true
     },
     "considerthefollowingstatementtheschemeproposestotransferbenefitstoeligiblebeneficiariesthroughaspecificelectronicmechanismwhichofthefollowingmechanismsismentionedinthegovernmentorder": {
       "count": 1,
       "last_seen": "2026-12-20",
       "type": "llm-schema",
       "q": "Consider the following statement: The scheme proposes to transfer benefits to eligible beneficiaries through a",
-      "published": false
+      "published": true
     },
     "whichstateunionterritoryisassociatedwiththefollowingdevelopmentcybercriminalssiphonoff92crfrombankofbccistateschemeaccountshit": {
       "count": 1,
       "last_seen": "2026-12-20",
       "type": "place-state",
       "q": "Which State / Union Territory is associated with the following development: \"Cybercriminals siphon off ₹92 cr ",
-      "published": false
+      "published": true
     },
     "whichorganisationisassociatedwiththenewsindianusnaviessignpactformutualsubmarinerescueassistance": {
       "count": 1,
       "last_seen": "2026-12-20",
       "type": "org-pool",
       "q": "Which organisation is associated with the news \"Indian, US navies sign pact for mutual submarine rescue assist",
-      "published": false
+      "published": true
     },
     "whichministryorganisationisresponsibleforimplementingindianusnaviessignpactformutualsubmarinerescueassistance": {
       "count": 1,
       "last_seen": "2026-12-20",
       "type": "scheme-ministry",
       "q": "Which ministry / organisation is responsible for implementing \"Indian, US navies sign pact for mutual submarin",
-      "published": false
+      "published": true
     },
     "whichprivatecompanysecuredthecontracttodevelopthe8000croremultimodallogisticshubingreaternoida": {
       "count": 1,
       "last_seen": "2026-12-20",
       "type": "llm-schema",
       "q": "Which private company secured the contract to develop the ₹8,000‑crore multi‑modal logistics hub in Greater No",
-      "published": false
+      "published": true
     },
     "underwhichnationwideinitiativeweresportsmeetsandneighbourhoodyouthparliamentsrecentlyorganisedtomobiliseover81600youthandcitizens": {
       "count": 1,
       "last_seen": "2026-12-20",
       "type": "llm-schema",
       "q": "Under which nationwide initiative were Sports Meets and Neighbourhood Youth Parliaments recently organised to ",
-      "published": false
+      "published": true
     },
     "therecentpibreleasedcapacitybuildingprogrammefocusesontheschemesofwhichministry": {
       "count": 1,
       "last_seen": "2026-12-20",
       "type": "llm-schema",
       "q": "The recent PIB‑released capacity‑building programme focuses on the schemes of which ministry?",
-      "published": false
+      "published": true
     },
     "whichbranchoftheindianarmedforceswillcoordinatethefiftheditionofthepanindiacoastaldefenceexerciseseavigil26": {
       "count": 1,
       "last_seen": "2026-12-20",
       "type": "llm-schema",
       "q": "Which branch of the Indian Armed Forces will coordinate the fifth edition of the Pan‑India coastal defence exe",
-      "published": false
+      "published": true
     },
     "whicheprocurementplatformoperatingundertheministryofcommerceandindustrysignedanmouwiththetribalcooperativecorporationofindiatoenhanceprocurementopportunitiesfortribalentrepreneurs": {
       "count": 1,
       "last_seen": "2026-12-20",
       "type": "llm-schema",
       "q": "Which e‑procurement platform, operating under the Ministry of Commerce and Industry, signed an MoU with the Tr",
-      "published": false
+      "published": true
     },
     "whichorganisationisassociatedwiththenewswarnsagainstfake10plasticnotevideohasindiareallyissuednewpolymercurrency": {
       "count": 1,
       "last_seen": "2026-12-20",
       "type": "org-pool",
       "q": "Which organisation is associated with the news \"warns against fake ₹10 plastic note video: Has India really is",
-      "published": false
+      "published": true
     },
     "whichinstitutionservesasthebicameralfederallegislatureoftherepublicofindiawherelandmarklegislationconcerninggenderrepresentationingovernanceisenacted": {
       "count": 1,
       "last_seen": "2026-12-20",
       "type": "llm-schema",
       "q": "Which institution serves as the bicameral federal legislature of the Republic of India where landmark legislat",
-      "published": false
+      "published": true
     },
     "whichinternationalorganizationestablishedon16november1945andheadquarteredinparismaintainsthelistofintangibleculturalheritagethatrecentlyincludedamultinationalinscriptiononhennainvolvingindia": {
       "count": 1,
       "last_seen": "2026-12-20",
       "type": "llm-schema",
       "q": "Which international organization, established on 16 November 1945 and headquartered in Paris, maintains the li",
-      "published": false
+      "published": true
     },
     "whichcountryisassociatedwiththefollowingbilateralinternationaldevelopmentindiajoinsmultinationalunescoinscriptiononhennatakingtotalnumberofindiasinscribedintangible": {
       "count": 1,
       "last_seen": "2026-12-20",
       "type": "place-country",
       "q": "Which country is associated with the following bilateral/international development: \"India Joins Multinational",
-      "published": false
+      "published": true
     },
     "inwhichyearwasindianspaceresearchorganisationisroestablished": {
       "count": 1,
       "last_seen": "2026-12-20",
       "type": "static-gk",
       "q": "In which year was Indian Space Research Organisation (ISRO) established?",
-      "published": false
+      "published": true
     },
     "whichministryorganisationisresponsibleforimplementingover400articlessubmittedaspartofieeeindiaconferenceatsai": {
       "count": 1,
       "last_seen": "2026-12-20",
       "type": "quick-bite",
       "q": "Which ministry / organisation is responsible for implementing \"Over 400 articles submitted as part of IEEE Ind",
-      "published": false
+      "published": true
     }
   },
   "concepts": {
