@@ -646,7 +646,7 @@ def check_fonts(report: QAReport, doc: "fitz.Document") -> None:
 
 
 _DANGLING_WRAP_CONT_RE = re.compile(
-    r"^(?:\*\*)?(?:[\u0900-\u097F]|[A-Za-z0-9(\"'₹])"
+    r"^(?:\*\*)?(?:[\u0900-\u097F]|[A-Za-z0-9(\[\"'‘“₹$€£¥+~])"
 )
 _BLOCK_BOUNDARY_RE = re.compile(
     r"^(?:[•\-]|>>|\*(?!\*)\s|Q\.?\s*\d+|\d+[.)]\s|\([A-D]\)|[A-D]\)|Ans\b|Exam\s+(?:Angle|Fact)|"
