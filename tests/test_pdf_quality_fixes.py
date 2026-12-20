@@ -77,7 +77,9 @@ def test_stage12_replaces_headline_only_primary_with_full_body_reserve(monkeypat
     from pipeline import agent_context
     (ROOT / "logs").mkdir(exist_ok=True)
     spec = importlib.util.spec_from_file_location("stage12_mod", str(ROOT / "agents" / "12_content_editor.py"))
+    import sys
     mod = importlib.util.module_from_spec(spec)
+    sys.modules["qa19_wrap_test"] = mod
     spec.loader.exec_module(mod)  # type: ignore[union-attr]
 
     sel_dir = tmp_path / "selected"
@@ -154,3 +156,24 @@ def test_stage12_replaces_headline_only_primary_with_full_body_reserve(monkeypat
     out_content = json.loads(con_path.read_text(encoding="utf-8"))
     assert [it["event_id"] for it in out_content["items"]] == ["res-1", "ok-1"]
     assert [it["event_id"] for it in out_content["reserve_items"]] == ["echo-1"]
+
+
+def test_dangling_sentence_allows_hindi_line_wrap_into_currency_amount():
+    import importlib.util
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[1] / "agents" / "19_pdf_qa.py"
+    spec = importlib.util.spec_from_file_location("qa19_wrap_test", path)
+    import sys
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["qa19_wrap_test"] = mod
+    spec.loader.exec_module(mod)
+
+    rep = mod.QAReport(pdf_path="weekly.pdf", checked_at="2026-12-20T05:10:00Z")
+    wrapped = (
+        "ईयू एफटीए ने भारतीय व्यवसायों, श्रमिकों और पेशेवरों के लिए\n"
+        "$2.8 ट्रिलियन यूरोपीय आयात बाजार खोल दिया"
+    )
+    mod._check_truncated_dangling_sentences(wrapped, rep)
+    assert rep.passed is True
+    assert not any(i.code == "truncated_dangling_sentence" for i in rep.issues)
