@@ -5336,20 +5336,20 @@
     "delivered_at": "2026-12-20T00:59:56.134214+00:00"
   },
   "weekly_2026-12-20": {
-    "run_attempts": 0,
+    "run_attempts": 1,
     "job_id": "weekly_2026-12-20",
     "job_type": "weekly",
     "job_date": "2026-12-20",
     "dry_run": false,
-    "deterministic_run_id": "weekly_2026-12-20--a0--4ab39dfdee6c",
+    "deterministic_run_id": "weekly_2026-12-20--a1--43cb0ab16069",
     "deterministic_artifact_id": "art-weekly_2026-12-20-pending",
     "window": {
       "start": "2026-12-14T00:00:00+05:30",
       "end": "2026-12-20T23:59:59.999999+05:30"
     },
     "github_run_id": "50584157791",
-    "status": "running",
-    "lifecycle_state": "FETCHING",
+    "status": "failed",
+    "lifecycle_state": "FAILED",
     "state_history": [
       {
         "from": "FETCHING",
@@ -5357,8 +5357,140 @@
         "at": "2026-12-20T05:06:49.615302+00:00",
         "run_id": "50584157791",
         "reason": "running"
+      },
+      {
+        "from": "FETCHING",
+        "to": "SCHEDULED",
+        "at": "2026-12-20T05:07:03.351616+00:00",
+        "run_id": "50584157791",
+        "reason": "job initialized"
+      },
+      {
+        "from": "SCHEDULED",
+        "to": "FETCHING",
+        "at": "2026-12-20T05:07:10.170473+00:00",
+        "run_id": "50584157791",
+        "reason": "00_model_orchestrator"
+      },
+      {
+        "from": "FETCHING",
+        "to": "PROCESSING",
+        "at": "2026-12-20T05:07:44.517402+00:00",
+        "run_id": "50584157791",
+        "reason": "20_weekly_editor"
+      },
+      {
+        "from": "PROCESSING",
+        "to": "MCQ_GENERATION",
+        "at": "2026-12-20T05:07:46.910238+00:00",
+        "run_id": "50584157791",
+        "reason": "17c_static_gk_validator"
+      },
+      {
+        "from": "MCQ_GENERATION",
+        "to": "PDF_RENDERING",
+        "at": "2026-12-20T05:08:15.477956+00:00",
+        "run_id": "50584157791",
+        "reason": "18_pdf_design"
+      },
+      {
+        "from": "PDF_RENDERING",
+        "to": "PROCESSING",
+        "at": "2026-12-20T05:08:23.060023+00:00",
+        "run_id": "50584157791",
+        "reason": "20_weekly_editor"
+      },
+      {
+        "from": "PROCESSING",
+        "to": "MCQ_GENERATION",
+        "at": "2026-12-20T05:08:25.584541+00:00",
+        "run_id": "50584157791",
+        "reason": "17c_static_gk_validator"
+      },
+      {
+        "from": "MCQ_GENERATION",
+        "to": "PDF_RENDERING",
+        "at": "2026-12-20T05:08:54.211544+00:00",
+        "run_id": "50584157791",
+        "reason": "18_pdf_design"
+      },
+      {
+        "from": "PDF_RENDERING",
+        "to": "PROCESSING",
+        "at": "2026-12-20T05:09:01.883425+00:00",
+        "run_id": "50584157791",
+        "reason": "20_weekly_editor"
+      },
+      {
+        "from": "PROCESSING",
+        "to": "MCQ_GENERATION",
+        "at": "2026-12-20T05:09:04.178468+00:00",
+        "run_id": "50584157791",
+        "reason": "17c_static_gk_validator"
+      },
+      {
+        "from": "MCQ_GENERATION",
+        "to": "PDF_RENDERING",
+        "at": "2026-12-20T05:09:32.797854+00:00",
+        "run_id": "50584157791",
+        "reason": "18_pdf_design"
+      },
+      {
+        "from": "PDF_RENDERING",
+        "to": "PROCESSING",
+        "at": "2026-12-20T05:09:42.270505+00:00",
+        "run_id": "50584157791",
+        "reason": "20_weekly_editor"
+      },
+      {
+        "from": "PROCESSING",
+        "to": "MCQ_GENERATION",
+        "at": "2026-12-20T05:09:44.727336+00:00",
+        "run_id": "50584157791",
+        "reason": "17c_static_gk_validator"
+      },
+      {
+        "from": "MCQ_GENERATION",
+        "to": "PDF_RENDERING",
+        "at": "2026-12-20T05:10:13.256316+00:00",
+        "run_id": "50584157791",
+        "reason": "18_pdf_design"
+      },
+      {
+        "from": "PDF_RENDERING",
+        "to": "FAILED",
+        "at": "2026-12-20T05:10:14.966908+00:00",
+        "run_id": "50584157791",
+        "reason": "failed"
       }
     ],
-    "updated_at": "2026-12-20T05:06:49.615270+00:00"
+    "updated_at": "2026-12-20T05:10:17.123953+00:00",
+    "started_at": "2026-12-20T05:07:03.351608+00:00",
+    "artifacts": {
+      "data/selected/weekly_2026-12-20.json": {
+        "stage": "20_weekly_editor",
+        "sha256": "10c27acfc31093f3da2b232a551c8f07795f63dea8141408bef0578dabddd689"
+      },
+      "data/scored/weekly_2026-12-20.json": {
+        "stage": "20_weekly_editor",
+        "sha256": "4a9db66c2d5041634e6f15ca76fa32b046297ce598610f1b6825f1c205e790f7"
+      },
+      "data/content/weekly_2026-12-20.json": {
+        "stage": "20_weekly_editor",
+        "sha256": "89aeb7b54f6889279d26a11873b1a8c9e3194946172a16a57dfcd77177c95802"
+      },
+      "data/mcq/weekly_2026-12-20.json": {
+        "stage": "20_weekly_editor",
+        "sha256": "b494639cd70fde56e1de91d38983ed688b442bda8e6bcdaafb80c709ab601a95"
+      },
+      "output/weekly_2026-12-20.pdf": {
+        "stage": "18_pdf_design",
+        "sha256": "21639607a132899600bc75bd5dddf8302ae2a018cc19b36a58b8d171af5765cb"
+      }
+    },
+    "last_success_stage": "18_pdf_design",
+    "last_error": "19_pdf_qa: failed after 1 attempt(s): ing_sentence] PDF contains truncated sentence ending mid-thought: 'के लिए' (ईयू एफटीए ने भारतीय व्यवसायों, श्रमिकों और पेशेवरों के लिए)\n  [INFO] [repeated_lines] 2 non-header line(s) repeat more than 2 times\n  [WARN] [mcq_repeat_from_earlier_edition] 5 question(s) were printed by an earlier edition within their window (e.g. \"With reference to the development 'Govt showcases northeast entreprene\", last seen 2026-12-18) — the history filter was relaxed or the bank ran out of phrasings\n  [WARN] [factual_contradiction] [26857feb01801944] Headline states a forecast/projection while body/MCQ claims an officially announced/confirmed outcome.\n========================================================================\n\n2026-12-20 10:40:14 | ERROR    | agent.19_pdf_qa | ✘ PDF QA failed — DO NOT publish; 19_pdf_qa reported passed=False",
+    "failed_stage": "19_pdf_qa",
+    "checkpoint_run_id": "50584157791"
   }
 }
