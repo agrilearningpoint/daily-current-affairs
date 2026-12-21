@@ -5787,9 +5787,16 @@
         "at": "2026-12-21T01:34:08.283270+00:00",
         "run_id": "50708299447",
         "reason": "QA gate rejected or PDF SHA-256 mismatch"
+      },
+      {
+        "from": "FAILED",
+        "to": "FAILED",
+        "at": "2026-12-21T02:09:46.719727+00:00",
+        "run_id": "50712266782",
+        "reason": "QA gate rejected or PDF SHA-256 mismatch"
       }
     ],
-    "updated_at": "2026-12-21T01:34:08.283258+00:00",
+    "updated_at": "2026-12-21T02:09:46.719712+00:00",
     "started_at": "2026-12-20T21:57:21.461286+00:00",
     "artifacts": {
       "data/raw/daily_2026-12-21.json": {
