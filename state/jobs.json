@@ -5546,8 +5546,8 @@
       "start": "2026-12-20T03:13:07.937748+05:30",
       "end": "2026-12-21T03:27:15.325873+05:30"
     },
-    "github_run_id": "50714057165",
-    "status": "failed",
+    "github_run_id": "50734728464",
+    "status": "running",
     "lifecycle_state": "FAILED",
     "state_history": [
       {
@@ -5810,7 +5810,7 @@
         "reason": "QA gate rejected or PDF SHA-256 mismatch"
       }
     ],
-    "updated_at": "2026-12-21T02:43:52.721163+00:00",
+    "updated_at": "2026-12-21T05:23:05.210819+00:00",
     "started_at": "2026-12-20T21:57:21.461286+00:00",
     "artifacts": {
       "data/raw/daily_2026-12-21.json": {
