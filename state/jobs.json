@@ -5780,9 +5780,16 @@
         "at": "2026-12-21T01:27:00.639336+00:00",
         "run_id": "50707412099",
         "reason": "generation_cutoff_missed: 06:00 IST reached before 19_pdf_qa completed"
+      },
+      {
+        "from": "FAILED",
+        "to": "FAILED",
+        "at": "2026-12-21T01:34:08.283270+00:00",
+        "run_id": "50708299447",
+        "reason": "QA gate rejected or PDF SHA-256 mismatch"
       }
     ],
-    "updated_at": "2026-12-21T01:27:04.090019+00:00",
+    "updated_at": "2026-12-21T01:34:08.283258+00:00",
     "started_at": "2026-12-20T21:57:21.461286+00:00",
     "artifacts": {
       "data/raw/daily_2026-12-21.json": {
@@ -5823,7 +5830,7 @@
       }
     },
     "last_success_stage": "18_pdf_design",
-    "last_error": "generation_cutoff_missed: 06:00 IST reached before 19_pdf_qa completed",
+    "last_error": "delivery_gate: QA gate rejected or PDF SHA-256 mismatch",
     "failed_stage": "19_pdf_qa",
     "checkpoint_run_id": "50707412099",
     "checkpoint_artifact_id": "17398513765"
