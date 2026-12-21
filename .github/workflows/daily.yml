@@ -215,7 +215,11 @@ jobs:
           RESET_REQUEST: ${{ github.event.inputs.reset }}
           MIN_CONFIDENCE_THRESHOLD: "0.3"
           MIN_VERIFIED_COUNT: "15"
-          ALP_CONTENT_SPARES: "10"
+          ALP_SELECTION_RESERVES: "32"
+          ALP_CONTENT_SPARES: "14"
+          ALP_RESERVE_MAX_ITEMS: "14"
+          ALP_RESERVE_TIME_BUDGET: "240"
+          ALP_QA_MIN_STORIES: "12"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_1: ${{ secrets.GEMINI_API_KEY_1 }}
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}

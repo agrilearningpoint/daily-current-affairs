@@ -318,3 +318,16 @@ def test_earlier_failure_still_resumes(monkeypatch, tmp_path):
     monkeypatch.setenv("DRY_RUN", "0")
     monkeypatch.setattr(main, "resume_after", lambda *a: "12_content_editor")
     assert main.resolve_resume_stage("daily_2026-11-13", main.DAILY_STAGES) == "12_content_editor"
+
+
+def test_qa_failure_still_rebuilds_after_start_marker_sets_running(monkeypatch, tmp_path):
+    """daily.yml Persist start marker sets status=running before main.py runs;
+    a prior failed_stage=19_pdf_qa must still trigger a full rebuild."""
+    monkeypatch.setattr(main, "JOBS_STATE_PATH", tmp_path / "state/jobs.json")
+    (tmp_path / "state" / "locks").mkdir(parents=True)
+    main.save_jobs_state({"daily_2026-12-21": {
+        "status": "running", "failed_stage": "19_pdf_qa",
+        "last_success_stage": "18_pdf_design", "dry_run": False}})
+    monkeypatch.setenv("DRY_RUN", "0")
+    monkeypatch.setattr(main, "resume_after", lambda *a: "18_pdf_design")
+    assert main.resolve_resume_stage("daily_2026-12-21", main.DAILY_STAGES) is None
