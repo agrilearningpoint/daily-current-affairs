@@ -381,17 +381,17 @@ def main() -> int:
 
     target = len(items)
     try:
-        spares = max(0, int(os.getenv("ALP_CONTENT_SPARES", "10")))
+        spares = max(0, int(os.getenv("ALP_CONTENT_SPARES", "14")))
     except ValueError:
-        spares = 10
+        spares = 14
     try:
-        reserve_max_items = max(0, int(os.getenv("ALP_RESERVE_MAX_ITEMS", "6")))
+        reserve_max_items = max(0, int(os.getenv("ALP_RESERVE_MAX_ITEMS", "14")))
     except ValueError:
-        reserve_max_items = 6
+        reserve_max_items = 14
     try:
-        reserve_time_budget = float(os.getenv("ALP_RESERVE_TIME_BUDGET", "120"))
+        reserve_time_budget = float(os.getenv("ALP_RESERVE_TIME_BUDGET", "240"))
     except ValueError:
-        reserve_time_budget = 120.0
+        reserve_time_budget = 240.0
     try:
         reserve_shortfall_budget = float(os.getenv("ALP_RESERVE_SHORTFALL_TIME_BUDGET", "240"))
     except ValueError:
@@ -509,7 +509,7 @@ def main() -> int:
                 logger.warning("[Content Editor] scored overflow unavailable: %s", exc)
 
     overflow_rounds = 0
-    while overflow_pool and len(clean) < reserve_goal and overflow_rounds < 2:
+    while overflow_pool and len(clean) < reserve_goal and overflow_rounds < 3:
         if _reserve_deadline_reached():
             logger.info("[Content Editor] stopping scored overflow early at reserve deadline (%d clean total)",
                         len(clean))

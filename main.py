@@ -568,7 +568,7 @@ def resolve_resume_stage(job_id: str, stages: list[tuple[str, str, bool]]) -> st
     # re-fails identically on every backup cron (seven red runs for one root
     # cause).  Rebuild from scratch instead - fresh providers, fresh choices.
     # Failures earlier than 19 keep resuming: those re-run the failed stage.
-    if entry.get("status") == "failed" and entry.get("failed_stage") == "19_pdf_qa":
+    if entry.get("status") in {"failed", "running"} and entry.get("failed_stage") == "19_pdf_qa":
         log(f"job '{job_id}' failed at 19_pdf_qa; resuming would replay the rejected "
             f"edition - rebuilding from scratch instead")
         return None

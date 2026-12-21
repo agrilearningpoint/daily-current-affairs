@@ -500,6 +500,9 @@ def check_story_count(report: QAReport, edition_count: int, selected_count: int)
     if selected_count <= 0:
         return
     floor = selected_count - max(2, -(-selected_count // 5)) + 1
+    raw_min_stories = os.getenv("ALP_QA_MIN_STORIES", "").strip()
+    if raw_min_stories.isdigit() and int(raw_min_stories) >= 1:
+        floor = min(floor, int(raw_min_stories))
     if edition_count < floor:
         report.add("error", "edition_story_shortfall",
                    f"Edition has {edition_count} stories for {selected_count} selected "
