@@ -5766,9 +5766,16 @@
         "at": "2026-12-21T00:00:35.979986+00:00",
         "run_id": "50697904624",
         "reason": "failed"
+      },
+      {
+        "from": "FAILED",
+        "to": "FAILED",
+        "at": "2026-12-21T01:18:10.596082+00:00",
+        "run_id": "50706527233",
+        "reason": "QA gate rejected or PDF SHA-256 mismatch"
       }
     ],
-    "updated_at": "2026-12-21T00:00:40.005542+00:00",
+    "updated_at": "2026-12-21T01:18:10.596071+00:00",
     "started_at": "2026-12-20T21:57:21.461286+00:00",
     "artifacts": {
       "data/raw/daily_2026-12-21.json": {
@@ -5809,7 +5816,7 @@
       }
     },
     "last_success_stage": "18_pdf_design",
-    "last_error": "19_pdf_qa: failed after 1 attempt(s):       6 (AAAAAA+Mukta-Bold, AAAAAA+Mukta-Regular, AAAAAA+Poppins-Bold...)\nMCQs:            15\nAnswer markers:  15\nDuplicate Qs:    0\nDistinct stems:  11 (6-word prefixes)\nURLs:            0\nImages:          312\nBlank pages:     none\nSubstantive pgs: 44 (min page chars 316)\nNear-empty pgs:  [3]\n\n--- Issues ---\n  [WARN] [near_empty_pages] 1 near-empty/heading-only page(s): [3]\n  [WARN] [orphan_heading] Section/story heading near page bottom on page(s): [14]\n  [ERROR] [edition_story_shortfall] Edition has 9 stories for 18 selected (floor 15) — reserves could not replace dropped stories\n  [INFO] [few_photos] 2 real news photos (target 10)\n========================================================================\n\n2026-12-21 00:00:35 | ERROR    | agent.19_pdf_qa | ✘ PDF QA failed — DO NOT publish; 19_pdf_qa reported passed=False",
+    "last_error": "delivery_gate: QA gate rejected or PDF SHA-256 mismatch",
     "failed_stage": "19_pdf_qa",
     "checkpoint_run_id": "50697904624",
     "checkpoint_artifact_id": "17394369714"
