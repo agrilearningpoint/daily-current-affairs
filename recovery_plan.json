@@ -1,9 +1,7 @@
 {
   "generated_at": "2026-12-20T23:36:26.819697+00:00",
   "stuck_running": [],
-  "recent_failed_final": [
-    "daily_2026-12-21"
-  ],
+  "recent_failed_final": [],
   "missing_expected": [],
   "actions": [
     {
@@ -12,5 +10,10 @@
     }
   ],
   "manual_attention": [],
-  "resolved": []
+  "resolved": [
+    {
+      "job_id": "daily_2026-12-21",
+      "reason": "completed successfully"
+    }
+  ]
 }
