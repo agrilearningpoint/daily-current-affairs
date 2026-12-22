@@ -5751,20 +5751,20 @@
     "checkpoint_artifact_id": "17410638432"
   },
   "daily_2026-12-22": {
-    "run_attempts": 0,
+    "run_attempts": 1,
     "job_id": "daily_2026-12-22",
     "job_type": "daily",
     "job_date": "2026-12-22",
     "dry_run": false,
-    "deterministic_run_id": "daily_2026-12-22--a0--da3517389e24",
+    "deterministic_run_id": "daily_2026-12-22--a1--4b49da47bc45",
     "deterministic_artifact_id": "art-daily_2026-12-22-pending",
     "window": {
       "start": "2026-12-21T06:00:00+05:30",
       "end": "2026-12-22T06:00:00+05:30"
     },
     "github_run_id": "50940717304",
-    "status": "running",
-    "lifecycle_state": "FETCHING",
+    "status": "failed",
+    "lifecycle_state": "FAILED",
     "state_history": [
       {
         "from": "FETCHING",
@@ -5772,8 +5772,27 @@
         "at": "2026-12-22T01:02:38.349562+00:00",
         "run_id": "50940717304",
         "reason": "running"
+      },
+      {
+        "from": "FETCHING",
+        "to": "SCHEDULED",
+        "at": "2026-12-22T01:02:44.767455+00:00",
+        "run_id": "50940717304",
+        "reason": "job initialized"
+      },
+      {
+        "from": "SCHEDULED",
+        "to": "FAILED",
+        "at": "2026-12-22T01:02:44.775241+00:00",
+        "run_id": "50940717304",
+        "reason": "generation_cutoff_missed: 06:00 IST reached before 00_model_orchestrator completed"
       }
     ],
-    "updated_at": "2026-12-22T01:02:38.349507+00:00"
+    "updated_at": "2026-12-22T01:02:47.471371+00:00",
+    "started_at": "2026-12-22T01:02:44.767443+00:00",
+    "artifacts": {},
+    "last_error": "generation_cutoff_missed: 06:00 IST reached before 00_model_orchestrator completed",
+    "checkpoint_run_id": "50940717304",
+    "checkpoint_artifact_id": "17498845060"
   }
 }
