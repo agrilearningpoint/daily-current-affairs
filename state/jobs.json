@@ -5751,19 +5751,19 @@
     "checkpoint_artifact_id": "17410638432"
   },
   "daily_2026-12-22": {
-    "run_attempts": 3,
+    "run_attempts": 4,
     "job_id": "daily_2026-12-22",
     "job_type": "daily",
     "job_date": "2026-12-22",
     "dry_run": false,
-    "deterministic_run_id": "daily_2026-12-22--a3--77dd77e1fff2",
+    "deterministic_run_id": "daily_2026-12-22--a4--acbb51e0850d",
     "deterministic_artifact_id": "art-daily_2026-12-22-pending",
     "window": {
       "start": "2026-12-21T06:00:00+05:30",
       "end": "2026-12-22T06:00:00+05:30"
     },
     "github_run_id": "50963024459",
-    "status": "running",
+    "status": "failed",
     "lifecycle_state": "FAILED",
     "state_history": [
       {
@@ -5821,13 +5821,27 @@
         "at": "2026-12-22T03:21:18.550286+00:00",
         "run_id": "50962260765",
         "reason": "missing PDF at /home/runner/work/daily-current-affairs/daily-current-affairs/output/daily_2026-12-22.pdf"
+      },
+      {
+        "from": "FAILED",
+        "to": "SCHEDULED",
+        "at": "2026-12-22T03:26:43.103014+00:00",
+        "run_id": "50963024459",
+        "reason": "job initialized"
+      },
+      {
+        "from": "SCHEDULED",
+        "to": "FAILED",
+        "at": "2026-12-22T03:26:43.112291+00:00",
+        "run_id": "50963024459",
+        "reason": "generation_cutoff_missed: 06:00 IST reached before 00_model_orchestrator completed"
       }
     ],
-    "updated_at": "2026-12-22T03:26:36.608581+00:00",
-    "started_at": "2026-12-22T02:29:00.118591+00:00",
+    "updated_at": "2026-12-22T03:26:45.915541+00:00",
+    "started_at": "2026-12-22T03:26:43.103001+00:00",
     "artifacts": {},
-    "checkpoint_run_id": "50954227895",
-    "checkpoint_artifact_id": "17502902723",
-    "last_error": "delivery_gate: missing PDF at /home/runner/work/daily-current-affairs/daily-current-affairs/output/daily_2026-12-22.pdf"
+    "checkpoint_run_id": "50963024459",
+    "checkpoint_artifact_id": "17507725486",
+    "last_error": "generation_cutoff_missed: 06:00 IST reached before 00_model_orchestrator completed"
   }
 }
