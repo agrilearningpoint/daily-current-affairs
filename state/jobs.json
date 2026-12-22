@@ -5751,19 +5751,19 @@
     "checkpoint_artifact_id": "17410638432"
   },
   "daily_2026-12-22": {
-    "run_attempts": 2,
+    "run_attempts": 3,
     "job_id": "daily_2026-12-22",
     "job_type": "daily",
     "job_date": "2026-12-22",
     "dry_run": false,
-    "deterministic_run_id": "daily_2026-12-22--a2--c38f5750dd2d",
+    "deterministic_run_id": "daily_2026-12-22--a3--77dd77e1fff2",
     "deterministic_artifact_id": "art-daily_2026-12-22-pending",
     "window": {
       "start": "2026-12-21T06:00:00+05:30",
       "end": "2026-12-22T06:00:00+05:30"
     },
     "github_run_id": "50954227895",
-    "status": "running",
+    "status": "failed",
     "lifecycle_state": "FAILED",
     "state_history": [
       {
@@ -5800,13 +5800,27 @@
         "at": "2026-12-22T01:41:39.133413+00:00",
         "run_id": "50946878362",
         "reason": "generation_cutoff_missed: 06:00 IST reached before 00_model_orchestrator completed"
+      },
+      {
+        "from": "FAILED",
+        "to": "SCHEDULED",
+        "at": "2026-12-22T02:29:00.118603+00:00",
+        "run_id": "50954227895",
+        "reason": "job initialized"
+      },
+      {
+        "from": "SCHEDULED",
+        "to": "FAILED",
+        "at": "2026-12-22T02:29:00.131214+00:00",
+        "run_id": "50954227895",
+        "reason": "generation_cutoff_missed: 06:00 IST reached before 00_model_orchestrator completed"
       }
     ],
-    "updated_at": "2026-12-22T02:28:53.860024+00:00",
-    "started_at": "2026-12-22T01:41:39.125488+00:00",
+    "updated_at": "2026-12-22T02:29:04.553086+00:00",
+    "started_at": "2026-12-22T02:29:00.118591+00:00",
     "artifacts": {},
-    "checkpoint_run_id": "50946878362",
-    "checkpoint_artifact_id": "17501250254",
+    "checkpoint_run_id": "50954227895",
+    "checkpoint_artifact_id": "17502902723",
     "last_error": "generation_cutoff_missed: 06:00 IST reached before 00_model_orchestrator completed"
   }
 }
