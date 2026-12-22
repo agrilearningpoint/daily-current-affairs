@@ -5863,13 +5863,20 @@
         "at": "2026-12-22T04:00:25.448879+00:00",
         "run_id": "50967987037",
         "reason": "generation_cutoff_missed: 06:00 IST reached before 00_model_orchestrator completed"
+      },
+      {
+        "from": "FAILED",
+        "to": "FAILED",
+        "at": "2026-12-22T04:18:44.936350+00:00",
+        "run_id": "50970830540",
+        "reason": "missing PDF at /home/runner/work/daily-current-affairs/daily-current-affairs/output/daily_2026-12-22.pdf"
       }
     ],
-    "updated_at": "2026-12-22T04:00:28.828934+00:00",
+    "updated_at": "2026-12-22T04:18:44.936337+00:00",
     "started_at": "2026-12-22T04:00:25.441633+00:00",
     "artifacts": {},
     "checkpoint_run_id": "50967987037",
     "checkpoint_artifact_id": "17508878055",
-    "last_error": "generation_cutoff_missed: 06:00 IST reached before 00_model_orchestrator completed"
+    "last_error": "delivery_gate: missing PDF at /home/runner/work/daily-current-affairs/daily-current-affairs/output/daily_2026-12-22.pdf"
   }
 }
