@@ -755,7 +755,8 @@ def _execute_job_with_lease(
                 and os.getenv("ALP_ALLOW_LATE_GENERATION", "0") != "1"
                 and os.getenv("DRY_RUN", "0") != "1"
                 and is_generation_cutoff_passed(ctx["ALP_JOB_DATE"])):
-            reason = f"generation_cutoff_missed: 06:00 IST reached before {name} completed"
+            cutoff_label = os.getenv("ALP_GENERATION_CUTOFF", os.getenv("ALP_DAILY_CUTOFF", "06:00"))
+            reason = f"generation_cutoff_missed: {cutoff_label} IST reached before {name} completed"
             log_err(f"job '{job_id}' BLOCKED ({reason})")
             update_job(job_id, status="failed", error=reason,
                        lifecycle_state="FAILED", lifecycle_reason=reason, record_attempt=False)
