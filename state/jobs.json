@@ -5762,8 +5762,8 @@
       "start": "2026-12-21T06:00:00+05:30",
       "end": "2026-12-22T06:00:00+05:30"
     },
-    "github_run_id": "50963024459",
-    "status": "failed",
+    "github_run_id": "50967987037",
+    "status": "running",
     "lifecycle_state": "FAILED",
     "state_history": [
       {
@@ -5851,7 +5851,7 @@
         "reason": "missing PDF at /home/runner/work/daily-current-affairs/daily-current-affairs/output/daily_2026-12-22.pdf"
       }
     ],
-    "updated_at": "2026-12-22T03:56:42.168579+00:00",
+    "updated_at": "2026-12-22T04:00:18.885434+00:00",
     "started_at": "2026-12-22T03:26:43.103001+00:00",
     "artifacts": {},
     "checkpoint_run_id": "50963024459",
