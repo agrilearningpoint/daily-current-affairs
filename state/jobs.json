@@ -6100,20 +6100,20 @@
     "last_success_stage": "24_final_health_audit"
   },
   "daily_2026-12-23": {
-    "run_attempts": 0,
+    "run_attempts": 1,
     "job_id": "daily_2026-12-23",
     "job_type": "daily",
     "job_date": "2026-12-23",
     "dry_run": false,
-    "deterministic_run_id": "daily_2026-12-23--a0--d708347f2a4d",
-    "deterministic_artifact_id": "art-daily_2026-12-23-pending",
+    "deterministic_run_id": "daily_2026-12-23--a1--79d169490fbf",
+    "deterministic_artifact_id": "art-daily_2026-12-23-715825b6f7de",
     "window": {
       "start": "2026-12-22T06:00:00+05:30",
       "end": "2026-12-23T05:05:28.270833+05:30"
     },
     "github_run_id": "51198995942",
-    "status": "running",
-    "lifecycle_state": "FETCHING",
+    "status": "awaiting_publish",
+    "lifecycle_state": "READY_FOR_DELIVERY",
     "state_history": [
       {
         "from": "FETCHING",
@@ -6121,8 +6121,182 @@
         "at": "2026-12-22T23:35:28.276427+00:00",
         "run_id": "51198995942",
         "reason": "running"
+      },
+      {
+        "from": "FETCHING",
+        "to": "SCHEDULED",
+        "at": "2026-12-22T23:35:34.232118+00:00",
+        "run_id": "51198995942",
+        "reason": "job initialized"
+      },
+      {
+        "from": "SCHEDULED",
+        "to": "FETCHING",
+        "at": "2026-12-22T23:35:41.445184+00:00",
+        "run_id": "51198995942",
+        "reason": "00_model_orchestrator"
+      },
+      {
+        "from": "FETCHING",
+        "to": "FETCHING",
+        "at": "2026-12-22T23:37:23.487338+00:00",
+        "run_id": "51198995942",
+        "reason": "01_source_fetch"
+      },
+      {
+        "from": "FETCHING",
+        "to": "PROCESSING",
+        "at": "2026-12-22T23:43:31.924775+00:00",
+        "run_id": "51198995942",
+        "reason": "04_fact_verification"
+      },
+      {
+        "from": "PROCESSING",
+        "to": "PROCESSING",
+        "at": "2026-12-22T23:43:39.945657+00:00",
+        "run_id": "51198995942",
+        "reason": "05_deduplication"
+      },
+      {
+        "from": "PROCESSING",
+        "to": "PROCESSING",
+        "at": "2026-12-22T23:43:40.701030+00:00",
+        "run_id": "51198995942",
+        "reason": "06_news_importance"
+      },
+      {
+        "from": "PROCESSING",
+        "to": "PROCESSING",
+        "at": "2026-12-22T23:43:42.114448+00:00",
+        "run_id": "51198995942",
+        "reason": "07_student_domain_relevance"
+      },
+      {
+        "from": "PROCESSING",
+        "to": "PROCESSING",
+        "at": "2026-12-22T23:43:52.819088+00:00",
+        "run_id": "51198995942",
+        "reason": "10_final_news_selection"
+      },
+      {
+        "from": "PROCESSING",
+        "to": "PROCESSING",
+        "at": "2026-12-22T23:44:41.961967+00:00",
+        "run_id": "51198995942",
+        "reason": "10b_article_fetch"
+      },
+      {
+        "from": "PROCESSING",
+        "to": "PROCESSING",
+        "at": "2026-12-22T23:44:42.753310+00:00",
+        "run_id": "51198995942",
+        "reason": "11_importance_memory"
+      },
+      {
+        "from": "PROCESSING",
+        "to": "EDITORIAL_QA",
+        "at": "2026-12-22T23:51:06.723987+00:00",
+        "run_id": "51198995942",
+        "reason": "12_content_editor"
+      },
+      {
+        "from": "EDITORIAL_QA",
+        "to": "MCQ_GENERATION",
+        "at": "2026-12-22T23:56:16.477884+00:00",
+        "run_id": "51198995942",
+        "reason": "16_mcq_generator"
+      },
+      {
+        "from": "MCQ_GENERATION",
+        "to": "MCQ_GENERATION",
+        "at": "2026-12-22T23:56:18.748582+00:00",
+        "run_id": "51198995942",
+        "reason": "17_mcq_validator"
+      },
+      {
+        "from": "MCQ_GENERATION",
+        "to": "MCQ_GENERATION",
+        "at": "2026-12-22T23:56:34.310557+00:00",
+        "run_id": "51198995942",
+        "reason": "17b_auto_sections"
+      },
+      {
+        "from": "MCQ_GENERATION",
+        "to": "MCQ_GENERATION",
+        "at": "2026-12-22T23:56:43.234596+00:00",
+        "run_id": "51198995942",
+        "reason": "17c_static_gk_validator"
+      },
+      {
+        "from": "MCQ_GENERATION",
+        "to": "PDF_RENDERING",
+        "at": "2026-12-22T23:58:04.790773+00:00",
+        "run_id": "51198995942",
+        "reason": "18_pdf_design"
+      },
+      {
+        "from": "PDF_RENDERING",
+        "to": "READY_FOR_DELIVERY",
+        "at": "2026-12-22T23:58:06.709464+00:00",
+        "run_id": "51198995942",
+        "reason": "19_pdf_qa"
+      },
+      {
+        "from": "READY_FOR_DELIVERY",
+        "to": "READY_FOR_DELIVERY",
+        "at": "2026-12-22T23:58:06.724675+00:00",
+        "run_id": "51198995942",
+        "reason": "awaiting_publish_window:2026-12-23T06:00:00+05:30"
       }
     ],
-    "updated_at": "2026-12-22T23:35:28.276379+00:00"
+    "updated_at": "2026-12-22T23:58:09.757610+00:00",
+    "started_at": "2026-12-22T23:35:34.232105+00:00",
+    "artifacts": {
+      "data/raw/daily_2026-12-23.json": {
+        "stage": "01_source_fetch",
+        "sha256": "59fa244a7b34be8297a05df0af39247de0622bc18130c9f03980b72eb23db050"
+      },
+      "data/verified/daily_2026-12-23.json": {
+        "stage": "04_fact_verification",
+        "sha256": "4e3a9fa249aad0f59d3ec6ea97a7c90ed158e417ff17913fe18827d5fb5ddd6c"
+      },
+      "data/dedup/daily_2026-12-23.json": {
+        "stage": "05_deduplication",
+        "sha256": "e6a322098b32d0bd14f8191db5cd38ef81c75571f63a1a8bb57eaf8bb0bc9c84"
+      },
+      "data/scored/daily_2026-12-23.json": {
+        "stage": "06_news_importance",
+        "sha256": "b0a719736c9fdf267961509ab3519e3d451813d40336ab819f37072a476bb267"
+      },
+      "data/selected/daily_2026-12-23.json": {
+        "stage": "10_final_news_selection",
+        "sha256": "6897ce910c46ac000002a0b05787b28f4427214a61b3ea1307a558948e325df8"
+      },
+      "data/article_evidence/daily_2026-12-23.json": {
+        "stage": "10b_article_fetch",
+        "sha256": "65309450724ef8901f3d085a4bb62156c38087b339f0f4460741a5bc85242f00"
+      },
+      "data/content/daily_2026-12-23.json": {
+        "stage": "12_content_editor",
+        "sha256": "2bd9741f5bcd00c57dd070cf330dc3250ac7f05275c452f12ca4bff5e70218ed"
+      },
+      "data/mcq/daily_2026-12-23.json": {
+        "stage": "16_mcq_generator",
+        "sha256": "68f7f3d81219e17a1453f65c91c17edd27bc615f0e09b7e8f81a531ddbf723c7"
+      },
+      "output/daily_2026-12-23.pdf": {
+        "stage": "18_pdf_design",
+        "sha256": "715825b6f7de4b541490283ccd6bb6d6a2099d62757ece918cccfb12fec92b0c"
+      },
+      "logs/qa/daily_2026-12-23_qa.json": {
+        "stage": "19_pdf_qa",
+        "sha256": "4929d2ed42146aa770f60af77569fb368a30be7bda3db0da504dc3a879c2c9e0"
+      }
+    },
+    "last_success_stage": "19_pdf_qa",
+    "pdf_sha256": "715825b6f7de4b541490283ccd6bb6d6a2099d62757ece918cccfb12fec92b0c",
+    "publish_not_before": "2026-12-23T06:00:00+05:30",
+    "checkpoint_run_id": "51198995942",
+    "checkpoint_artifact_id": "17607623648"
   }
 }
