@@ -1,0 +1,23 @@
+name = "daily-ca-scheduler"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+GITHUB_OWNER = "agrilearningpoint"
+GITHUB_REPO = "daily-current-affairs"
+GITHUB_REF = "main"
+
+[triggers]
+# Exact IST Cron Triggers (UTC):
+# 00:30 IST, 02:00 IST, 03:30 IST, 05:00 IST -> Generation waves (daily.yml)
+# 05:58 IST, 06:15 IST, 06:45 IST, 07:30 IST -> Delivery & catch-up waves (daily-deliver.yml)
+crons = [
+  "0 19 * * *",
+  "30 20 * * *",
+  "0 22 * * *",
+  "30 23 * * *",
+  "28 0 * * *",
+  "45 0 * * *",
+  "15 1 * * *",
+  "0 2 * * *"
+]
