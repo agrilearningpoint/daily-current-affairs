@@ -5842,9 +5842,16 @@
         "at": "2026-12-22T03:30:38.964375+00:00",
         "run_id": "50963660103",
         "reason": "missing PDF at /home/runner/work/daily-current-affairs/daily-current-affairs/output/daily_2026-12-22.pdf"
+      },
+      {
+        "from": "FAILED",
+        "to": "FAILED",
+        "at": "2026-12-22T03:56:42.168589+00:00",
+        "run_id": "50967516225",
+        "reason": "missing PDF at /home/runner/work/daily-current-affairs/daily-current-affairs/output/daily_2026-12-22.pdf"
       }
     ],
-    "updated_at": "2026-12-22T03:30:38.964364+00:00",
+    "updated_at": "2026-12-22T03:56:42.168579+00:00",
     "started_at": "2026-12-22T03:26:43.103001+00:00",
     "artifacts": {},
     "checkpoint_run_id": "50963024459",
