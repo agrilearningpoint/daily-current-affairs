@@ -6112,8 +6112,8 @@
       "end": "2026-12-23T05:05:28.270833+05:30"
     },
     "github_run_id": "51198995942",
-    "status": "awaiting_publish",
-    "lifecycle_state": "READY_FOR_DELIVERY",
+    "status": "success",
+    "lifecycle_state": "DELIVERED",
     "state_history": [
       {
         "from": "FETCHING",
@@ -6247,9 +6247,44 @@
         "at": "2026-12-22T23:58:06.724675+00:00",
         "run_id": "51198995942",
         "reason": "awaiting_publish_window:2026-12-23T06:00:00+05:30"
+      },
+      {
+        "from": "READY_FOR_DELIVERY",
+        "to": "DELIVERING",
+        "at": "2026-12-23T02:24:16.895195+00:00",
+        "run_id": "51227638169",
+        "reason": "separated_delivery_started"
+      },
+      {
+        "from": "DELIVERING",
+        "to": "DELIVERING",
+        "at": "2026-12-23T02:24:20.604651+00:00",
+        "run_id": "51227638169",
+        "reason": "22_telegram_publisher"
+      },
+      {
+        "from": "DELIVERING",
+        "to": "DELIVERING",
+        "at": "2026-12-23T02:24:22.561082+00:00",
+        "run_id": "51227638169",
+        "reason": "23_telegram_pin_verifier"
+      },
+      {
+        "from": "DELIVERING",
+        "to": "DELIVERED",
+        "at": "2026-12-23T02:24:22.659812+00:00",
+        "run_id": "51227638169",
+        "reason": "24_final_health_audit"
+      },
+      {
+        "from": "DELIVERED",
+        "to": "DELIVERED",
+        "at": "2026-12-23T02:24:22.669963+00:00",
+        "run_id": "51227638169",
+        "reason": "telegram_delivered_and_pin_verified"
       }
     ],
-    "updated_at": "2026-12-22T23:58:09.757610+00:00",
+    "updated_at": "2026-12-23T02:24:22.669948+00:00",
     "started_at": "2026-12-22T23:35:34.232105+00:00",
     "artifacts": {
       "data/raw/daily_2026-12-23.json": {
@@ -6291,12 +6326,17 @@
       "logs/qa/daily_2026-12-23_qa.json": {
         "stage": "19_pdf_qa",
         "sha256": "4929d2ed42146aa770f60af77569fb368a30be7bda3db0da504dc3a879c2c9e0"
+      },
+      "logs/qa/daily_2026-12-23_health.json": {
+        "stage": "24_final_health_audit",
+        "sha256": "c94f1497423b74474b0f5956467b6a1b5ecc2a88696adecaa4bfa205abb56c31"
       }
     },
-    "last_success_stage": "19_pdf_qa",
+    "last_success_stage": "24_final_health_audit",
     "pdf_sha256": "715825b6f7de4b541490283ccd6bb6d6a2099d62757ece918cccfb12fec92b0c",
     "publish_not_before": "2026-12-23T06:00:00+05:30",
     "checkpoint_run_id": "51198995942",
-    "checkpoint_artifact_id": "17607623648"
+    "checkpoint_artifact_id": "17607623648",
+    "delivered_at": "2026-12-23T02:24:22.664913+00:00"
   }
 }
