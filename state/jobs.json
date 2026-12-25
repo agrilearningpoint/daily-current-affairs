@@ -6580,20 +6580,20 @@
     "delivered_at": "2026-12-24T02:40:34.212158+00:00"
   },
   "daily_2026-12-25": {
-    "run_attempts": 1,
+    "run_attempts": 2,
     "job_id": "daily_2026-12-25",
     "job_type": "daily",
     "job_date": "2026-12-25",
     "dry_run": false,
-    "deterministic_run_id": "daily_2026-12-25--a1--4425c44a2b52",
-    "deterministic_artifact_id": "art-daily_2026-12-25-pending",
+    "deterministic_run_id": "daily_2026-12-25--a2--1e5fbadedfd2",
+    "deterministic_artifact_id": "art-daily_2026-12-25-f438872347a3",
     "window": {
       "start": "2026-12-24T05:03:18.376129+05:30",
       "end": "2026-12-25T04:46:39.346860+05:30"
     },
     "github_run_id": "51697828238",
-    "status": "running",
-    "lifecycle_state": "PDF_RENDERING",
+    "status": "awaiting_publish",
+    "lifecycle_state": "READY_FOR_DELIVERY",
     "state_history": [
       {
         "from": "FETCHING",
@@ -6797,9 +6797,65 @@
         "at": "2026-12-24T23:57:31.158486+00:00",
         "run_id": "51684774110",
         "reason": "18_pdf_design"
+      },
+      {
+        "from": "PDF_RENDERING",
+        "to": "EDITORIAL_QA",
+        "at": "2026-12-25T01:04:24.683588+00:00",
+        "run_id": "51697828238",
+        "reason": "12_content_editor"
+      },
+      {
+        "from": "EDITORIAL_QA",
+        "to": "MCQ_GENERATION",
+        "at": "2026-12-25T01:08:31.504115+00:00",
+        "run_id": "51697828238",
+        "reason": "16_mcq_generator"
+      },
+      {
+        "from": "MCQ_GENERATION",
+        "to": "MCQ_GENERATION",
+        "at": "2026-12-25T01:08:33.811605+00:00",
+        "run_id": "51697828238",
+        "reason": "17_mcq_validator"
+      },
+      {
+        "from": "MCQ_GENERATION",
+        "to": "MCQ_GENERATION",
+        "at": "2026-12-25T01:08:52.158169+00:00",
+        "run_id": "51697828238",
+        "reason": "17b_auto_sections"
+      },
+      {
+        "from": "MCQ_GENERATION",
+        "to": "MCQ_GENERATION",
+        "at": "2026-12-25T01:08:57.266358+00:00",
+        "run_id": "51697828238",
+        "reason": "17c_static_gk_validator"
+      },
+      {
+        "from": "MCQ_GENERATION",
+        "to": "PDF_RENDERING",
+        "at": "2026-12-25T01:10:27.733346+00:00",
+        "run_id": "51697828238",
+        "reason": "18_pdf_design"
+      },
+      {
+        "from": "PDF_RENDERING",
+        "to": "READY_FOR_DELIVERY",
+        "at": "2026-12-25T01:10:29.854893+00:00",
+        "run_id": "51697828238",
+        "reason": "19_pdf_qa"
+      },
+      {
+        "from": "READY_FOR_DELIVERY",
+        "to": "READY_FOR_DELIVERY",
+        "at": "2026-12-25T01:10:29.871396+00:00",
+        "run_id": "51697828238",
+        "reason": "separated_delivery_parked"
       }
     ],
-    "updated_at": "2026-12-25T00:58:17.607345+00:00",
+    "updated_at": "2026-12-25T01:10:34.256956+00:00",
     "started_at": "2026-12-24T23:16:47.529815+00:00",
     "artifacts": {
       "data/raw/daily_2026-12-25.json": {
@@ -6828,19 +6884,25 @@
       },
       "data/content/daily_2026-12-25.json": {
         "stage": "12_content_editor",
-        "sha256": "4ea229022d4599c0d212b15834d1b2dbafc7782bf8cbc08c0f111434384afa71"
+        "sha256": "bd4e41229621af430eea99806e912495945018bb1a70f64541ee2d6d7767d149"
       },
       "data/mcq/daily_2026-12-25.json": {
         "stage": "16_mcq_generator",
-        "sha256": "67f39ff8d04f2619cbf70855255abbee4d62d7b460326a9dea4a8220c9d72a43"
+        "sha256": "cea09202b13e35b9ac103c5fc8381c8efb35939c8a7a56eed3650a8ccc0a1800"
       },
       "output/daily_2026-12-25.pdf": {
         "stage": "18_pdf_design",
-        "sha256": "f02653c43464661718853b7da73ef29d21bac037f6cddb17d9048e0905738bc8"
+        "sha256": "f438872347a395e109344ff3ebd5f97831e021414d0da1803abb8c23cb00335a"
+      },
+      "logs/qa/daily_2026-12-25_qa.json": {
+        "stage": "19_pdf_qa",
+        "sha256": "524f47b76c6e2e5ff96cb9b91f950e33fcc0b3244edad5fb4786ea42604b470c"
       }
     },
-    "last_success_stage": "18_pdf_design",
-    "checkpoint_run_id": "51684774110",
-    "checkpoint_artifact_id": "17811475157"
+    "last_success_stage": "19_pdf_qa",
+    "checkpoint_run_id": "51697828238",
+    "checkpoint_artifact_id": "17814915499",
+    "pdf_sha256": "f438872347a395e109344ff3ebd5f97831e021414d0da1803abb8c23cb00335a",
+    "publish_not_before": "2026-12-25T06:00:00+05:30"
   }
 }
