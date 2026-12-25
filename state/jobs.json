@@ -6930,5 +6930,31 @@
     "pdf_sha256": "f438872347a395e109344ff3ebd5f97831e021414d0da1803abb8c23cb00335a",
     "publish_not_before": "2026-12-25T06:00:00+05:30",
     "delivered_at": "2026-12-25T02:36:50.025373+00:00"
+  },
+  "daily_2026-12-26": {
+    "run_attempts": 0,
+    "job_id": "daily_2026-12-26",
+    "job_type": "daily",
+    "job_date": "2026-12-26",
+    "dry_run": false,
+    "deterministic_run_id": "daily_2026-12-26--a0--a8cd14764ec4",
+    "deterministic_artifact_id": "art-daily_2026-12-26-pending",
+    "window": {
+      "start": "2026-12-25T04:46:39.346860+05:30",
+      "end": "2026-12-26T04:44:06.799286+05:30"
+    },
+    "github_run_id": "51862620231",
+    "status": "running",
+    "lifecycle_state": "FETCHING",
+    "state_history": [
+      {
+        "from": "FETCHING",
+        "to": "FETCHING",
+        "at": "2026-12-25T23:14:06.807758+00:00",
+        "run_id": "51862620231",
+        "reason": "running"
+      }
+    ],
+    "updated_at": "2026-12-25T23:14:06.807720+00:00"
   }
 }
