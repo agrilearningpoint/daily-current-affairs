@@ -6950,13 +6950,6 @@
       {
         "from": "PROCESSING",
         "to": "PROCESSING",
-        "at": "2026-12-25T23:22:57.263104+00:00",
-        "run_id": "51862620231",
-        "reason": "10_final_news_selection"
-      },
-      {
-        "from": "PROCESSING",
-        "to": "PROCESSING",
         "at": "2026-12-25T23:23:38.777946+00:00",
         "run_id": "51862620231",
         "reason": "10b_article_fetch"
@@ -7226,9 +7219,16 @@
         "at": "2026-12-26T01:27:34.877116+00:00",
         "run_id": "51872618429",
         "reason": "failed"
+      },
+      {
+        "from": "FAILED",
+        "to": "FAILED",
+        "at": "2026-12-26T02:22:08.496869+00:00",
+        "run_id": "51883322244",
+        "reason": "QA gate rejected or PDF SHA-256 mismatch"
       }
     ],
-    "updated_at": "2026-12-26T01:27:39.390611+00:00",
+    "updated_at": "2026-12-26T02:22:08.496854+00:00",
     "started_at": "2026-12-25T23:14:13.424703+00:00",
     "artifacts": {
       "data/raw/daily_2026-12-26.json": {
@@ -7271,7 +7271,7 @@
     "last_success_stage": "18_pdf_design",
     "checkpoint_run_id": "51872618429",
     "checkpoint_artifact_id": "17883712648",
-    "last_error": "19_pdf_qa: failed after 1 attempt(s): 7472 (31.3%)\nFonts:           6 (AAAAAA+Mukta-Bold, AAAAAA+Mukta-Regular, AAAAAA+Poppins-Bold...)\nMCQs:            28\nAnswer markers:  28\nDuplicate Qs:    0\nDistinct stems:  20 (6-word prefixes)\nURLs:            0\nImages:          500\nBlank pages:     none\nSubstantive pgs: 69 (min page chars 184)\nNear-empty pgs:  [3, 5]\n\n--- Issues ---\n  [WARN] [near_empty_pages] 2 near-empty/heading-only page(s): [3, 5]\n  [WARN] [orphan_heading] Section/story heading near page bottom on page(s): [6]\n  [ERROR] [clipped_headline] 1 headline(s) clipped or truncated in PDF story output: 'West Bengal launches Atal Krishak scheme with ₹1,610 cr farmer aid'\n========================================================================\n\n2026-12-26 01:27:34 | ERROR    | agent.19_pdf_qa | ✘ PDF QA failed — DO NOT publish; 19_pdf_qa reported passed=False",
+    "last_error": "delivery_gate: QA gate rejected or PDF SHA-256 mismatch",
     "failed_stage": "19_pdf_qa"
   }
 }
