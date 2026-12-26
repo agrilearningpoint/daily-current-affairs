@@ -660,8 +660,8 @@ _PREFERRED_MODELS = {
     # ai.google.dev/gemini-api/docs/pricing: free tier text models (limits per model).
     # gemini-3.5-flash-lite verified 200 on 2026-11-03; gemini-2.5-flash-lite
     # answers 404 for new users and was dropped.
-    "gemini": ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash",
-               "gemini-3.6-flash", "gemini-2.5-flash", "gemini-3-flash-preview"),
+    "gemini": ("gemini-3.8-flash", "gemini-4-hydrogen", "gemini-3.5-flash",
+               "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"),
     # console.groq.com/docs/models: production text models (free plan, limits per model).
     # openai/gpt-oss-120b verified 200 on 2026-11-03.
     "groq": ("openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"),
@@ -710,7 +710,8 @@ _RETIRED_MODELS = {
                "01-ai/yi-large",
                # hangs past every timeout on this key (2026-11-03)
                "openai/gpt-oss-20b"),
-    "gemini": ("gemini-1.5-flash", "gemini-1.5-pro", "gemini-1.5-flash-8b"),
+    "gemini": ("gemini-1.5-flash", "gemini-1.5-pro", "gemini-1.5-flash-8b",
+               "gemini-3.6-flash", "gemini-3.7-flash"),
 }
 # Providers whose catalogue lists many paid / unverified endpoints: keep strictly
 # on the reviewed preference list. OpenRouter uses _FREE_ONLY live discovery, and

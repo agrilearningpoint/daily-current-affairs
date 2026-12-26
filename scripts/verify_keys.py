@@ -164,7 +164,7 @@ def guarded_gemini() -> Result:
     key = env("GEMINI_API_KEY")
     base = "https://generativelanguage.googleapis.com/v1beta/models"
     notes = []
-    for model in (preferred("gemini") or ("gemini-2.5-flash",))[:4]:
+    for model in (preferred("gemini") or ("gemini-3.5-flash-lite",))[:4]:
         try:
             r = requests.post(f"{base}/{model}:generateContent", timeout=25,
                               headers={"x-goog-api-key": key, "Content-Type": "application/json"},
