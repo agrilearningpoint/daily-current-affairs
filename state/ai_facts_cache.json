@@ -50,6 +50,17 @@
       "verified_on": "2026-12-07",
       "verified_at": "2026-12-07T00:00:00+00:00",
       "method": "serper+official-page+llm"
+    },
+    "deputy chief minister": {
+      "post": "Deputy Chief Minister",
+      "name": "Sunetra Ajit Pawar",
+      "since": "2026-01-31",
+      "source_url": "https://lokbhavan.maharashtra.gov.in/en/gallery/31-01-2026-sunetra-pawar-sworn-in-as-dy-cm/",
+      "second_source": "https://www.google.com/goto?url=CAEShgEBxCJF19ldPdygRkAujvxeszpnXutmo_U8KuN_sL4Fl1uSlRY_DIgiv8C04Gx1wVVO0p8OUPXGxJ6GUBLHDGtd9WVjD0Ys17xGSLVCMIluY-R6K3Ov62jl_Iqq4xz1CzELFa2sFuolns1UGwbarumw8A0vScVA8dDS9Lq3k5Y2FoNp66gxpA&gsessionid=Eush2X1JRdqrVbVyqpoSMoW81G2n1gXhEdGeEFq1xuKDszlTQPwUww",
+      "verified_on": "2026-12-26",
+      "verified_at": "2026-12-26T00:00:00+00:00",
+      "method": "serper+official-page+llm"
     }
-  }
+  },
+  "updated": "2026-12-26"
 }
