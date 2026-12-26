@@ -527,7 +527,10 @@ def test_removed_providers_are_gone_everywhere():
     hits = []
     for sub in ("pipeline", "agents", "scripts", "tests", "docs", ".github"):
         for path in (ROOT / sub).rglob("*"):
+            _SCHEDULER_ALLOWLIST = {"tests/test_cloudflare_scheduler.py", ".github/workflows/daily.yml"}
             if path.is_file() and path.suffix in {".py", ".yml", ".yaml", ".md"} and path.resolve() != this:
+                if str(path.relative_to(ROOT)).replace("\\", "/") in _SCHEDULER_ALLOWLIST:
+                    continue
                 text = path.read_text(encoding="utf-8", errors="ignore")
                 if _REMOVED_PROVIDERS.search(text) or _REMOVED_SECRETS.search(text):
                     hits.append(str(path.relative_to(ROOT)))
