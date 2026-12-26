@@ -560,7 +560,14 @@ class MasterSupervisor:
             "edition_story_shortfall",
         }:
             target = "16_mcq_generator"
-            if "edition_story_shortfall" in codes and not (codes - {"edition_story_shortfall", "truncated_dangling_sentence", "near_empty_pages", "orphan_heading", "few_photos"}):
+            _content_defects = {
+                "clipped_headline", "critical_hindi_defect", "missing_content_hi",
+                "corrupt_hindi_unicode", "incomplete_hindi_sentence",
+                "untranslated_or_english_filler", "title_only_stories",
+            }
+            if codes & _content_defects:
+                target = "12_content_editor"
+            elif "edition_story_shortfall" in codes and not (codes - {"edition_story_shortfall", "truncated_dangling_sentence", "near_empty_pages", "orphan_heading", "few_photos"}):
                 # Do not loop 16_mcq_generator endlessly when Stage 16 already ran on shortfall
                 # or exhausted its reserves; route once to 12_content_editor to replenish from scored.
                 history = (getattr(self, "state", None) or {}).get("repair_history") or []
