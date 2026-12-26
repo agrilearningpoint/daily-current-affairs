@@ -6943,7 +6943,7 @@
       "start": "2026-12-25T04:46:39.346860+05:30",
       "end": "2026-12-26T04:44:06.799286+05:30"
     },
-    "github_run_id": "51862620231",
+    "github_run_id": "51872618429",
     "status": "running",
     "lifecycle_state": "EDITORIAL_QA",
     "state_history": [
@@ -7116,7 +7116,7 @@
         "reason": "12_content_editor"
       }
     ],
-    "updated_at": "2026-12-25T23:58:56.781370+00:00",
+    "updated_at": "2026-12-26T00:44:17.346167+00:00",
     "started_at": "2026-12-25T23:14:13.424703+00:00",
     "artifacts": {
       "data/raw/daily_2026-12-26.json": {
