@@ -33,8 +33,14 @@ def test_cloudflare_worker_files_and_crons_exist():
         "45 0 * * *",   # 06:15 IST
         "15 1 * * *",   # 06:45 IST
         "0 2 * * *",    # 07:30 IST
+        "30 2 * * 0",   # Sunday 08:00 IST (Weekly)
+        "0 4 * * 0",    # Sunday 09:30 IST (Weekly retry)
+        "30 3 1 * *",   # 1st 09:00 IST (Monthly)
+        "30 5 1 * *",   # 1st 11:00 IST (Monthly retry)
     ):
         assert cron in wrangler_toml
     assert 'scheduled_trigger: "true"' in worker_js
     assert '"daily-deliver.yml"' in worker_js
     assert '"daily.yml"' in worker_js
+    assert '"weekly.yml"' in worker_js
+    assert '"monthly.yml"' in worker_js

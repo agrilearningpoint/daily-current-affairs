@@ -8,9 +8,11 @@ GITHUB_REPO = "daily-current-affairs"
 GITHUB_REF = "main"
 
 [triggers]
-# Exact IST Cron Triggers (UTC):
-# 00:30 IST, 02:00 IST, 03:30 IST, 05:00 IST -> Generation waves (daily.yml)
-# 05:58 IST, 06:15 IST, 06:45 IST, 07:30 IST -> Delivery & catch-up waves (daily-deliver.yml)
+# Exact IST Cron Triggers (UTC) — invoked via Service Binding from exam-runner (0 extra Free-tier cron slots):
+# Daily generation : 00:30, 02:00, 03:30, 05:00 IST -> daily.yml
+# Daily delivery   : 05:58, 06:15, 06:45, 07:30 IST -> daily-deliver.yml
+# Weekly edition   : Sunday 08:00 & 09:30 IST       -> weekly.yml
+# Monthly edition  : 1st of month 09:00 & 11:00 IST -> monthly.yml
 crons = [
   "0 19 * * *",
   "30 20 * * *",
@@ -19,5 +21,9 @@ crons = [
   "28 0 * * *",
   "45 0 * * *",
   "15 1 * * *",
-  "0 2 * * *"
+  "0 2 * * *",
+  "30 2 * * 0",
+  "0 4 * * 0",
+  "30 3 1 * *",
+  "30 5 1 * *"
 ]
