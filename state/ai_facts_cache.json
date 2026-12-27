@@ -13,12 +13,12 @@
     },
     "prime minister": {
       "post": "Prime Minister",
-      "name": "Narendra Modi",
-      "since": null,
-      "source_url": "https://www.pmindia.gov.in/en/news-updates/",
-      "second_source": "https://www.mea.gov.in/prime-minister-visits",
-      "verified_on": "2026-11-10",
-      "verified_at": "2026-11-10T00:00:00+00:00",
+      "name": "Shri Narendra Modi",
+      "since": "2024-06-09",
+      "source_url": "https://www.pmindia.gov.in/en/pms-profile/",
+      "second_source": "https://www.google.com/goto?url=CAEShwEBxCJF1zR3rsQJlT7Y4xtjQe_xprsQ5PrSOD48ZHBeC6c9T6sXBgFp0YzH76SjCkwjO3UxBjJS7dnOkXA_8HZ2-A1W9gKHu0oipcGBzudfypqwRjiSVB0mRly3aYvFHMzlGfzPIr_R1QTpDddzZsN0BcVkp-IAWJyrBsaerAsYqiOS9DGWnJc&gsessionid=AxBBnWIOKMby8Qb9gxISodGl17bzZJP7f3Yy23sxTlHXJuXZMQ_V8w",
+      "verified_on": "2026-12-27",
+      "verified_at": "2026-12-27T00:00:00+00:00",
       "method": "serper+official-page+llm"
     },
     "chief of the army staff": {
@@ -61,5 +61,6 @@
       "verified_at": "2026-12-26T00:00:00+00:00",
       "method": "serper+official-page+llm"
     }
-  }
+  },
+  "updated": "2026-12-27"
 }
