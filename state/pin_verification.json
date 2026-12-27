@@ -837,6 +837,15 @@
       "file_sha256": "747da3a3d7e45733455ab8670d2d6287deb4f19333217cf38c51fdc506ee6938",
       "status": "verified",
       "verified_at": "2026-12-27T00:30:23.374337+00:00"
+    },
+    "c79c05d70f5936ff41775bf8": {
+      "job_id": "weekly_2026-12-27",
+      "chat_id": "-1004485392227",
+      "message_id": 320,
+      "pinned_message_id": 320,
+      "file_sha256": "2c661a4349b4abe9d80eaeca424db63bfbcc408f33cb6c36607f564773e1747e",
+      "status": "verified",
+      "verified_at": "2026-12-27T04:03:31.853396+00:00"
     }
   }
 }

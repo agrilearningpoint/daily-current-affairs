@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-27T01:01:02.921331+05:30",
+  "updated": "2026-12-27T09:33:30.101985+05:30",
   "questions": {
     "whichministryorganisationisresponsibleforimplementingvisitof": {
       "count": 2,
@@ -11938,224 +11938,224 @@
       "last_seen": "2026-12-27",
       "type": "llm-schema",
       "q": "Consider the following statements: (I) Ministry of Panchayati Raj & Department of Fisheries Jointly Celebrate ",
-      "published": false
+      "published": true
     },
     "accordingtoeyseconomywatchreportwhatistheprojectedshareofgdpthatindiasoverallbudgetshortfallwillconstitutebythefinancialyear202829": {
       "count": 1,
       "last_seen": "2026-12-27",
       "type": "llm-schema",
       "q": "According to EY's Economy Watch report, what is the projected share of GDP that India's overall budget shortfa",
-      "published": false
+      "published": true
     },
     "whichstateunionterritoryisassociatedwiththefollowingdevelopmentprimeministerdhandhaanyakrishiyojanapmddky": {
       "count": 1,
       "last_seen": "2026-12-27",
       "type": "place-state",
       "q": "Which State / Union Territory is associated with the following development: \"Prime Minister Dhan-Dhaanya Krish",
-      "published": false
+      "published": true
     },
     "whichinstitutionorentityiscentrallyfeaturedinprimeministerdhandhaanyakrishiyojana": {
       "count": 2,
       "last_seen": "2026-12-27",
       "type": "who-org",
       "q": "Which institution or entity is centrally featured in \"Prime Minister Dhan-Dhaanya Krishi Yojana ()\"?",
-      "published": false
+      "published": true
     },
     "whatisthetotalcapitalcostapprovedforthetwonewrailwaylinesinodishaunderthepublicprivatepartnershipmodel": {
       "count": 1,
       "last_seen": "2026-12-27",
       "type": "llm-schema",
       "q": "What is the total capital cost approved for the two new railway lines in Odisha under the Public-Private Partn",
-      "published": false
+      "published": true
     },
     "whichstateunionterritoryisassociatedwiththefollowingdevelopmentunioncabinetapprovestwonewrailwaylinesinpublicprivatepartnershipmode": {
       "count": 2,
       "last_seen": "2026-12-27",
       "type": "place-state",
       "q": "Which State / Union Territory is associated with the following development: \"Union Cabinet approves two new ra",
-      "published": false
+      "published": true
     },
     "whichdatecorrectlymarkstheestablishmentoftheindianspaceagencyasmentionedintheparliamentaryquestion": {
       "count": 1,
       "last_seen": "2026-12-27",
       "type": "llm-schema",
       "q": "Which date correctly marks the establishment of the Indian space agency as mentioned in the parliamentary ques",
-      "published": false
+      "published": true
     },
     "whichorganisationisassociatedwiththenewsparliamentquestionsubsidisedaccessinfrastructure": {
       "count": 2,
       "last_seen": "2026-12-27",
       "type": "quick-bite",
       "q": "Which organisation is associated with the news \"PARLIAMENT QUESTION: SUBSIDISED ACCESS INFRASTRUCTURE\"?",
-      "published": false
+      "published": true
     },
     "whichministriesarejointlyresponsiblefortheimplementationofthedigitalagroadvisoryinitiativelaunchedinjuly2021tostrengthentheagriculturalecosystem": {
       "count": 1,
       "last_seen": "2026-12-27",
       "type": "llm-schema",
       "q": "Which ministries are jointly responsible for the implementation of the digital agro-advisory initiative launch",
-      "published": false
+      "published": true
     },
     "whichorganisationisassociatedwiththenewskisansarathiplatform": {
       "count": 2,
       "last_seen": "2026-12-27",
       "type": "org-pool",
       "q": "Which organisation is associated with the news \"Kisan Sarathi Platform\"?",
-      "published": false
+      "published": true
     },
     "considerthefollowingstatementsithecentreisconsideringbatterystorageintegrationintheproposedsecondphaseofthepmsuryagharmuftbijliyojanaiiwhichoptioncorrectlycompletestheassociateddetailwhenwillfreshapplicationsundertheexistingrooftopsolarschemereopenaccordingtorecentannouncements": {
       "count": 1,
       "last_seen": "2026-12-27",
       "type": "llm-schema",
       "q": "Consider the following statements: (I) The Centre is considering battery storage integration in the proposed s",
-      "published": false
+      "published": true
     },
     "accordingtotherecenteyeconomywatchreportbywhichfinancialyearisindiasbudgetshortfallrelativetogdpprojectedtodeclineto4": {
       "count": 1,
       "last_seen": "2026-12-27",
       "type": "llm-schema",
       "q": "According to the recent EY Economy Watch report, by which financial year is India's budget shortfall relative ",
-      "published": false
+      "published": true
     },
     "withreferencetothedevelopmentprimeministerdhandhaanyakrishiyojanapmddkywhichofthefollowingiscorrectlymatchedastheassociatedentityvalue": {
       "count": 1,
       "last_seen": "2026-12-27",
       "type": "place-state",
       "q": "With reference to the development 'Prime Minister Dhan-Dhaanya Krishi Yojana (PMDDKY)', which of the following",
-      "published": false
+      "published": true
     },
     "whatisthetotalcapitalcostofthetwonewrailwaylinesapprovedbytheunioncabinetforodishaunderthepublicprivatepartnershipmode": {
       "count": 1,
       "last_seen": "2026-12-27",
       "type": "llm-schema",
       "q": "What is the total capital cost of the two new railway lines approved by the Union Cabinet for Odisha under the",
-      "published": false
+      "published": true
     },
     "aspartofthespecialoutreachinitiativefornortheasternstatesunionministersundertakeregularfortnightlyvisitsunderwhoseguidancewasthisspecialoutreachinitiativelaunchedwitheffectfromjanuary52015": {
       "count": 1,
       "last_seen": "2026-12-27",
       "type": "llm-schema",
       "q": "As part of the special outreach initiative for North Eastern States, Union Ministers undertake regular fortnig",
-      "published": false
+      "published": true
     },
     "whichstateunionterritoryisassociatedwiththefollowingdevelopmentunionmosdrpemmasanichandrasekharreviewsgrassrootsimplementationofflagshipruraldevelopment": {
       "count": 1,
       "last_seen": "2026-12-27",
       "type": "place-state",
       "q": "Which State / Union Territory is associated with the following development: \"Union MoS Dr. Pemmasani Chandra S",
-      "published": false
+      "published": true
     },
     "therailwaysamendmentbill2026whichproposespenalprovisionsforoffenseslikestonepeltingandlinentheftprimarilyseekstoprovidealegalframeworkfortheoperationsphaseoftransportationsystemsunderwhichfoundationallegislation": {
       "count": 1,
       "last_seen": "2026-12-27",
       "type": "llm-schema",
       "q": "The Railways (Amendment) Bill, 2026, which proposes penal provisions for offenses like stone-pelting and linen",
-      "published": false
+      "published": true
     },
     "accordingtorecentnewsreportsregardingadaylightcashrobberyincidentinchennaithevictimstatedthathewasenroutetodepositthemoneyintocashdepositmachineslocatedatvarious": {
       "count": 1,
       "last_seen": "2026-12-27",
       "type": "llm-schema",
       "q": "According to recent news reports regarding a daylight cash robbery incident in Chennai, the victim stated that",
-      "published": false
+      "published": true
     },
     "whichacademicinstitutionsfacultymembersmuralisambasivanandkaliyanmathiyazhaganwerenamedinthetop01ofscholarsworldwidebythescholarlyindex": {
       "count": 1,
       "last_seen": "2026-12-27",
       "type": "llm-schema",
       "q": "Which academic institution's faculty members Murali Sambasivan and Kaliyan Mathiyazhagan were named in the top",
-      "published": false
+      "published": true
     },
     "whichstateunionterritoryisassociatedwiththefollowingdevelopmenttsmfacultymemberswinbigaward": {
       "count": 1,
       "last_seen": "2026-12-27",
       "type": "place-state",
       "q": "Which State / Union Territory is associated with the following development: \"TSM faculty members win big award",
-      "published": false
+      "published": true
     },
     "whichunionministryisprimarilyresponsibleforreleasingtheyearendreviewfocusingongreenenergyandrenewablepowerdevelopmentsasreportedbypib": {
       "count": 1,
       "last_seen": "2026-12-27",
       "type": "llm-schema",
       "q": "Which Union Ministry is primarily responsible for releasing the year-end review focusing on green energy and r",
-      "published": false
+      "published": true
     },
     "considertheeducationalinstitutionthatrecentlymarkeditsgoldenjubileecelebrationsatsulliainthedakshinakannadadistrictofkarnatakahavingbeenestablishedintheyear1976": {
       "count": 1,
       "last_seen": "2026-12-27",
       "type": "llm-schema",
       "q": "Consider the educational institution that recently marked its Golden Jubilee celebrations at Sullia in the Dak",
-      "published": false
+      "published": true
     },
     "whichstateunionterritoryisassociatedwiththefollowingdevelopmentvicepresidentcallsuponeducationalinstitutionstopreparestudentsforemergingopportunitiesinai": {
       "count": 1,
       "last_seen": "2026-12-27",
       "type": "place-state",
       "q": "Which State / Union Territory is associated with the following development: \"Vice-President calls upon educati",
-      "published": false
+      "published": true
     },
     "whichstateunionterritoryisassociatedwiththefollowingdevelopmentstatesutsfoodsecretariesconferencereviewsvariousissuespertainingtodepartmentoffoodandpublic": {
       "count": 1,
       "last_seen": "2026-12-27",
       "type": "place-state",
       "q": "Which State / Union Territory is associated with the following development: \"States/UTs Food Secretaries Confe",
-      "published": false
+      "published": true
     },
     "whichorganisationisassociatedwiththenewsstatesutsfoodsecretariesconferencereviewsvariousissuespertainingtodepartmentoffoodandpublic": {
       "count": 1,
       "last_seen": "2026-12-27",
       "type": "org-pool",
       "q": "Which organisation is associated with the news \"States/UTs Food Secretaries Conference reviews various issues ",
-      "published": false
+      "published": true
     },
     "considerthefollowingstatementsregardingthenationaladventurerecognitioninstitutedinhonorofthelegendarymountaineerassociatedwiththefirstascentofeverestitistraditionallyawardedtorecognizeoutstandingachievementsinvariousfieldsofadventureonlandseaandairwhicheditionyearofthisawardhasrecentlyhaditsonlinenominationsopenedasperofficialreleases": {
       "count": 1,
       "last_seen": "2026-12-27",
       "type": "llm-schema",
       "q": "Consider the following statements regarding the national adventure recognition instituted in honor of the lege",
-      "published": false
+      "published": true
     },
     "atthenationalshootingchampionshipcompetitionsnsccheldrecentlyinpunewhichsportspersonsecuredthegoldmedalinthewomens10mairrifleeventbyedgingoutmehulighosh": {
       "count": 1,
       "last_seen": "2026-12-27",
       "type": "llm-schema",
       "q": "At the National Shooting Championship Competitions (NSCC) held recently in Pune, which sportsperson secured th",
-      "published": false
+      "published": true
     },
     "asperthenationwideassessmentconcludedfortheperiod202425regardingsanitationworkpracticeswhatwasthereportedfindingconcerningtraditionalhazardoussanitationpractices": {
       "count": 1,
       "last_seen": "2026-12-27",
       "type": "llm-schema",
       "q": "As per the nationwide assessment concluded for the period 2024–25 regarding sanitation work practices, what wa",
-      "published": false
+      "published": true
     },
     "inwhichdistrictofwestbengalistheareaofsingurlocatedwheretheadministrationbegandistributingconsentformsforaproposedelectriccarmanufacturingproject": {
       "count": 1,
       "last_seen": "2026-12-27",
       "type": "llm-schema",
       "q": "In which district of West Bengal is the area of Singur located, where the administration began distributing co",
-      "published": false
+      "published": true
     },
     "whichstateunionterritoryisassociatedwiththefollowingdevelopmentgovtseeksfarmersconsentforlandpurchaseforjswproject": {
       "count": 1,
       "last_seen": "2026-12-27",
       "type": "place-state",
       "q": "Which State / Union Territory is associated with the following development: \"govt seeks farmers' consent for l",
-      "published": false
+      "published": true
     },
     "whichstateunionterritoryisassociatedwiththefollowingdevelopment15roadsintondiarpetincludingmanalihighroadtobeupgradedundercmmission": {
       "count": 1,
       "last_seen": "2026-12-27",
       "type": "place-state",
       "q": "Which State / Union Territory is associated with the following development: \"15 roads in Tondiarpet, including",
-      "published": false
+      "published": true
     },
     "duringtherecentleadershipgatheringheldinmiamitheparticipatingnationsfocusedtheirdiscussionsaroundwhichcoretheme": {
       "count": 1,
       "last_seen": "2026-12-27",
       "type": "llm-schema",
       "q": "During the recent leadership gathering held in Miami, the participating nations focused their discussions arou",
-      "published": false
+      "published": true
     }
   },
   "concepts": {

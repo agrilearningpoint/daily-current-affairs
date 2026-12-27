@@ -7430,20 +7430,20 @@
     "delivered_at": "2026-12-27T00:30:23.518000+00:00"
   },
   "weekly_2026-12-27": {
-    "run_attempts": 0,
+    "run_attempts": 1,
     "job_id": "weekly_2026-12-27",
     "job_type": "weekly",
     "job_date": "2026-12-27",
     "dry_run": false,
-    "deterministic_run_id": "weekly_2026-12-27--a0--ff0896b3b583",
+    "deterministic_run_id": "weekly_2026-12-27--a1--ed88514b316d",
     "deterministic_artifact_id": "art-weekly_2026-12-27-pending",
     "window": {
       "start": "2026-12-21T00:00:00+05:30",
       "end": "2026-12-27T23:59:59.999999+05:30"
     },
     "github_run_id": "52053883074",
-    "status": "running",
-    "lifecycle_state": "FETCHING",
+    "status": "success",
+    "lifecycle_state": "DELIVERED",
     "state_history": [
       {
         "from": "FETCHING",
@@ -7451,8 +7451,111 @@
         "at": "2026-12-27T04:00:35.900206+00:00",
         "run_id": "52053883074",
         "reason": "running"
+      },
+      {
+        "from": "FETCHING",
+        "to": "SCHEDULED",
+        "at": "2026-12-27T04:00:49.303407+00:00",
+        "run_id": "52053883074",
+        "reason": "job initialized"
+      },
+      {
+        "from": "SCHEDULED",
+        "to": "FETCHING",
+        "at": "2026-12-27T04:01:44.668745+00:00",
+        "run_id": "52053883074",
+        "reason": "00_model_orchestrator"
+      },
+      {
+        "from": "FETCHING",
+        "to": "PROCESSING",
+        "at": "2026-12-27T04:02:50.885208+00:00",
+        "run_id": "52053883074",
+        "reason": "20_weekly_editor"
+      },
+      {
+        "from": "PROCESSING",
+        "to": "MCQ_GENERATION",
+        "at": "2026-12-27T04:02:53.392441+00:00",
+        "run_id": "52053883074",
+        "reason": "17c_static_gk_validator"
+      },
+      {
+        "from": "MCQ_GENERATION",
+        "to": "PDF_RENDERING",
+        "at": "2026-12-27T04:03:24.464854+00:00",
+        "run_id": "52053883074",
+        "reason": "18_pdf_design"
+      },
+      {
+        "from": "PDF_RENDERING",
+        "to": "READY_FOR_DELIVERY",
+        "at": "2026-12-27T04:03:26.390386+00:00",
+        "run_id": "52053883074",
+        "reason": "19_pdf_qa"
+      },
+      {
+        "from": "READY_FOR_DELIVERY",
+        "to": "DELIVERING",
+        "at": "2026-12-27T04:03:30.128273+00:00",
+        "run_id": "52053883074",
+        "reason": "22_telegram_publisher"
+      },
+      {
+        "from": "DELIVERING",
+        "to": "DELIVERING",
+        "at": "2026-12-27T04:03:31.871191+00:00",
+        "run_id": "52053883074",
+        "reason": "23_telegram_pin_verifier"
+      },
+      {
+        "from": "DELIVERING",
+        "to": "DELIVERED",
+        "at": "2026-12-27T04:03:31.957143+00:00",
+        "run_id": "52053883074",
+        "reason": "24_final_health_audit"
+      },
+      {
+        "from": "DELIVERED",
+        "to": "DELIVERED",
+        "at": "2026-12-27T04:03:31.962742+00:00",
+        "run_id": "52053883074",
+        "reason": "success"
       }
     ],
-    "updated_at": "2026-12-27T04:00:35.900153+00:00"
+    "updated_at": "2026-12-27T04:03:33.750771+00:00",
+    "started_at": "2026-12-27T04:00:49.303394+00:00",
+    "artifacts": {
+      "data/selected/weekly_2026-12-27.json": {
+        "stage": "20_weekly_editor",
+        "sha256": "29ed61264bc0656042a232084f0e2133dd1d0fd46235dc93e1bbd43e8ab2a4f5"
+      },
+      "data/scored/weekly_2026-12-27.json": {
+        "stage": "20_weekly_editor",
+        "sha256": "d64b9cfa69aabbd31c54ee9725a4df031266f042147680f7090cc0b219a52b0f"
+      },
+      "data/content/weekly_2026-12-27.json": {
+        "stage": "20_weekly_editor",
+        "sha256": "e3df4cb72f632883db0d51add0e477998c51a2d968de255b3d4d193b5ae43a34"
+      },
+      "data/mcq/weekly_2026-12-27.json": {
+        "stage": "20_weekly_editor",
+        "sha256": "c09475c8768281cb5d27755fe21afaad735a6c5800b7dc8738727d6ee189ea9c"
+      },
+      "output/weekly_2026-12-27.pdf": {
+        "stage": "18_pdf_design",
+        "sha256": "2c661a4349b4abe9d80eaeca424db63bfbcc408f33cb6c36607f564773e1747e"
+      },
+      "logs/qa/weekly_2026-12-27_qa.json": {
+        "stage": "19_pdf_qa",
+        "sha256": "f366b00960833288bb29ad4809073ab466089f5db0588369e12d1eb63c352d43"
+      },
+      "logs/qa/weekly_2026-12-27_health.json": {
+        "stage": "24_final_health_audit",
+        "sha256": "91f5cdf9db0d3c149fe527c2fb08a229981b5b85cd6433180d73d23826edddb4"
+      }
+    },
+    "last_success_stage": "24_final_health_audit",
+    "checkpoint_run_id": "52053883074"
   }
 }
