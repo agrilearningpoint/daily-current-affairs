@@ -7557,5 +7557,31 @@
     },
     "last_success_stage": "24_final_health_audit",
     "checkpoint_run_id": "52053883074"
+  },
+  "daily_2026-12-28": {
+    "run_attempts": 0,
+    "job_id": "daily_2026-12-28",
+    "job_type": "daily",
+    "job_date": "2026-12-28",
+    "dry_run": false,
+    "deterministic_run_id": "daily_2026-12-28--a0--02a9e8705202",
+    "deterministic_artifact_id": "art-daily_2026-12-28-pending",
+    "window": {
+      "start": "2026-12-27T00:30:38.817595+05:30",
+      "end": "2026-12-28T00:31:39.422980+05:30"
+    },
+    "github_run_id": "52156287292",
+    "status": "running",
+    "lifecycle_state": "FETCHING",
+    "state_history": [
+      {
+        "from": "FETCHING",
+        "to": "FETCHING",
+        "at": "2026-12-27T19:01:39.431707+00:00",
+        "run_id": "52156287292",
+        "reason": "running"
+      }
+    ],
+    "updated_at": "2026-12-27T19:01:39.431665+00:00"
   }
 }
