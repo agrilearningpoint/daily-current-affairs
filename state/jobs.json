@@ -7852,7 +7852,7 @@
       "start": "2026-12-28T00:31:39.422980+05:30",
       "end": "2026-12-29T00:30:37.643455+05:30"
     },
-    "github_run_id": "52363753268",
+    "github_run_id": "52379446797",
     "status": "running",
     "lifecycle_state": "PDF_RENDERING",
     "state_history": [
@@ -8011,7 +8011,7 @@
         "reason": "18_pdf_design"
       }
     ],
-    "updated_at": "2026-12-28T19:45:28.612654+00:00",
+    "updated_at": "2026-12-28T20:30:44.518108+00:00",
     "started_at": "2026-12-28T19:00:43.490382+00:00",
     "artifacts": {
       "data/raw/daily_2026-12-29.json": {
