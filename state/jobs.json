@@ -7841,20 +7841,20 @@
     "delivered_at": "2026-12-28T00:30:17.705212+00:00"
   },
   "daily_2026-12-29": {
-    "run_attempts": 1,
+    "run_attempts": 2,
     "job_id": "daily_2026-12-29",
     "job_type": "daily",
     "job_date": "2026-12-29",
     "dry_run": false,
-    "deterministic_run_id": "daily_2026-12-29--a1--3bd8ceb99bde",
+    "deterministic_run_id": "daily_2026-12-29--a2--eb251f4c941f",
     "deterministic_artifact_id": "art-daily_2026-12-29-pending",
     "window": {
       "start": "2026-12-28T00:31:39.422980+05:30",
       "end": "2026-12-29T00:30:37.643455+05:30"
     },
     "github_run_id": "52379446797",
-    "status": "running",
-    "lifecycle_state": "PDF_RENDERING",
+    "status": "failed",
+    "lifecycle_state": "FAILED",
     "state_history": [
       {
         "from": "FETCHING",
@@ -8009,9 +8009,16 @@
         "at": "2026-12-28T19:38:57.030944+00:00",
         "run_id": "52363753268",
         "reason": "18_pdf_design"
+      },
+      {
+        "from": "PDF_RENDERING",
+        "to": "FAILED",
+        "at": "2026-12-28T20:30:54.044705+00:00",
+        "run_id": "52379446797",
+        "reason": "failed"
       }
     ],
-    "updated_at": "2026-12-28T20:30:44.518108+00:00",
+    "updated_at": "2026-12-28T20:31:00.419135+00:00",
     "started_at": "2026-12-28T19:00:43.490382+00:00",
     "artifacts": {
       "data/raw/daily_2026-12-29.json": {
@@ -8052,7 +8059,9 @@
       }
     },
     "last_success_stage": "18_pdf_design",
-    "checkpoint_run_id": "52363753268",
-    "checkpoint_artifact_id": "18082975471"
+    "checkpoint_run_id": "52379446797",
+    "checkpoint_artifact_id": "18086325208",
+    "last_error": "19_pdf_qa: failed after 1 attempt(s): t-affairs/output/daily_2026-12-29.pdf\nSize:            2286 KB\nPages:           34\nChars:           40198\nDevanagari:      12573 (31.3%)\nFonts:           6 (AAAAAA+Mukta-Bold, AAAAAA+Mukta-Regular, AAAAAA+Poppins-Bold...)\nMCQs:            11\nAnswer markers:  11\nDuplicate Qs:    0\nDistinct stems:  10 (6-word prefixes)\nURLs:            0\nImages:          259\nBlank pages:     none\nSubstantive pgs: 34 (min page chars 661)\nNear-empty pgs:  none\n\n--- Issues ---\n  [ERROR] [edition_story_shortfall] Edition has 7 stories for 18 selected (floor 12) — reserves could not replace dropped stories\n  [INFO] [few_photos] 4 real news photos (target 10)\n========================================================================\n\n2026-12-28 20:30:53 | ERROR    | agent.19_pdf_qa | ✘ PDF QA failed — DO NOT publish; 19_pdf_qa reported passed=False",
+    "failed_stage": "19_pdf_qa"
   }
 }
