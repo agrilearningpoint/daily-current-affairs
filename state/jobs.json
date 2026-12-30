@@ -8433,28 +8433,21 @@
     "delivered_at": "2026-12-30T00:30:17.524554+00:00"
   },
   "daily_2026-12-31": {
-    "run_attempts": 3,
+    "run_attempts": 4,
     "job_id": "daily_2026-12-31",
     "job_type": "daily",
     "job_date": "2026-12-31",
     "dry_run": false,
-    "deterministic_run_id": "daily_2026-12-31--a3--3dea9c1c7f0e",
+    "deterministic_run_id": "daily_2026-12-31--a4--b302363c0d07",
     "deterministic_artifact_id": "art-daily_2026-12-31-pending",
     "window": {
       "start": "2026-12-30T00:30:39.619705+05:30",
       "end": "2026-12-31T00:30:42.299551+05:30"
     },
     "github_run_id": "52862348517",
-    "status": "running",
+    "status": "failed",
     "lifecycle_state": "FAILED",
     "state_history": [
-      {
-        "from": "SCHEDULED",
-        "to": "FETCHING",
-        "at": "2026-12-30T19:01:24.422845+00:00",
-        "run_id": "52818647983",
-        "reason": "00_model_orchestrator"
-      },
       {
         "from": "FETCHING",
         "to": "FETCHING",
@@ -8727,9 +8720,16 @@
         "at": "2026-12-30T22:11:20.635104+00:00",
         "run_id": "52848584553",
         "reason": "failed"
+      },
+      {
+        "from": "FAILED",
+        "to": "FAILED",
+        "at": "2026-12-30T23:30:47.075005+00:00",
+        "run_id": "52862348517",
+        "reason": "failed"
       }
     ],
-    "updated_at": "2026-12-30T23:30:38.527209+00:00",
+    "updated_at": "2026-12-30T23:30:52.448446+00:00",
     "started_at": "2026-12-30T19:00:48.700069+00:00",
     "artifacts": {
       "data/raw/daily_2026-12-31.json": {
@@ -8770,9 +8770,9 @@
       }
     },
     "last_success_stage": "18_pdf_design",
-    "checkpoint_run_id": "52848584553",
-    "checkpoint_artifact_id": "18280259505",
-    "last_error": "16_mcq_generator: failed after 3 attempt(s): schema': 2}\nINFO:pipeline.content:[MCQ Validation] 5/5 MCQs passed (0 rejected)\nERROR:root:[MCQ GENERATOR AGENT v5 (FAIL-CLOSED)] only 5 valid MCQs for 10 news (need >=8). Validation is working correctly - rejecting low quality.\nTraceback (most recent call last):\n  File \"/home/runner/work/daily-current-affairs/daily-current-affairs/agents/16_mcq_generator.py\", line 438, in <module>\n    run_agent(Agent)\n  File \"/home/runner/work/daily-current-affairs/daily-current-affairs/pipeline/artifacts.py\", line 57, in run_agent\n    agent.run()\n  File \"/home/runner/work/daily-current-affairs/daily-current-affairs/agents/16_mcq_generator.py\", line 356, in run\n    raise RuntimeError(error_msg)\nRuntimeError: only 5 valid MCQs for 10 news (need >=8). Validation is working correctly - rejecting low quality.",
-    "failed_stage": "16_mcq_generator"
+    "checkpoint_run_id": "52862348517",
+    "checkpoint_artifact_id": "18286642680",
+    "last_error": "19_pdf_qa: failed after 1 attempt(s):  2039 KB\nPages:           31\nChars:           38110\nDevanagari:      11885 (31.2%)\nFonts:           6 (AAAAAA+Mukta-Bold, AAAAAA+Mukta-Regular, AAAAAA+Poppins-Bold...)\nMCQs:            8\nAnswer markers:  8\nDuplicate Qs:    0\nDistinct stems:  7 (6-word prefixes)\nURLs:            0\nImages:          233\nBlank pages:     none\nSubstantive pgs: 31 (min page chars 755)\nNear-empty pgs:  none\n\n--- Issues ---\n  [ERROR] [insufficient_mcqs] Only 8 MCQs found (min 10)\n  [ERROR] [edition_story_shortfall] Edition has 7 stories for 18 selected (floor 12) — reserves could not replace dropped stories\n  [INFO] [few_photos] 3 real news photos (target 10)\n========================================================================\n\n2026-12-30 23:30:47 | ERROR    | agent.19_pdf_qa | ✘ PDF QA failed — DO NOT publish; 19_pdf_qa reported passed=False",
+    "failed_stage": "19_pdf_qa"
   }
 }
