@@ -222,10 +222,10 @@ jobs:
           MIN_CONFIDENCE_THRESHOLD: "0.3"
           MIN_VERIFIED_COUNT: "15"
           ALP_SELECTION_RESERVES: "32"
-          ALP_CONTENT_SPARES: "14"
-          ALP_RESERVE_MAX_ITEMS: "14"
-          ALP_RESERVE_TIME_BUDGET: "240"
-          ALP_QA_MIN_STORIES: "12"
+          ALP_CONTENT_SPARES: "6"
+          ALP_RESERVE_MAX_ITEMS: "6"
+          ALP_RESERVE_TIME_BUDGET: "360"
+          ALP_QA_MIN_STORIES: "10"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_1: ${{ secrets.GEMINI_API_KEY_1 }}
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
@@ -275,7 +275,7 @@ jobs:
           ALP_STAGE_GATES: ""
           ALP_SEPARATE_DELIVERY: ${{ (github.event_name == 'schedule' || github.event.inputs.scheduled_trigger == 'true') && '1' || '0' }}
           ALP_ENFORCE_GENERATION_CUTOFF: ${{ (github.event_name == 'schedule' || github.event.inputs.scheduled_trigger == 'true') && '1' || '0' }}
-          ALP_TRANSLATION_WAIT_BUDGET: "300"
+          ALP_TRANSLATION_WAIT_BUDGET: "420"
           ALP_ALLOW_EDITION_REVISION: ${{ github.event.inputs.allow_revision == 'true' && '1' || '0' }}
           ALP_HOLD_PUBLISH: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.scheduled_trigger != 'true' && github.event.inputs.publish != 'true' && '1' || '0' }}
           ALP_ALLOW_FALLBACK_TRANSLATION: ${{ github.event.inputs.allow_fallback == 'true' && '1' || '0' }}
