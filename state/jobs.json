@@ -8444,8 +8444,8 @@
       "start": "2026-12-30T00:30:39.619705+05:30",
       "end": "2026-12-31T00:30:42.299551+05:30"
     },
-    "github_run_id": "52867391330",
-    "status": "success",
+    "github_run_id": "52888010981",
+    "status": "running",
     "lifecycle_state": "DELIVERED",
     "state_history": [
       {
@@ -8729,7 +8729,7 @@
         "reason": "telegram_delivered_and_pin_verified"
       }
     ],
-    "updated_at": "2026-12-31T00:45:27.153855+00:00",
+    "updated_at": "2026-12-31T02:41:03.008181+00:00",
     "started_at": "2026-12-31T00:08:39.404716+00:00",
     "artifacts": {
       "data/raw/daily_2026-12-31.json": {
