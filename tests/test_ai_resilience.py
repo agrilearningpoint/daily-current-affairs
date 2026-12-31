@@ -263,7 +263,7 @@ def test_llm7_is_third_with_45s_timeout_and_60_call_cap(monkeypatch):
 def test_first_models_are_the_verified_ones(monkeypatch):
     pm = ai_router._PREFERRED_MODELS
     assert pm["groq"] == ("openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b")
-    assert pm["gemini"][0] == "gemini-3.5-flash-lite" and "gemini-2.5-flash-lite" not in pm["gemini"]
+    assert pm["gemini"][0] == "gemini-3.8-flash" and "gemini-2.5-flash-lite" not in pm["gemini"]
     assert pm["cohere"][0] == "command-r7b-12-2024"
     # Verified 2026-11-10: pollinations serves "openai" on this token (its
     # catalogue advertises only "openai-fast"), siliconflow ids all exist.
