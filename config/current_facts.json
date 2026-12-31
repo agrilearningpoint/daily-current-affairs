@@ -1,6 +1,6 @@
 {
   "_doc": "Verified current officeholders for Static GK. Every name was checked against source_url on verified_on. 'match'/'match_hi' are the post phrases the validator (agents/static_gk_validator.py) looks for; 'names' lists all valid holders for multi-holder posts. Refreshed weekly by scripts/refresh_current_facts.py (opens a PR). Never add a value that was not verified. 'stale_names'/'stale_names_hi' are earlier or commonly hallucinated holders (replaced when the post is named, dropped otherwise); 'portfolio'/'rank' let the validator reject a wrong ministry or rank for a tracked minister. 'orgs' holds verified founded year / HQ / ministry for organisations; a wrong value is corrected in a label–value row and the line dropped otherwise. Groupings may add 'members' (verified member countries; a wrong list is replaced), 'secretariat', 'no_secretariat' and 'no_hq' (lines claiming a secretariat/HQ the grouping does not have are dropped).",
-  "updated": "2026-12-26",
+  "updated": "2026-12-31",
   "facts": [
     {
       "id": "president_india",
@@ -1050,7 +1050,7 @@
       ],
       "match_hi": [],
       "aliases": [],
-      "name_hi": "",
+      "name_hi": "सुनेत्रा अजित पवार",
       "origin": "ai_facts_cache",
       "second_source": "https://www.google.com/goto?url=CAEShgEBxCJF19ldPdygRkAujvxeszpnXutmo_U8KuN_sL4Fl1uSlRY_DIgiv8C04Gx1wVVO0p8OUPXGxJ6GUBLHDGtd9WVjD0Ys17xGSLVCMIluY-R6K3Ov62jl_Iqq4xz1CzELFa2sFuolns1UGwbarumw8A0vScVA8dDS9Lq3k5Y2FoNp66gxpA&gsessionid=Eush2X1JRdqrVbVyqpoSMoW81G2n1gXhEdGeEFq1xuKDszlTQPwUww"
     }
