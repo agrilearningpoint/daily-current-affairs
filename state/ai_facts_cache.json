@@ -5,10 +5,10 @@
       "post": "President of India",
       "name": "Smt. Droupadi Murmu",
       "since": "2022-07-25",
-      "source_url": "http://www.presidentofindia.gov.in/",
-      "second_source": "https://dpl.rashtrapatibhavan.gov.in/dpl-president",
-      "verified_on": "2026-11-07",
-      "verified_at": "2026-11-07T00:00:00+00:00",
+      "source_url": "http://rashtrapatibhavan.gov.in/about-us",
+      "second_source": "http://www.presidentofindia.gov.in/press_releases/president-india-presents-pradhan-mantri-rashtriya-bal-puraskar-2",
+      "verified_on": "2026-12-31",
+      "verified_at": "2026-12-31T00:00:00+00:00",
       "method": "serper+official-page+llm"
     },
     "prime minister": {
@@ -61,5 +61,6 @@
       "verified_at": "2026-12-26T00:00:00+00:00",
       "method": "serper+official-page+llm"
     }
-  }
+  },
+  "updated": "2026-12-31"
 }
