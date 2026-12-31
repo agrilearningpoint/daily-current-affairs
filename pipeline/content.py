@@ -823,18 +823,55 @@ def _prefill_body_translation_cache(lines, task="body"):
     return saved
 
 
-def _translate_explanation(det_en, stats, flags):
-    """Sentence-wise Hindi for the detailed explanation (keeps EN/HI pairs aligned)."""
-    from pipeline.content_sanitizer import repair_dangling_sentence
+def _translate_explanation(det_en, stats, flags, *, isolate_partial: bool = False, fallback_hi_lines: Optional[List[str]] = None):
+    """Sentence-wise Hindi for the detailed explanation (keeps EN/HI pairs aligned).
+
+    When ``isolate_partial`` is True (live AI story whose headline already passed AI
+    translation), a transient failure on one sentence does not poison the whole story:
+    cleanly AI-translated sentences are kept, and if all explanation sentences miss AI
+    we fall back to already-validated ``fallback_hi_lines`` (AI Hindi key points)
+    before propagating ``untranslated`` to story-level ``flags``.
+    """
+    from pipeline.content_sanitizer import is_dangling_sentence, repair_dangling_sentence
 
     sents = split_sentences(det_en) or ([det_en] if det_en else [])
-    out = []
+    if not isolate_partial:
+        out = []
+        for s in sents:
+            hi = _translate_tracked(s, "body", stats, flags)
+            hi = repair_dangling_sentence(hi, drop_if_unrepairable=True)
+            if hi:
+                out.append(hi.rstrip(" .\u0964"))
+        return ("\u0964 ".join(out) + "\u0964") if out else ""
+
+    ai_out: List[str] = []
+    missed_flags: List[str] = []
     for s in sents:
-        hi = _translate_tracked(s, "body", stats, flags)
+        s_flags: List[str] = []
+        hi = _translate_tracked(s, "body", stats, s_flags)
+        if any(f in ("untranslated", "deterministic_fallback") for f in s_flags):
+            missed_flags.extend(s_flags)
+            continue
         hi = repair_dangling_sentence(hi, drop_if_unrepairable=True)
-        if hi:
-            out.append(hi.rstrip(" .\u0964"))
-    return ("\u0964 ".join(out) + "\u0964") if out else ""
+        if hi and not is_dangling_sentence(hi):
+            ai_out.append(hi.rstrip(" .\u0964"))
+    if ai_out:
+        return "\u0964 ".join(ai_out) + "\u0964"
+
+    # Salvage using already-validated AI Hindi key points from the same story
+    reusable = [
+        repair_dangling_sentence(line, drop_if_unrepairable=True).rstrip(" .\u0964")
+        for line in (fallback_hi_lines or [])
+        if line
+    ]
+    reusable = [r for r in reusable if r and not is_dangling_sentence(r)]
+    if reusable:
+        return "\u0964 ".join(reusable) + "\u0964"
+
+    for f in missed_flags:
+        if f not in flags:
+            flags.append(f)
+    return ""
 
 
 def _build_detailed_explanation(title_en: str, raw_facts: str, kps_en: List[str], sf: Dict[str, str], ef: str) -> str:
@@ -953,25 +990,43 @@ def _build_entry(it, stats):
     if (not headline_hi and raw_headline_hi) or _is_dangling(headline_hi):
         flags.append("incomplete_hindi")
 
+    headline_ai_ok = not any(f in ("untranslated", "deterministic_fallback") for f in flags)
+
     raw_kps_hi: List[str] = []
     paired_kps_en: List[str] = []
     key_points_hi: List[str] = []
+    fallback_kps_en: List[str] = []
+    fallback_kps_hi: List[str] = []
+    fallback_kp_flags: List[str] = []
     kp_untranslated = 0
     for en_kp in kps_en:
         kp_flags: List[str] = []
         hi_kp = _translate_tracked(en_kp, "body", stats, kp_flags)
         raw_kps_hi.append(hi_kp)
+        repaired_hi = _repair_dangling(hi_kp, drop_if_unrepairable=True)
         if any(f in ("untranslated", "deterministic_fallback") for f in kp_flags):
             kp_untranslated += 1
+            fallback_kp_flags.extend(kp_flags)
+            if repaired_hi and not _is_dangling(repaired_hi):
+                fallback_kps_en.append(en_kp)
+                fallback_kps_hi.append(repaired_hi)
             continue
-        repaired_hi = _repair_dangling(hi_kp, drop_if_unrepairable=True)
         if repaired_hi and not _is_dangling(repaired_hi):
             paired_kps_en.append(en_kp)
             key_points_hi.append(repaired_hi)
-    if key_points_hi:
+    if headline_ai_ok and key_points_hi:
+        # Live AI story with >=1 cleanly translated bullet: drop only the failed bullets
+        # instead of tainting or discarding the entire story.
         kps_en = paired_kps_en
+    elif key_points_hi or fallback_kps_hi:
+        # Offline/fallback mode (or zero AI bullets): preserve translated/fallback bullets
+        # and propagate their flags so offline tests & strict mode stay intact.
+        for f in fallback_kp_flags:
+            if f not in flags:
+                flags.append(f)
+        kps_en = paired_kps_en + fallback_kps_en
+        key_points_hi = key_points_hi + fallback_kps_hi
     else:
-        # Only mark the story untranslated if ZERO key points translated cleanly.
         if kp_untranslated and kps_en:
             flags.append("untranslated")
         if any(_is_dangling(h) for h in raw_kps_hi if h):
@@ -981,15 +1036,24 @@ def _build_entry(it, stats):
     if ef:
         ef_flags: List[str] = []
         ef_hi_raw = _translate_tracked(ef, "body", stats, ef_flags)
-        if any(f in ("untranslated", "deterministic_fallback") for f in ef_flags):
-            # Drop optional exam_fact rather than discarding the entire bilingual story.
+        if headline_ai_ok and any(f in ("untranslated", "deterministic_fallback") for f in ef_flags):
+            # Live AI story: drop optional exam_fact rather than discarding the entire story.
             ef = ""
             exam_fact_hi = ""
         else:
+            for f in ef_flags:
+                if f not in flags:
+                    flags.append(f)
             exam_fact_hi = _repair_dangling(ef_hi_raw, drop_if_unrepairable=True)
     else:
         exam_fact_hi = ""
-    det_hi = it.get("detailed_explanation_hi") or _translate_explanation(det_en, stats, flags)
+    det_hi = it.get("detailed_explanation_hi") or _translate_explanation(
+        det_en,
+        stats,
+        flags,
+        isolate_partial=headline_ai_ok,
+        fallback_hi_lines=key_points_hi if (headline_ai_ok and key_points_hi) else None,
+    )
     # Entities and numbers
     orgs = [e for e in _extract_entities(raw_facts + " " + title_en) if len(e) > 3][:4]
     nums = _clean_nums(raw_facts + " " + title_en)[:5]
