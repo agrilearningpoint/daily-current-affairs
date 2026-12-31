@@ -8444,8 +8444,8 @@
       "start": "2026-12-30T00:30:39.619705+05:30",
       "end": "2026-12-31T00:30:42.299551+05:30"
     },
-    "github_run_id": "52862348517",
-    "status": "failed",
+    "github_run_id": "52867391330",
+    "status": "running",
     "lifecycle_state": "FAILED",
     "state_history": [
       {
@@ -8729,7 +8729,7 @@
         "reason": "failed"
       }
     ],
-    "updated_at": "2026-12-30T23:30:52.448446+00:00",
+    "updated_at": "2026-12-31T00:08:32.044276+00:00",
     "started_at": "2026-12-30T19:00:48.700069+00:00",
     "artifacts": {
       "data/raw/daily_2026-12-31.json": {
