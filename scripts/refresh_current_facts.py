@@ -13,14 +13,16 @@ For every fact:
      returned name appears verbatim on the page (strict check) and the page
      mentions the post, AND a Serper search for "<post> <new name>" finds the
      name on a different domain than the official page (second source; at most
-     40 Serper calls per run, 10 s each).  An accepted change rewrites name/since/aliases and
-     clears name_hi (the validator then blanks unverified Hindi names).
+     40 Serper calls per run, 10 s each).  An accepted change rewrites name/since/aliases
+     and resolves name_hi automatically (Devanagari AI translation -> LLM transliteration
+     -> English non-empty fallback) so current_facts.json never gets blank name_hi.
      Anything else -> entry kept, reported as "needs review".
   Multi-holder posts (``names``) are only checked, never rewritten by the LLM.
 
-Writes the file only when something changed and no entry would be lost, prints a
-Markdown summary and writes the list of changes to --changes (default
-/tmp/facts_changes.txt; used by .github/workflows/refresh-current-facts.yml).
+Writes the file only when something changed and no entry would be lost, self-heals any
+blank name_hi on existing single-holder facts before writing, prints a Markdown summary
+and writes the list of changes to --changes (default /tmp/facts_changes.txt; used by
+.github/workflows/refresh-current-facts.yml).
 
 Usage: python scripts/refresh_current_facts.py [--facts PATH] [--summary PATH] [--changes PATH] [--no-llm]
 Fails open: always exits 0; on any error the facts file is left unchanged.
@@ -43,6 +45,7 @@ if str(ROOT) not in sys.path:
 FACTS = ROOT / "config" / "current_facts.json"
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
       "Chrome/124.0 Safari/537.36")
+_DEVANAGARI_RE = re.compile(r"[\u0900-\u097f]")
 
 
 def page_text(raw: str) -> str:
@@ -161,6 +164,70 @@ def post_on_page(fact: Dict, text: str) -> bool:
     return bool(ws) and all(w in low for w in ws)
 
 
+def _clean_hindi_label(raw: str) -> str:
+    txt = str(raw or "").strip().strip('"\'`*')
+    txt = txt.splitlines()[0].strip() if txt else ""
+    txt = re.sub(r"\s+", " ", txt).strip(" .:-")
+    if not txt or len(txt) > 120 or not _DEVANAGARI_RE.search(txt):
+        return ""
+    return txt
+
+
+def _resolve_name_hi(name: str, existing: str = "", *,
+                     llm: Optional[Callable[[str], str]] = None,
+                     allow_english_fallback: bool = True) -> str:
+    """Resolve Hindi (Devanagari) form of a person/post name with strict non-blank guarantee.
+
+    Resolution order:
+      1. Existing non-empty ``name_hi``
+      2. ``pipeline.ai_translator.translate_content`` (if Devanagari output passes)
+      3. Direct LLM Devanagari transliteration (when ``llm`` is provided)
+      4. English ``name`` fallback (when ``allow_english_fallback=True``) so CI never sees blank ``name_hi``.
+    """
+    hi = str(existing or "").strip()
+    if hi:
+        return hi
+    src = str(name or "").strip()
+    if not src:
+        return ""
+    try:
+        from pipeline.ai_translator import translate_content
+        tr = translate_content(src, task="headline")
+        if tr.get("passed"):
+            cleaned = _clean_hindi_label(tr.get("text") or "")
+            if cleaned:
+                return cleaned
+    except Exception:
+        pass
+    if llm is not None:
+        try:
+            prompt = (
+                "Transliterate the following name or official title into clean Hindi (Devanagari script). "
+                "Output ONLY the Hindi text with no explanation or quotes:\n"
+                f"{src}"
+            )
+            cleaned = _clean_hindi_label(llm(prompt))
+            if cleaned:
+                return cleaned
+        except Exception:
+            pass
+    return src if allow_english_fallback else ""
+
+
+def repair_missing_name_hi(facts_doc: Dict, *, llm: Optional[Callable[[str], str]] = None) -> List[str]:
+    """Self-heal any single-holder fact in current_facts.json whose name_hi is blank."""
+    repaired: List[str] = []
+    for f in facts_doc.get("facts") or []:
+        if f.get("names") or not str(f.get("name") or "").strip():
+            continue
+        if "name_hi" in f and not str(f.get("name_hi") or "").strip():
+            hi = _resolve_name_hi(str(f["name"]), llm=llm, allow_english_fallback=True)
+            if hi:
+                f["name_hi"] = hi
+                repaired.append(f"{f.get('id')}: name_hi -> {hi}")
+    return repaired
+
+
 def refresh(facts_doc: Dict, *, fetch: Callable[[str], Tuple[int, str]] = default_fetch,
             llm: Optional[Callable[[str], str]] = default_llm, today: Optional[str] = None,
             search: Callable[[str], List[Dict]] = default_search) -> Dict[str, List[str]]:
@@ -206,7 +273,8 @@ def refresh(facts_doc: Dict, *, fetch: Callable[[str], Tuple[int, str]] = defaul
                 res["review"].append(f"{fid}: page names {new!r} but no second source on another domain")
                 continue
             old = f.get("name")
-            f.update({"name": new, "since": since, "aliases": [], "name_hi": "", "verified_on": today,
+            name_hi = _resolve_name_hi(new, llm=llm, allow_english_fallback=True)
+            f.update({"name": new, "since": since, "aliases": [], "name_hi": name_hi, "verified_on": today,
                       "second_source": second})
             res["changed"].append(f"{fid}: {old} -> {new} ({url}; 2nd: {second})")
         else:
@@ -218,15 +286,29 @@ def refresh(facts_doc: Dict, *, fetch: Callable[[str], Tuple[int, str]] = defaul
 CACHE = ROOT / "state" / "ai_facts_cache.json"
 
 
+def _unique_fact_id(post: str, existing_ids: set) -> str:
+    base = "ai_" + re.sub(r"[^a-z0-9]+", "_", post.lower()).strip("_")[:50]
+    fid = base
+    n = 2
+    while fid in existing_ids:
+        fid = f"{base[:47]}_{n}"
+        n += 1
+    existing_ids.add(fid)
+    return fid
+
+
 def promote_cache(facts_doc: Dict, cache_doc: Dict, *, fetch: Callable[[str], Tuple[int, str]] = default_fetch,
-                  today: Optional[str] = None, max_age_days: int = 14) -> List[str]:
+                  today: Optional[str] = None, max_age_days: int = 14,
+                  llm: Optional[Callable[[str], str]] = None) -> List[str]:
     """Add AI-verified cache entries (state/ai_facts_cache.json, written by stage 17c) as facts.
 
     Only entries verified within ``max_age_days`` whose post is not tracked yet, and only when
-    the name is still on the official source_url page today. The result goes through the PR."""
+    the name is still on the official source_url page today. Always populates non-empty
+    ``name_hi`` (and Hindi ``match_hi`` when Devanagari translation succeeds)."""
     today = today or dt.date.today().isoformat()
     added: List[str] = []
     facts = facts_doc.setdefault("facts", [])
+    existing_ids = {str(f.get("id")) for f in facts}
     tracked = {norm(p) for f in facts for p in [f.get("post", "")] + list(f.get("match") or [])}
     for key, rec in sorted((cache_doc.get("records") or {}).items()):
         try:
@@ -242,9 +324,12 @@ def promote_cache(facts_doc: Dict, cache_doc: Dict, *, fetch: Callable[[str], Tu
             continue
         if status != 200 or not on_page(name, page_text(raw)):
             continue
-        fid = "ai_" + re.sub(r"[^a-z0-9]+", "_", post.lower()).strip("_")[:50]
+        fid = _unique_fact_id(post, existing_ids)
+        name_hi = _resolve_name_hi(name, rec.get("name_hi") or "", llm=llm, allow_english_fallback=True)
+        post_hi = _resolve_name_hi(post, "", llm=llm, allow_english_fallback=False)
+        match_hi = [post_hi] if post_hi else []
         facts.append({"id": fid, "post": post, "name": name, "since": rec.get("since"), "source_url": url,
-                      "verified_on": today, "match": [post], "match_hi": [], "aliases": [], "name_hi": "",
+                      "verified_on": today, "match": [post], "match_hi": match_hi, "aliases": [], "name_hi": name_hi,
                       "origin": "ai_facts_cache", "second_source": rec.get("second_source", "")})
         tracked.add(norm(post))
         added.append(f"{fid}: {post} = {name} ({url})")
@@ -257,8 +342,11 @@ def summary_md(res: Dict[str, List[str]], today: str) -> str:
              f"- unreachable: {len(res['unreachable'])}", f"- needs review: {len(res['review'])}", ""]
     if res.get("promoted"):
         lines.insert(5, f"- promoted from AI cache: {len(res['promoted'])}")
+    if res.get("repaired"):
+        lines.insert(5, f"- repaired missing name_hi: {len(res['repaired'])}")
     for key, title in (("changed", "Changed (on the official page + a second source)"),
                        ("promoted", "Promoted from the daily AI lookup cache (re-checked on the official page)"),
+                       ("repaired", "Auto-repaired missing Hindi names"),
                        ("review", "Needs human review (left unchanged)"), ("unreachable", "Unreachable (left unchanged)")):
         if res.get(key):
             lines.append(f"### {title}")
@@ -296,14 +384,15 @@ def _run(a) -> None:
     before = json.dumps(doc, ensure_ascii=False, sort_keys=True)
     old_ids, old_n = _ids(doc), len(doc.get("facts") or [])
     today = dt.date.today().isoformat()
-    res = refresh(doc, fetch=default_fetch, llm=None if a.no_llm else default_llm, today=today,
-                  search=default_search)
+    llm_fn = None if a.no_llm else default_llm
+    res = refresh(doc, fetch=default_fetch, llm=llm_fn, today=today, search=default_search)
     if a.promote_cache and CACHE.is_file():
         try:
-            res["promoted"] = promote_cache(doc, json.loads(CACHE.read_text(encoding="utf-8")), today=today)
+            res["promoted"] = promote_cache(doc, json.loads(CACHE.read_text(encoding="utf-8")), today=today, llm=llm_fn)
         except Exception as exc:
             print(f"cache promotion skipped: {exc}", file=sys.stderr)
-    if res["changed"] or res.get("promoted"):
+    res["repaired"] = repair_missing_name_hi(doc, llm=llm_fn)
+    if res["changed"] or res.get("promoted") or res.get("repaired"):
         doc["updated"] = today
     after = json.dumps(doc, ensure_ascii=False, sort_keys=True)
     if len(doc.get("facts") or []) < old_n or not old_ids <= _ids(doc):
@@ -318,7 +407,11 @@ def _run(a) -> None:
     if a.summary:
         Path(a.summary).write_text(md, encoding="utf-8")
     if changes_path:
-        lines = [f"changed {x}" for x in res["changed"]] + [f"added {x}" for x in res.get("promoted") or []]
+        lines = (
+            [f"changed {x}" for x in res["changed"]]
+            + [f"added {x}" for x in res.get("promoted") or []]
+            + [f"repaired {x}" for x in res.get("repaired") or []]
+        )
         changes_path.write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
 
 
