@@ -953,10 +953,17 @@ def _build_entry(it, stats):
     if (not headline_hi and raw_headline_hi) or _is_dangling(headline_hi):
         flags.append("incomplete_hindi")
 
-    raw_kps_hi = [_translate_tracked(p, "body", stats, flags) for p in kps_en]
+    raw_kps_hi: List[str] = []
     paired_kps_en: List[str] = []
     key_points_hi: List[str] = []
-    for en_kp, hi_kp in zip(kps_en, raw_kps_hi):
+    kp_untranslated = 0
+    for en_kp in kps_en:
+        kp_flags: List[str] = []
+        hi_kp = _translate_tracked(en_kp, "body", stats, kp_flags)
+        raw_kps_hi.append(hi_kp)
+        if any(f in ("untranslated", "deterministic_fallback") for f in kp_flags):
+            kp_untranslated += 1
+            continue
         repaired_hi = _repair_dangling(hi_kp, drop_if_unrepairable=True)
         if repaired_hi and not _is_dangling(repaired_hi):
             paired_kps_en.append(en_kp)
@@ -964,12 +971,24 @@ def _build_entry(it, stats):
     if key_points_hi:
         kps_en = paired_kps_en
     else:
-        # Drop story/flag for reserve backfill if all translated bullets stayed broken
+        # Only mark the story untranslated if ZERO key points translated cleanly.
+        if kp_untranslated and kps_en:
+            flags.append("untranslated")
         if any(_is_dangling(h) for h in raw_kps_hi if h):
             flags.append("incomplete_hindi")
         key_points_hi = [headline_hi] if (headline_hi and not _is_dangling(headline_hi)) else []
 
-    exam_fact_hi = _repair_dangling(_translate_tracked(ef, "body", stats, flags), drop_if_unrepairable=True) if ef else ""
+    if ef:
+        ef_flags: List[str] = []
+        ef_hi_raw = _translate_tracked(ef, "body", stats, ef_flags)
+        if any(f in ("untranslated", "deterministic_fallback") for f in ef_flags):
+            # Drop optional exam_fact rather than discarding the entire bilingual story.
+            ef = ""
+            exam_fact_hi = ""
+        else:
+            exam_fact_hi = _repair_dangling(ef_hi_raw, drop_if_unrepairable=True)
+    else:
+        exam_fact_hi = ""
     det_hi = it.get("detailed_explanation_hi") or _translate_explanation(det_en, stats, flags)
     # Entities and numbers
     orgs = [e for e in _extract_entities(raw_facts + " " + title_en) if len(e) > 3][:4]

@@ -230,10 +230,37 @@ def detect_story_contradictions(
     # Strip explicit tenure/validity ranges ("from 8 December 2026 through 7 December 2027") so
     # clean start-to-end date spans do not falsely trigger deadline ambiguity.
     deadline_blob = _DATE_SPAN_RE.sub(" ", blob)
+    from datetime import date as _date
+    _MONTH_NUM = {
+        "jan": 1, "january": 1, "feb": 2, "february": 2, "mar": 3, "march": 3,
+        "apr": 4, "april": 4, "may": 5, "jun": 6, "june": 6, "jul": 7, "july": 7,
+        "aug": 8, "august": 8, "sep": 9, "sept": 9, "september": 9,
+        "oct": 10, "october": 10, "nov": 11, "november": 11, "dec": 12, "december": 12,
+    }
+    _ref_raw = str(item.get("event_date") or item.get("published_at") or "")[:10]
+    try:
+        _ref_day = _date.fromisoformat(_ref_raw) if len(_ref_raw) == 10 else _date.today()
+    except ValueError:
+        _ref_day = _date.today()
+
+    def _is_future_or_current_date(norm_tok: str) -> bool:
+        parts = norm_tok.split()
+        yr = next((int(p) for p in parts if p.isdigit() and len(p) == 4), None)
+        if yr is None:
+            return True
+        if yr > _ref_day.year:
+            return True
+        if yr < _ref_day.year:
+            return False
+        mo = next((_MONTH_NUM[p] for p in parts if p in _MONTH_NUM), None)
+        if mo is None:
+            return True
+        return mo >= _ref_day.month
+
     dates_found = []
     for tok in _MONTH_YEAR_RE.findall(deadline_blob):
         nt = _norm_date_token(tok)
-        if nt not in dates_found:
+        if nt not in dates_found and _is_future_or_current_date(nt):
             dates_found.append(nt)
     if len(dates_found) >= 2 and _DEADLINE_TOPIC_RE.search(blob):
         has_deadline_role = bool(_DATE_ROLE_DEADLINE_RE.search(blob))
