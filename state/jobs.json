@@ -8929,5 +8929,31 @@
     "checkpoint_run_id": "53021466595",
     "checkpoint_artifact_id": "18354880700",
     "delivered_at": "2027-01-01T00:30:18.716040+00:00"
+  },
+  "monthly_2027-01-01": {
+    "run_attempts": 0,
+    "job_id": "monthly_2027-01-01",
+    "job_type": "monthly",
+    "job_date": "2027-01-01",
+    "dry_run": false,
+    "deterministic_run_id": "monthly_2027-01-01--a0--1f217afc707a",
+    "deterministic_artifact_id": "art-monthly_2027-01-01-pending",
+    "window": {
+      "start": "2026-12-01T00:00:00+05:30",
+      "end": "2026-12-31T23:59:59.999999+05:30"
+    },
+    "github_run_id": "53082446339",
+    "status": "running",
+    "lifecycle_state": "FETCHING",
+    "state_history": [
+      {
+        "from": "FETCHING",
+        "to": "FETCHING",
+        "at": "2027-01-01T03:30:32.679263+00:00",
+        "run_id": "53082446339",
+        "reason": "running"
+      }
+    ],
+    "updated_at": "2027-01-01T03:30:32.679198+00:00"
   }
 }
