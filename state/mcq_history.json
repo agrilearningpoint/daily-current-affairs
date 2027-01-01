@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2027-01-01T00:52:10.260404+05:30",
+  "updated": "2027-01-01T09:06:14.197854+05:30",
   "questions": {
     "whichministryorganisationisresponsibleforimplementingvisitof": {
       "count": 2,
@@ -5035,7 +5035,7 @@
       "last_seen": "2027-01-01",
       "type": "llm-schema",
       "q": "In which city of Gujarat was the 'Global Spiritual Palace' retreat centre inaugurated by the President of Indi",
-      "published": false
+      "published": true
     },
     "whatspecificconcerndosomefamilieshaveabouttheassetsinthetrumpaccountsprogramme": {
       "count": 1,
@@ -9598,7 +9598,7 @@
       "last_seen": "2027-01-01",
       "type": "static-gk",
       "q": "In which year was Indian Space Research Organisation (ISRO) established?",
-      "published": false
+      "published": true
     },
     "whichministryorganisationisresponsibleforimplementingover400articlessubmittedaspartofieeeindiaconferenceatsai": {
       "count": 1,
@@ -13304,245 +13304,245 @@
       "last_seen": "2027-01-01",
       "type": "llm-schema",
       "q": "Consider the following statements: (I) PM Kisan Scheme 25th instalment: Complete e-KYC, Aadhaar linking and la",
-      "published": false
+      "published": true
     },
     "withreferencetothedevelopmentmodisfirsttermsawlowestaveragegrowthsince1999newgovernmentdatashowwhichofthefollowingiscorrectlymatchedastheassociatedentityvalue": {
       "count": 1,
       "last_seen": "2027-01-01",
       "type": "llm-schema",
       "q": "With reference to the development 'Modi’s first term saw lowest average growth since 1999, new government data",
-      "published": false
+      "published": true
     },
     "whichofthefollowingisnotmentionedorassociatedwiththereportcentreappointschiefjusticestofivehighcourts": {
       "count": 1,
       "last_seen": "2027-01-01",
       "type": "not-incorrect",
       "q": "Which of the following is NOT mentioned or associated with the report 'Centre appoints Chief Justices to five ",
-      "published": false
+      "published": true
     },
     "whichorganisationisassociatedwiththenewspvtsectorparticipationtodriveindiasspaceambitionschief": {
       "count": 2,
       "last_seen": "2027-01-01",
       "type": "org-pool",
       "q": "Which organisation is associated with the news \"Pvt sector participation to drive India's space ambitions: chi",
-      "published": false
+      "published": true
     },
     "whichorganizationsignedamemorandumofunderstandingmouwiththeconfederationofallindiatraderscaittoexpandtradeandinvestmenttieswith22arabcountries": {
       "count": 1,
       "last_seen": "2027-01-01",
       "type": "llm-schema",
       "q": "Which organization signed a Memorandum of Understanding (MoU) with the Confederation of All India Traders (CAI",
-      "published": false
+      "published": true
     },
     "whichorganisationisassociatedwiththenewscentrereleases152trillioninfoodsubsidystatesinfy27": {
       "count": 2,
       "last_seen": "2027-01-01",
       "type": "org-pool",
       "q": "Which organisation is associated with the news \"Centre releases ₹1.52 trillion in food subsidy, states in FY27",
-      "published": false
+      "published": true
     },
     "whichinstitutionorentityiscentrallyfeaturedincentrereleases152trillioninfoodsubsidytostatesinfy27": {
       "count": 1,
       "last_seen": "2027-01-01",
       "type": "who-org",
       "q": "Which institution or entity is centrally featured in \"Centre releases ₹1.52 trillion in food subsidy to , stat",
-      "published": false
+      "published": true
     },
     "whichstateunionterritoryisassociatedwiththefollowingdevelopmentcjplaunchesoperationannadatatoaiddroughthitfarmers": {
       "count": 2,
       "last_seen": "2027-01-01",
       "type": "place-state",
       "q": "Which State / Union Territory is associated with the following development: \"CJP launches 'Operation Annadata'",
-      "published": false
+      "published": true
     },
     "whichorganisationisassociatedwiththenewsourcapacitylimitedpvtplayersneededtomeetgrowingdemandchief": {
       "count": 2,
       "last_seen": "2027-01-01",
       "type": "org-pool",
       "q": "Which organisation is associated with the news \"Our capacity limited, pvt players needed to meet growing deman",
-      "published": false
+      "published": true
     },
     "whichinstitutionorentityiscentrallyfeaturedinourcapacitylimitedpvtplayersneededtomeetgrowingdemandchief": {
       "count": 1,
       "last_seen": "2027-01-01",
       "type": "who-org",
       "q": "Which institution or entity is centrally featured in \"Our capacity limited, pvt players needed to meet growing",
-      "published": false
+      "published": true
     },
     "whichorganisationisassociatedwiththenewstamilnadudroughtreliefpackagefarmerstoget12monthmoratoriumonagriculturalloanrepayment": {
       "count": 2,
       "last_seen": "2027-01-01",
       "type": "org-pool",
       "q": "Which organisation is associated with the news \"Tamil Nadu drought relief package: Farmers to get 12-month mor",
-      "published": false
+      "published": true
     },
     "whichstateunionterritoryisassociatedwiththefollowingdevelopmentdroughtreliefpackagefarmerstoget12monthmoratoriumonagriculturalloanrepayment": {
       "count": 1,
       "last_seen": "2027-01-01",
       "type": "place-state",
       "q": "Which State / Union Territory is associated with the following development: \"drought relief package: Farmers t",
-      "published": false
+      "published": true
     },
     "whichcountryisassociatedwiththefollowingbilateralinternationaldevelopmenttrumpsnewaichipbilldrawsangerwhyisbeijingweighingrareearthexportcurbswhatweknow": {
       "count": 2,
       "last_seen": "2027-01-01",
       "type": "place-country",
       "q": "Which country is associated with the following bilateral/international development: \"Trump's new AI chip bill ",
-      "published": false
+      "published": true
     },
     "therecentupwardrevisionofindiasaveragerealgrowthforfy22andfy23wasbasedonwhichstatisticalbaseyearseries": {
       "count": 1,
       "last_seen": "2027-01-01",
       "type": "llm-schema",
       "q": "The recent upward revision of India's average real growth for FY22 and FY23 was based on which statistical bas",
-      "published": false
+      "published": true
     },
     "whichstateunionterritoryisassociatedwiththefollowingdevelopmentchiefministerofmeetspm": {
       "count": 2,
       "last_seen": "2027-01-01",
       "type": "place-state",
       "q": "Which State / Union Territory is associated with the following development: \"Chief Minister of meets PM\"?",
-      "published": false
+      "published": true
     },
     "whichorganisationisassociatedwiththenewsbisintroducesindianstandardfortraceabilityofmilkdairyproducts": {
       "count": 2,
       "last_seen": "2027-01-01",
       "type": "org-pool",
       "q": "Which organisation is associated with the news \"BIS introduces Indian standard for traceability of milk, dairy",
-      "published": false
+      "published": true
     },
     "whatwasthetotalnumberofhelipadsconstructedfortheprimeministersvisitinachondakambohvillagesambhaldistrict": {
       "count": 1,
       "last_seen": "2027-01-01",
       "type": "llm-schema",
       "q": "What was the total number of helipads constructed for the Prime Minister's visit in Achonda Kamboh village, Sa",
-      "published": false
+      "published": true
     },
     "whichindianprivatesectorbanksawitssharesfallafterannouncinga75billiondealwithsmbcraisingdilutionconcerns": {
       "count": 1,
       "last_seen": "2027-01-01",
       "type": "llm-schema",
       "q": "Which Indian private sector bank saw its shares fall after announcing a $7.5 billion deal with SMBC, raising d",
-      "published": false
+      "published": true
     },
     "thespiritualawakeningforworldrenewalcampaignandtheglobalspiritualpalaceretreatcentrewererecentlylaunchedandinauguratedinwhichofthefollowingcities": {
       "count": 1,
       "last_seen": "2027-01-01",
       "type": "llm-schema",
       "q": "The 'Spiritual Awakening for World Renewal' campaign and the 'Global Spiritual Palace' retreat centre were rec",
-      "published": false
+      "published": true
     },
     "whichorganisationisassociatedwiththenewsissueofcapitalanddisclosurerequirementssecondamendmentregulations2026": {
       "count": 2,
       "last_seen": "2027-01-01",
       "type": "org-pool",
       "q": "Which organisation is associated with the news \"(Issue of Capital and Disclosure Requirements) (Second Amendme",
-      "published": false
+      "published": true
     },
     "whichstateunionterritoryisassociatedwiththefollowingdevelopmentpmexpressesgriefoverlossoflivesduetoavalancheinbandiporadistrict": {
       "count": 2,
       "last_seen": "2027-01-01",
       "type": "quick-bite",
       "q": "Which State / Union Territory is associated with the following development: \"PM expresses grief over loss of l",
-      "published": false
+      "published": true
     },
     "whichministryorganisationisresponsibleforimplementingcaitiacciasignmoutoboosttradeinvestmenttiesbetweenindia": {
       "count": 1,
       "last_seen": "2027-01-01",
       "type": "quick-bite",
       "q": "Which ministry / organisation is responsible for implementing \"CAIT, IACCIA sign MoU to boost trade, investmen",
-      "published": false
+      "published": true
     },
     "considerthefollowingstatementsipublisheddecember3120261012pmistnewdelhiannouncingtheappointmentsunionlawministerarjunrammeghwalsaidiiwhichoptioncorrectlycompletestheassociateddetailconsidertherecentappointmentsofchiefjusticestoindianhighcourtswhichofthefollowingjudgeswasappointedas": {
       "count": 1,
       "last_seen": "2027-01-01",
       "type": "llm-schema",
       "q": "Consider the following statements: (I) Published - December 31, 2026 10:12 pm IST - New Delhi Announcing the a",
-      "published": false
+      "published": true
     },
     "withreferencetothedevelopmentpvtsectorparticipationtodriveindiasspaceambitionsisrochiefwhichofthefollowingiscorrectlymatchedastheassociatedentityvalue": {
       "count": 1,
       "last_seen": "2027-01-01",
       "type": "llm-schema",
       "q": "With reference to the development 'Pvt sector participation to drive India's space ambitions: Isro chief', whi",
-      "published": false
+      "published": true
     },
     "whichorganizationactingasthenodalbodyfortheconfederationofallindiatraderscaitsignedthememorandumofunderstandingwithiacciatofacilitatetradeandinvestmenttieswitharabcountries": {
       "count": 1,
       "last_seen": "2027-01-01",
       "type": "llm-schema",
       "q": "Which organization, acting as the nodal body for the Confederation of All India Traders (CAIT), signed the Mem",
-      "published": false
+      "published": true
     },
     "thecharteroftheunitedstatesfederalexportcreditagencywasrenewedforhowmanyyearsinthelegislationsignedbyformerpresidenttrump": {
       "count": 1,
       "last_seen": "2027-01-01",
       "type": "llm-schema",
       "q": "The charter of the United States federal export credit agency was renewed for how many years in the legislatio",
-      "published": false
+      "published": true
     },
     "whichstatutorybodyprovidesthepricerecommendationstothegovernmentthatformthebasisfortheprocurementoperationsofthefoodcorporationofindia": {
       "count": 1,
       "last_seen": "2027-01-01",
       "type": "llm-schema",
       "q": "Which statutory body provides the price recommendations to the government that form the basis for the procurem",
-      "published": false
+      "published": true
     },
     "whatistheannualsatelliteproductioncapacityofisroasstatedbyitschairmanvnarayanan": {
       "count": 1,
       "last_seen": "2027-01-01",
       "type": "llm-schema",
       "q": "What is the annual satellite production capacity of ISRO as stated by its chairman V Narayanan?",
-      "published": false
+      "published": true
     },
     "accordingtothetamilnadudroughtreliefpackagewhatisthemaximumextensionperiodforrepaymentofeligibleagriculturalloansinseverelydroughtaffecteddistricts": {
       "count": 1,
       "last_seen": "2027-01-01",
       "type": "llm-schema",
       "q": "According to the Tamil Nadu drought relief package, what is the maximum extension period for repayment of elig",
-      "published": false
+      "published": true
     },
     "accordingtotherecentnewswhichrajyasabhampsproposalforthenationalcommissionformenbillwasrecommendedforconsiderationbythepresident": {
       "count": 1,
       "last_seen": "2027-01-01",
       "type": "llm-schema",
       "q": "According to the recent news, which Rajya Sabha MP's proposal for the National Commission for Men Bill was rec",
-      "published": false
+      "published": true
     },
     "whichspecificdayisobservedinindiatocommemoratethemartyrdomofthesonsofgurugobindsinghcoincidingwiththedateoftheawardceremonymentionedinthetext": {
       "count": 1,
       "last_seen": "2027-01-01",
       "type": "llm-schema",
       "q": "Which specific day is observed in India to commemorate the martyrdom of the sons of Guru Gobind Singh, coincid",
-      "published": false
+      "published": true
     },
     "whichagencyformulatedthevoluntarystandardis203282026fortraceabilityofmilkandmilkproductprocessingplants": {
       "count": 1,
       "last_seen": "2027-01-01",
       "type": "llm-schema",
       "q": "Which agency formulated the voluntary standard IS 20328:2026 for traceability of milk and milk‑product process",
-      "published": false
+      "published": true
     },
     "inthecontextoftheadministrativestructureofindiandistrictswhichofficialisprimarilyresponsibleforthecoordinationoflandacquisitionandcompensationdisbursementatthedistrictlevel": {
       "count": 1,
       "last_seen": "2027-01-01",
       "type": "llm-schema",
       "q": "In the context of the administrative structure of Indian districts, which official is primarily responsible fo",
-      "published": false
+      "published": true
     },
     "whichforeignfinancialinstitutionenteredintoamultibilliondollardealwithyesbankcausingitssharestofall": {
       "count": 1,
       "last_seen": "2027-01-01",
       "type": "llm-schema",
       "q": "Which foreign financial institution entered into a multi‑billion‑dollar deal with Yes Bank, causing its shares",
-      "published": false
+      "published": true
     },
     "whichindustryassociationprojectedthatindiasgdpwillexpandstronglybyfy28andthatexportearningswillrisesubstantially": {
       "count": 1,
       "last_seen": "2027-01-01",
       "type": "llm-schema",
       "q": "Which industry association projected that India's GDP will expand strongly by FY28 and that export earnings wi",
-      "published": false
+      "published": true
     }
   },
   "concepts": {
