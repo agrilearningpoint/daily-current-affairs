@@ -1153,6 +1153,23 @@
       "file": "monthly_2027-01-01.pdf",
       "published_at": "2027-01-01T03:36:14.184154+00:00",
       "status": "success"
+    },
+    "ca8a65658e1285128eda2fd7": {
+      "job_id": "daily_2027-01-02",
+      "job_type": "daily",
+      "reporting_period": {
+        "start": "2027-01-01T00:30:37.363171+05:30",
+        "end": "2027-01-02T00:30:35.543816+05:30"
+      },
+      "artifact_path": "output/daily_2027-01-02.pdf",
+      "github_run_id": "53222940564",
+      "chat_id": "-1004485392227",
+      "message_id": 336,
+      "file_hash": "a92ad767375f10a7",
+      "file_sha256": "a92ad767375f10a78bd85eb94cf1e5d71b93c4ea99a6ad600ebe701ca6523191",
+      "file": "daily_2027-01-02.pdf",
+      "published_at": "2027-01-02T00:30:12.419686+00:00",
+      "status": "success"
     }
   }
 }
